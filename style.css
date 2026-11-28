@@ -5071,3 +5071,214 @@ html, body {
         border-width: 2px !important;
     }
 }
+
+/* ========================================================= */
+/* 25. BOTÃO COMEÇAR (AZUL/ESQUERDA) E VOLTAR (CINZA/DIREITA)*/
+/* ========================================================= */
+
+.rodape-botoes-selecao {
+    flex-direction: row-reverse !important;
+}
+
+/* Botão COMEÇAR azul à esquerda */
+#btn-comecar-combate-selecao {
+    border-color: #4da6ff !important;
+    color: #4da6ff !important;
+    background-color: #0d1d2e !important;
+    box-shadow: inset 2px 2px 0px rgba(255,255,255,0.22), 3px 3px 0px #000, 0 0 14px rgba(77, 166, 255, 0.45) !important;
+}
+
+#btn-comecar-combate-selecao:hover:not(:disabled) {
+    background-color: #4da6ff !important;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0px #000 !important;
+    transform: scale(1.04);
+    box-shadow: inset 2px 2px 0px rgba(255,255,255,0.5), 4px 4px 0px #000, 0 0 22px rgba(77, 166, 255, 0.85) !important;
+}
+
+/* Botão VOLTAR cinza à direita */
+.rodape-botoes-selecao #btn-voltar-inicio {
+    border-color: #95a5a6 !important;
+    color: #95a5a6 !important;
+    background-color: #16191d !important;
+    box-shadow: inset 2px 2px 0px rgba(255,255,255,0.18), 3px 3px 0px #000, 0 0 8px rgba(149, 165, 166, 0.3) !important;
+}
+
+.rodape-botoes-selecao #btn-voltar-inicio:hover:not(:disabled) {
+    background-color: #95a5a6 !important;
+    color: #000000 !important;
+    text-shadow: none !important;
+    box-shadow: inset 2px 2px 0px rgba(255,255,255,0.45), 3px 3px 0px #000, 0 0 14px rgba(149, 165, 166, 0.65) !important;
+}
+
+/* ========================================================= */
+/* 26. PERSONAGEM SECRETO: FERNANDES (GRADE 6 COLUNAS)       */
+/* ========================================================= */
+
+#lista-guardioes,
+.grid-cards {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 8px !important;
+}
+
+.card-guardiao {
+    padding: 10px 4px 7px 4px !important;
+}
+
+.card-guardiao h3 {
+    font-size: 0.48rem !important;
+}
+
+.card-guardiao p {
+    font-size: 0.98rem !important;
+}
+
+.badge-selecao-card.secreto {
+    background: #2b2108;
+    color: #f1c40f;
+    border-color: #f1c40f;
+    font-size: 0.36rem;
+}
+
+.box-alvo-fernandes {
+    background: #0a1f16;
+    border: 1.5px solid #2ecc71;
+    border-left: 4px solid #f1c40f;
+    padding: 5px 8px;
+    border-radius: 3px;
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+    color: #ecf0f1;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.box-alvo-fernandes strong {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.44rem;
+    color: #f1c40f;
+    display: block;
+    margin-bottom: 2px;
+}
+
+/* ========================================================= */
+/* 27. POLIMENTO FINAL: HOVER, SETAS PNG, ALVO E DESBLOQUEIO */
+/* ========================================================= */
+
+/* 1. Botão PRÓXIMA FASE com texto preto legível no hover verde */
+#btn-proxima-fase:hover {
+    background-color: #2ecc71 !important;
+    color: #000000 !important;
+    text-shadow: none !important;
+}
+
+/* 2. Ícone de seta (icone_seta.png) maior e proporcional nos botões e menus */
+.icone-seta-ui {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+    filter: drop-shadow(1px 1px 0px #000);
+}
+
+/* Espelha a seta da direita (◀) para apontar para o centro do botão */
+.icone-seta-ui.invertida {
+    transform: scaleX(-1);
+    margin-left: 8px;
+    margin-right: 0;
+}
+
+.seta-piscante .icone-seta-ui,
+.seta-modulo .icone-seta-ui {
+    width: 20px;
+    height: 20px;
+    margin: 0 6px;
+}
+
+/* Deixa a seta escura quando o botão fica claro no hover */
+.btn-comecar-titulo:hover .icone-seta-ui,
+#btn-proxima-fase:hover .icone-seta-ui,
+#btn-comecar-combate-selecao:hover .icone-seta-ui {
+    filter: brightness(0);
+}
+
+/* 3. Texto da classe centralizado e limpo na Sala de Combate */
+.card-guardiao p.classe-card-selecao {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 2px 0 !important;
+    line-height: 1.12 !important;
+}
+
+/* 4. Caixa de Alvo do Fernandes padronizada com os demais parâmetros */
+.parametro-fisica.box-alvo-fernandes {
+    background-color: #0b1c14 !important;
+    border: 1px solid #2ecc71 !important;
+    border-left: 3px solid #f1c40f !important;
+    padding: 4px 6px !important;
+}
+
+.parametro-fisica.box-alvo-fernandes label {
+    font-family: 'VT323', monospace !important;
+    font-size: 1.06rem !important;
+    color: #ecf0f1 !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+}
+
+.parametro-fisica.box-alvo-fernandes strong {
+    font-family: 'VT323', monospace !important;
+    font-size: 1.12rem !important;
+    color: #f1c40f !important;
+    display: inline !important;
+    margin: 0 !important;
+}
+
+/* 5. Banner de Novo Guardião Desbloqueado na Vitória da Campanha */
+.banner-desbloqueio-fernandes {
+    width: 100%;
+    background: linear-gradient(90deg, rgba(46, 204, 113, 0.22) 0%, rgba(12, 26, 18, 0.96) 50%, rgba(241, 196, 15, 0.18) 100%);
+    border: 2px solid #2ecc71;
+    box-shadow: 0 0 16px rgba(46, 204, 113, 0.45), 3px 3px 0px #000;
+    padding: 8px 14px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    animation: pulsarBannerDesbloqueio 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsarBannerDesbloqueio {
+    0%, 100% { border-color: #2ecc71; box-shadow: 0 0 14px rgba(46, 204, 113, 0.4), 3px 3px 0px #000; }
+    50% { border-color: #f1c40f; box-shadow: 0 0 22px rgba(241, 196, 15, 0.65), 3px 3px 0px #000; }
+}
+
+.banner-desbloqueio-fernandes img {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #f1c40f;
+    background: #050a08;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.banner-desbloqueio-fernandes h5 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.5rem;
+    color: #2ecc71;
+    margin-bottom: 3px;
+}
+
+.banner-desbloqueio-fernandes p {
+    font-family: 'VT323', monospace;
+    font-size: 1.18rem;
+    color: #ecf0f1;
+    line-height: 1.1;
+    margin: 0;
+}

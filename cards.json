@@ -30,8 +30,15 @@
   {
     "id": "ohm",
     "nome": "Ohm",
-    "classe": "Engenheiro (Defesa)",
+    "classe": "Engenheiro (Ataque)",
     "pv": 95,
     "retrato": "assets/ohm.png"
+  },
+  {
+    "id": "fernandes",
+    "nome": "Fernandes",
+    "classe": "Estrategista (Defesa)",
+    "pv": 120,
+    "retrato": "assets/fernandes.png"
   }
 ]

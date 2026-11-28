@@ -48,6 +48,7 @@ function mostrarApenasTela(idTelaAlvo) {
         'assets/bg_boreal.png', 'assets/bg_nucleo.png', 'assets/mapa_campanha.png',
         'assets/lorentz.png', 'assets/faraday.png', 'assets/ampere.png',
         'assets/wilhelm.png', 'assets/ohm.png',
+        'assets/fernandes.png', 'assets/fernandes_body.png', 'assets/fernandes_body_atk.png',
         'assets/lorentz_body.png', 'assets/lorentz_body_atk.png',
         'assets/faraday_body.png', 'assets/faraday_body_atk.png',
         'assets/ampere_body.png', 'assets/ampere_body_atk.png',
@@ -60,7 +61,8 @@ function mostrarApenasTela(idTelaAlvo) {
         'assets/icon_estrelas.png', 'assets/icon_conquistas.png', 'assets/icon_pausa.png',
         'assets/icon_sfxon.png', 'assets/icon_sfxoff.png',
         'assets/icon_musicon.png', 'assets/icon_musicoff.png', 'assets/icon_resetardados.png',
-        'assets/icon_classe.png', 'assets/icon_local.png', 'assets/icon_pontos.png', 'assets/icon_dominio.png'
+        'assets/icon_classe.png', 'assets/icon_local.png', 'assets/icon_pontos.png', 'assets/icon_dominio.png',
+        'assets/icone_seta.png'
     ];
 
     let carregados = 0;
@@ -260,7 +262,7 @@ const estagiosCampanha = {
         clima: "plasma",
         efeitoTitulo: "TEMPESTADE DE PLASMA",
         efeitoResumo: "Bônus: +20% Dano ULT | Penalidade: -6 PV ao errar previsão",
-        falaDerrota: "Inacreditável... Você controlou a resistência máxima sem queimar o circuito! A Arena de Campo reconhece você como o verdadeiro Mestre do Fluxo!"
+        falaDerrota: "Inacreditável... Você controlou a resistência máxima sem queimar o circuito! A Arena reconhece você como o verdadeiro Mestre do Fluxo!"
     }
 };
 
@@ -445,7 +447,8 @@ const DADOS_CARDS_FALLBACK = [
     { id: "faraday", nome: "Faraday", classe: "Indutora (Defesa)", pv: 110, retrato: "assets/faraday.png" },
     { id: "ampere",  nome: "Ampère",  classe: "Magnetista (Controle)", pv: 100, retrato: "assets/ampere.png" },
     { id: "wilhelm", nome: "Wilhelm", classe: "Polarizador (Controle)", pv: 85, retrato: "assets/wilhelm.png" },
-    { id: "ohm",     nome: "Ohm",     classe: "Engenheiro (Defesa)", pv: 95, retrato: "assets/ohm.png" }
+    { id: "ohm",     nome: "Ohm",     classe: "Engenheiro (Ataque)", pv: 95, retrato: "assets/ohm.png" },
+    { id: "fernandes", nome: "Fernandes", classe: "Estrategista (Defesa)", pv: 120, retrato: "assets/fernandes.png" }
 ];
 
 // CARREGA OS GUARDIÕES (SEM ERRO DE CORS NO F12 AO ABRIR VIA FILE://)
@@ -494,7 +497,7 @@ function atualizarPainelLateralVS(lado, guardiao, animar = false) {
     imgEl.classList.remove('hidden');
     nomeEl.innerText = guardiao.nome.toUpperCase();
     const bonusPvLat = window.obterBonusUpgradeGuardiao ? window.obterBonusUpgradeGuardiao(guardiao.id).pvExtra : 0;
-    classeEl.innerHTML = `<img src="assets/icon_classe.png" class="icone-hud" alt="Classe"> ${guardiao.classe} | <img src="assets/pv.png" class="icone-hud" alt="PV"> PV: ${guardiao.pv + bonusPvLat}`;
+    classeEl.innerHTML = `${guardiao.classe} | <img src="assets/pv.png" class="icone-hud" alt="PV"> PV: ${guardiao.pv + bonusPvLat}`;
 
     if (animar) {
         const classeAnim = isP1 ? 'anim-selecao-p1' : 'anim-selecao-cpu';
@@ -502,8 +505,9 @@ function atualizarPainelLateralVS(lado, guardiao, animar = false) {
         void imgEl.offsetWidth;
         imgEl.classList.add(classeAnim);
 
-        if (isP1 && guardiao.id === 'ampere' && audioManager.tocarDublagem) {
-            audioManager.tocarDublagem('ampere_selecao');
+        const idsComVozSelecao = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+        if (isP1 && idsComVozSelecao.includes(guardiao.id) && audioManager.tocarDublagem) {
+            audioManager.tocarDublagem(`${guardiao.id}_selecao`);
         }
     }
 }
@@ -525,6 +529,10 @@ function renderizarSelecao() {
     atualizarPainelLateralVS('p1', null, false);
     atualizarPainelLateralVS('cpu', guardiaoSelecionadoCPU, modoCampanhaAtivo);
     atualizarInterfaceCardsEMapas();
+}
+
+function fernandesEstaDesbloqueado() {
+    return !!conquistasSalvas['mestre_fluxo'] || (progressoCampanhaSalvo.estrelas && progressoCampanhaSalvo.estrelas[5] > 0);
 }
 
 function atualizarInterfaceCardsEMapas() {
@@ -568,15 +576,16 @@ function atualizarInterfaceCardsEMapas() {
     guardioesData.forEach(guardiao => {
         const isP1 = guardiaoSelecionadoP1 && guardiaoSelecionadoP1.id === guardiao.id;
         const isCPU = guardiaoSelecionadoCPU && guardiaoSelecionadoCPU.id === guardiao.id;
-        const bloqueadoCampanha = modoCampanhaAtivo && guardiao.id === idBossCampanha;
+        const bloqueadoSecreto = (guardiao.id === 'fernandes') && !fernandesEstaDesbloqueado();
+        const bloqueadoCampanha = (modoCampanhaAtivo && guardiao.id === idBossCampanha) || bloqueadoSecreto;
         const bonusPvUpgrade = window.obterBonusUpgradeGuardiao ? window.obterBonusUpgradeGuardiao(guardiao.id).pvExtra : 0;
-        const pvExibido = guardiao.pv + bonusPvUpgrade;
 
         const card = document.createElement('div');
         card.className = `card-guardiao ${isP1 ? 'selecionado-p1' : ''} ${isCPU ? 'selecionado-cpu' : ''} ${bloqueadoCampanha ? 'bloqueado' : ''}`;
 
         let badgeHTML = '';
-        if (isP1) badgeHTML = '<span class="badge-selecao-card p1">VOCÊ</span>';
+        if (bloqueadoSecreto) badgeHTML = '<span class="badge-selecao-card secreto">CAMPANHA</span>';
+        else if (isP1) badgeHTML = '<span class="badge-selecao-card p1">VOCÊ</span>';
         else if (isCPU) badgeHTML = '<span class="badge-selecao-card cpu">INIMIGO</span>';
 
         card.innerHTML = `
@@ -586,8 +595,7 @@ function atualizarInterfaceCardsEMapas() {
                 ${bloqueadoCampanha ? '<img src="assets/cadeado.png" class="cadeado-overlay-selecao" alt="Bloqueado">' : ''}
             </div>
             <h3>${guardiao.nome}</h3>
-            <p class="classe-card-selecao"><img src="assets/icon_classe.png" class="icone-hud" alt="Classe"> ${guardiao.classe}</p>
-            <p class="pv-card-selecao"><img src="assets/pv.png" class="icone-hud" alt="PV"> PV: ${guardiao.pv}</p>
+            <p class="classe-card-selecao">${guardiao.classe}</p>
             ${bonusPvUpgrade > 0 ? `<span class="badge-pv-upgrade-card">+${bonusPvUpgrade} PV</span>` : ''}
         `;
 
@@ -706,7 +714,7 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
     textoPlayer.textContent = "...";
     if (linhaBoss) linhaBoss.classList.remove('aguardando');
     if (linhaPlayer) linhaPlayer.classList.add('aguardando');
-    if (btnAvancar) btnAvancar.innerText = "AVANÇAR ▶";
+    if (btnAvancar) btnAvancar.innerHTML = `AVANÇAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`;
 
     let indiceFala = 0;
 
@@ -719,11 +727,12 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
 
         if (falaAtual.quem === 'player') {
             if (linhaPlayer) linhaPlayer.classList.remove('aguardando');
-            if (btnAvancar) btnAvancar.innerText = "LUTAR ▶";
+            if (btnAvancar) btnAvancar.innerHTML = `LUTAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`;
         } else {
             if (linhaBoss) linhaBoss.classList.remove('aguardando');
-            if ((boss.id === 'ampere' || numeroFase === 3) && audioManager.tocarDublagem) {
-                audioManager.tocarDublagem('ampere_iniciofase');
+            const idsComVozInicio = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+            if (idsComVozInicio.includes(boss.id) && audioManager.tocarDublagem) {
+                audioManager.tocarDublagem(`${boss.id}_iniciofase`);
             }
         }
 
@@ -1039,7 +1048,8 @@ const nomesHabilidadesGuardioes = {
     faraday: { basica: "ESPIRA DE LENZ", subBasica: "Ataque ou Barreira (2-6 EN)", ult: "GERADOR MANUAL" },
     ampere:  { basica: "ELETROÍMÃ", subBasica: "Solenoide N·i (2-10 EN)", ult: "INVERSÃO POLAR" },
     wilhelm: { basica: "BÚSSOLA DE WEBER", subBasica: "Triangulação (3-7 EN)", ult: "POLOS OPOSTOS" },
-    ohm:     { basica: "MONTAR CIRCUITO", subBasica: "Lei de Ohm (3-5 EN)", ult: "CURTO CONTROLADO" }
+    ohm:     { basica: "MONTAR CIRCUITO", subBasica: "Lei de Ohm (3-5 EN)", ult: "CURTO CONTROLADO" },
+    fernandes: { basica: "PLACAS ACELERADORAS", subBasica: "Campo Elétrico (1-8 EN)", ult: "DESCARGA DE CAPACITOR" }
 };
 
 function atualizarMenuComandosPokemon() {
@@ -1447,8 +1457,48 @@ function gerarInputsPorGuardiao(idGuardiao) {
         };
         document.getElementById('input-r').addEventListener('change', atualizarSimOhm);
         atualizarSimOhm();
+        }
+        else if (idGuardiao === 'fernandes') {
+        document.getElementById('nome-habilidade').innerText = "Placas Aceleradoras (Básica)";
+        // Sorteia a posição do alvo (1 a 4 células, acima ou abaixo do eixo)
+        window.alvoFernandesAtual = {
+            altura: Math.floor(Math.random() * 4) + 1,
+            direcao: Math.random() > 0.5 ? 'cima' : 'baixo'
+        };
+        const dirTxt = window.alvoFernandesAtual.direcao === 'cima' ? 'ACIMA' : 'ABAIXO';
+
+        inputsDinamicos.innerHTML = `
+            <div class="parametro-fisica box-alvo-fernandes">
+                <label>Alvo: <strong>${window.alvoFernandesAtual.altura} cél. ${dirTxt}</strong> (Δy = 0,5·V)</label>
+            </div>
+            <div class="parametro-fisica"><label>Placa Superior</label><select id="input-placa-f"><option value="1">Positiva (+) [E para baixo]</option><option value="-1">Negativa (−) [E para cima]</option></select></div>
+            <div class="parametro-fisica"><label>Carga (q)</label><select id="input-carga-f"><option value="1">Positiva (+)</option><option value="-1">Negativa (−)</option></select></div>
+            <div class="parametro-fisica"><label>Tensão (V): <span id="valor-v-f">4</span> V</label><input type="range" id="input-v-f" min="1" max="8" value="4"></div>
+        `;
+        const atualizarSimFernandes = () => {
+            const v = parseInt(document.getElementById('input-v-f').value, 10) || 1;
+            const placa = parseInt(document.getElementById('input-placa-f').value, 10) || 1;
+            const q = parseInt(document.getElementById('input-carga-f').value, 10) || 1;
+            document.getElementById('valor-v-f').innerText = v;
+            validarEN(v);
+
+            const res = calcularPlacasAceleradoras(v, placa, q, window.alvoFernandesAtual);
+            const pct = (res.dano / 26) * 100;
+            const niv = res.dano === 0 ? { texto: "FORA DO ALVO", cor: "#e74c3c" } : classificarPotenciaSimulador(pct);
+            atualizarSimuladorTelemetria(
+                pct,
+                niv.texto,
+                niv.cor,
+                `Campo E = ${v} V/m | Desvio Δy = ${res.desvioCelulas.toFixed(1)} cél.`,
+                `Dano Est.: ${res.dano} (${res.statusPrecisao})`
+            );
+        };
+        document.getElementById('input-v-f').addEventListener('input', atualizarSimFernandes);
+        document.getElementById('input-placa-f').addEventListener('change', atualizarSimFernandes);
+        document.getElementById('input-carga-f').addEventListener('change', atualizarSimFernandes);
+        atualizarSimFernandes();
     }
-}
+    }
 
 function escolherAcaoFaraday(tipo) {
     audioManager.tocarClique();
@@ -1649,8 +1699,41 @@ function gerarInputsUlt(idGuardiao) {
         };
         document.getElementById('input-r-curto').addEventListener('change', atualizaOhmUlt);
         atualizaOhmUlt();
+        }
+
+        else if (idGuardiao === 'fernandes') {
+        document.getElementById('nome-habilidade').innerText = "ULT: Descarga de Capacitor";
+        inputsDinamicos.innerHTML = `
+            <div class="parametro-fisica"><label>Área (A): <span id="valor-a-cap">3</span></label><input type="range" id="input-a-cap" min="1" max="3" value="3"></div>
+            <div class="parametro-fisica"><label>Distância (d): <span id="valor-d-cap">1</span></label><input type="range" id="input-d-cap" min="1" max="3" value="1"></div>
+            <div class="parametro-fisica"><label>Tensão (V): <span id="valor-v-cap">5</span> V</label><input type="range" id="input-v-cap" min="1" max="6" value="5"></div>
+            <div class="parametro-fisica"><label>Meio</label><select id="input-diel-cap"><option value="1">Ar (κ = 1 | 0 EN)</option><option value="2">Dielétrico (κ = 2 | +2 EN)</option></select></div>
+        `;
+        const atualizarCapUlt = () => {
+            const A = parseInt(document.getElementById('input-a-cap').value, 10) || 1;
+            const d = parseInt(document.getElementById('input-d-cap').value, 10) || 1;
+            const V = parseInt(document.getElementById('input-v-cap').value, 10) || 1;
+            const k = parseInt(document.getElementById('input-diel-cap').value, 10) || 1;
+            document.getElementById('valor-a-cap').innerText = A;
+            document.getElementById('valor-d-cap').innerText = d;
+            document.getElementById('valor-v-cap').innerText = V;
+
+            const res = calcularDescargaCapacitor(A, d, V, k);
+            validarEN(res.custo);
+            const pct = (res.dano / 38) * 100;
+            atualizarSimuladorTelemetria(
+                pct,
+                "CAPACITOR",
+                "#ff00ff",
+                `C = ${res.capacitancia.toFixed(1)} F | Energia U = ${res.energiaU.toFixed(1)} J`,
+                `Surto Elétrico Estimado: ${res.dano} Dano`
+            );
+        };
+        ['input-a-cap', 'input-d-cap', 'input-v-cap'].forEach(id => document.getElementById(id).addEventListener('input', atualizarCapUlt));
+        document.getElementById('input-diel-cap').addEventListener('change', atualizarCapUlt);
+        atualizarCapUlt();
     }
-}
+    }
 
 // SISTEMA DE PERGUNTAS DE PREVISÃO DINÂMICAS
 
@@ -1917,6 +2000,76 @@ function gerarPerguntaDinamica(idGuardiao) {
         return variacoes[Math.floor(Math.random() * variacoes.length)];
     }
 
+    if (idGuardiao === 'fernandes') {
+        const v = parseInt(document.getElementById('input-v-f')?.value || "4", 10);
+        const placa = parseInt(document.getElementById('input-placa-f')?.value || "1", 10);
+        const q = parseInt(document.getElementById('input-carga-f')?.value || "1", 10);
+        const alvo = window.alvoFernandesAtual || { altura: 2, direcao: 'baixo' };
+        const res = calcularPlacasAceleradoras(v, placa, q, alvo);
+        const txtPlaca = placa > 0 ? "Positiva (+)" : "Negativa (−)";
+        const txtQ = q > 0 ? "Positiva (+)" : "Negativa (−)";
+
+        const variacoes = [
+            {
+                pergunta: `Com placa superior ${txtPlaca} e carga ${txtQ}, a partícula desvia para a placa de:`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Cima", valor: "cima" },
+                    { texto: "Baixo", valor: "baixo" }
+                ]),
+                correta: res.desvioDir,
+                dano: res.dano,
+                escudo: 0,
+                desvioCanvas: res.desvioDir,
+                msgAcerto: `Acertou! A trajetória parabólica (Δy=${res.desvioCelulas.toFixed(1)}) desviou para ${res.desvioDir} (${res.statusPrecisao})!`,
+                msgErro: `Errou! Com placa superior ${txtPlaca} e carga ${txtQ}, a força elétrica F = q·E empurrou a partícula para ${res.desvioDir}.`,
+                dicaErro: "O campo elétrico E sempre sai da placa positiva (+) para a negativa (−). Carga positiva (+) segue o sentido de E; carga negativa (−) vai no sentido contrário!"
+            },
+            {
+                pergunta: `Você ajustou V = ${v} V (desvio Δy = ${res.desvioCelulas.toFixed(1)}). Se dobrarmos a tensão V, o desvio vertical:`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Dobra (proporcional a V)", valor: "dobra" },
+                    { texto: "Quadruplica", valor: "quadruplica" }
+                ]),
+                correta: "dobra",
+                dano: res.dano,
+                escudo: 0,
+                desvioCanvas: res.desvioDir,
+                msgAcerto: `Acertou! Como E = V/d e o tempo de travessia é fixo, o desvio Δy = 0,5·V dobra ao dobrar V!`,
+                msgErro: `Errou! O campo elétrico e a aceleração vertical são diretamente proporcionais à tensão V.`,
+                dicaErro: "Entre placas paralelas, E = V/d e F = q·E. Dobrando a tensão V, a aceleração vertical dobra e o desvio Δy também DOBRA!"
+            },
+            {
+                pergunta: `Diferente da Força de Lorentz (magnética), o campo elétrico uniforme entre as placas faz a partícula:`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Acelerar em trajetória parabólica", valor: "parabola" },
+                    { texto: "Apenas curvar em círculo", valor: "circulo" }
+                ]),
+                correta: "parabola",
+                dano: res.dano,
+                escudo: 0,
+                desvioCanvas: res.desvioDir,
+                msgAcerto: `Acertou! O campo elétrico realiza trabalho, acelera a partícula na vertical e desenha uma parábola!`,
+                msgErro: `Errou! A força magnética faz círculo sem mudar o módulo de v; a força elétrica acelera a carga em parábola.`,
+                dicaErro: "Contraste essencial: o campo magnético apenas curva a partícula em círculo; já o campo elétrico uniforme acelera a carga constantemente na vertical, formando uma PARÁBOLA!"
+            },
+            {
+                pergunta: `Se a partícula atravessar uma Gaiola de Faraday (blindagem eletrostática), o campo elétrico interno:`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "É nulo e ela segue reta", valor: "nulo" },
+                    { texto: "Dobra de intensidade", valor: "dobra" }
+                ]),
+                correta: "nulo",
+                dano: res.dano,
+                escudo: 0,
+                desvioCanvas: res.desvioDir,
+                msgAcerto: `Acertou! Em blindagem eletrostática (Gaiola de Faraday), E = 0 no interior e não há deflexão!`,
+                msgErro: `Errou! No interior de um condutor em equilíbrio eletrostático (Gaiola de Faraday), o campo elétrico é nulo.`,
+                dicaErro: "Na Gaiola de Faraday (Zona de Blindagem metálica), as cargas ficam na superfície externa e o campo elétrico interno é NULO, fazendo a partícula seguir em linha reta!"
+            }
+        ];
+        return variacoes[Math.floor(Math.random() * variacoes.length)];
+    }
+    
     // OHM
     const r = parseFloat(document.getElementById('input-r')?.value || "3");
     const res = calcularCurtoControlado(r);
@@ -2139,6 +2292,43 @@ function gerarPerguntaDinamicaUlt(idGuardiao) {
         return variacoes[Math.floor(Math.random() * variacoes.length)];
     }
 
+    if (idGuardiao === 'fernandes') {
+        const A = parseInt(document.getElementById('input-a-cap')?.value || "3", 10);
+        const d = parseInt(document.getElementById('input-d-cap')?.value || "1", 10);
+        const V = parseInt(document.getElementById('input-v-cap')?.value || "5", 10);
+
+        const variacoes = [
+            {
+                pergunta: `ULT [Capacitor]: Com V = ${V} V, se dobrarmos a tensão entre as placas, a energia armazenada (U = ½·C·V²):`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Quadruplica (varia com V²)", valor: "quadruplica" },
+                    { texto: "Dobra (varia com V)", valor: "dobra" }
+                ]),
+                correta: "quadruplica",
+                dicaErro: "A energia potencial elétrica no capacitor é U = ½·C·V². Como a tensão V está ao quadrado, dobrar V faz a energia QUADRUPLICAR!"
+            },
+            {
+                pergunta: `ULT [Capacitor]: Você ajustou distância d = ${d}. Se afastarmos mais as placas do capacitor, a capacitância (C = κ·A/d):`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Diminui (inversa à distância)", valor: "diminui" },
+                    { texto: "Aumenta", valor: "aumenta" }
+                ]),
+                correta: "diminui",
+                dicaErro: "A capacitância C = ε·A/d é inversamente proporcional à distância d. Afastar as placas reduz o campo e DIMINUI a capacitância!"
+            },
+            {
+                pergunta: `ULT [Capacitor]: Com Área A = ${A}, inserir um material dielétrico isolante entre as placas faz a capacitância C:`,
+                opcoes: embaralharOpcoesPrevisao([
+                    { texto: "Aumentar (multiplica por κ)", valor: "aumenta" },
+                    { texto: "Cair para zero", valor: "zero" }
+                ]),
+                correta: "aumenta",
+                dicaErro: "O dielétrico polariza-se internamente e reduz o campo efetivo para uma mesma carga, permitindo armazenar mais energia e AUMENTANDO a capacitância!"
+            }
+        ];
+        return variacoes[Math.floor(Math.random() * variacoes.length)];
+    }
+
     // OHM
     const r = parseInt(document.getElementById('input-r-curto')?.value || "1", 10);
     const res = calcularUltOhm(r);
@@ -2242,7 +2432,8 @@ if (btnConfirmar) {
             faraday: ultAtiva ? "ε = - ΔΦ / Δt  (Giro ω)" : "Φ = B · A · cos(θ)  |  ε = -ΔΦ/Δt",
             ampere:  ultAtiva ? "B = μ · (N / L) · i  (Polos N ⇄ S)" : "B = μ · (N / L) · i",
             wilhelm: ultAtiva ? "Força Dipolar: F ∝ 1 / d²" : "Biot-Savart: B = μ₀·i / (2π·r)",
-            ohm:     ultAtiva ? "i = V / R  |  P = V² / R (12 V)" : "1ª Lei de Ohm: i = V / R  (V = 12 V)"
+            ohm:     ultAtiva ? "i = V / R  |  P = V² / R (12 V)" : "1ª Lei de Ohm: i = V / R  (V = 12 V)",
+            fernandes: ultAtiva ? "C = κ · (A / d)  |  U = ½ · C · V²" : "E = V / d  |  F = q·E  |  Δy = 0,5·V"
         };
         const formulaAtual = equacoesPorGuardiao[jogadorAtual.id] || "Eletromagnetismo";
 
@@ -2348,6 +2539,39 @@ function calcularUltOhm(r) {
     return { corrente: i, dano: 24, custo: 3, escudo: 0, cura: 10, extraTxt: "| +10 PV Cura" };
 }
 
+function calcularPlacasAceleradoras(V, placaSuperior, q, alvo) {
+    // Placa superior (+) -> E aponta para baixo. Carga (+) vai com E (baixo); carga (-) vai contra E (cima).
+    const desvioDir = (placaSuperior * q > 0) ? 'baixo' : 'cima';
+    const desvioCelulas = 0.5 * V;
+    const danoCheio = Math.min(26, Math.round(8 + (2.2 * V)));
+
+    let dano = 0;
+    let statusPrecisao = "ERROU SENTIDO";
+
+    if (alvo && desvioDir === alvo.direcao) {
+        const diff = Math.abs(desvioCelulas - alvo.altura);
+        if (diff <= 0.5) {
+            dano = danoCheio;
+            statusPrecisao = "ALVO EXATO!";
+        } else if (diff <= 1.0) {
+            dano = Math.round(danoCheio / 2);
+            statusPrecisao = "DE RASPÃO (50%)";
+        } else {
+            dano = 0;
+            statusPrecisao = "FORA DA ALTURA";
+        }
+    }
+    return { desvioDir, desvioCelulas, dano, statusPrecisao };
+}
+
+function calcularDescargaCapacitor(A, d, V, dieletrico) {
+    const C = (A / d) * dieletrico;
+    const U = 0.5 * C * V * V;
+    const dano = Math.min(38, Math.max(16, Math.round(12 + 0.35 * U)));
+    const custo = Math.max(3, Math.min(8, Math.round((A + V) * 0.7) + (dieletrico === 2 ? 2 : 0)));
+    return { capacitancia: C, energiaU: U, dano, custo };
+}
+
 let timerTypewriterFim = null;
 
 function iniciarTypewriterFim(textoCompleto) {
@@ -2437,7 +2661,7 @@ function verificarFimDeJogo() {
                     const retratoExibido = FalanteFim ? FalanteFim.retrato : "";
                     const tituloBalao = isFaseAmpere ? `${nomeExibido} (VITORIOSA):` : `${nomeExibido} (CIRCUITO APAGADO):`;
                     const falaQueda = isFaseAmpere
-                        ? "A Forja Ferro-Magnética é implacável! Seu circuito não suportou a densidade do meu Eletroímã!"
+                        ? "Ha! Eu sabia que o meu imã faria você perecer."
                         : "Meu circuito entrou em colapso diante da sobrecarga... Preciso recalibrar meus parâmetros e tentar novamente!";
 
                     if (mensagemFim) {
@@ -2455,9 +2679,13 @@ function verificarFimDeJogo() {
                                 </div>
                             </div>
                         `;
-                        if (isFaseAmpere && audioManager.tocarDublagem) {
-                            audioManager.tocarDublagem('ampere_vitoriafase');
-                        }
+                        if (audioManager.tocarDublagem && inimigoAtual) {
+                                if (inimigoAtual.id === 'ampere') {
+                                    audioManager.tocarDublagem('ampere_vitoriafase');
+                                } else if (['lorentz', 'wilhelm'].includes(inimigoAtual.id)) {
+                                    audioManager.tocarDublagem(`${inimigoAtual.id}_vitoriafase`);
+                                }
+                            }
                         iniciarTypewriterFim(falaQueda);
                     }
                 } else if (mensagemFim) {
@@ -2514,7 +2742,7 @@ function verificarFimDeJogo() {
 
                         const nomeHeroi = jogadorAtual ? jogadorAtual.nome.toUpperCase() : "GUARDIÃO";
                         const spriteHeroi = jogadorAtual ? `assets/${jogadorAtual.id}_body_atk.png` : "";
-                        const textoEpilogo = `Com a vitória sobre Ohm no Núcleo de Alta Tensão, ${nomeHeroi} recalibrou os 5 setores da cidade e estabilizou definitivamente o Pulso de Œrsted! Seu domínio sobre a Força Magnética, a Indução de Faraday, os Solenoides de Ampère, o Fluxo de Weber e a Lei de Ohm consagrou você como o novo Mestre Supremo da Arena de Campo!`;
+                        const textoEpilogo = `Com a vitória sobre Ohm no Núcleo de Alta Tensão, ${nomeHeroi} recalibrou os 5 setores da cidade e estabilizou definitivamente o Pulso de Œrsted! Você é o novo Mestre Supremo da Arena de Campo!`;
 
                         if (mensagemFim) {
                             mensagemFim.innerHTML = `
@@ -2531,6 +2759,13 @@ function verificarFimDeJogo() {
                                             <img src="${spriteHeroi}" alt="${nomeHeroi}">
                                             <span>${nomeHeroi}</span>
                                         </div>
+                                        <div class="banner-desbloqueio-fernandes">
+                                        <img src="assets/fernandes.png" alt="Fernandes">
+                                        <div>
+                                            <h5>NOVO GUARDIÃO DESBLOQUEADO: FERNANDES!</h5>
+                                            <p>O Mestre do Campo Elétrico (120 PV) agora está disponível na Sala de Combate e no Manual de Campo!</p>
+                                        </div>
+                                    </div>
                                         <div class="texto-narrativa-epilogo">
                                             <div>
                                                 <h4>EPÍLOGO: O PULSO ESTABILIZADO</h4>
@@ -2543,6 +2778,9 @@ function verificarFimDeJogo() {
                                     </div>
                                 </div>
                             `;
+                            if (audioManager.tocarDublagem) {
+                                audioManager.tocarDublagem('ohm_vitoriafase');
+                            }
                             iniciarTypewriterFim(textoEpilogo);
                         }
                     } else {
@@ -2619,7 +2857,8 @@ const dicasDidaticas = {
     faraday: "O fluxo magnético é máximo quando o ângulo θ é 0° (espira perpendicular ao campo, cos 0° = 1). Ao aumentar θ até 90°, o fluxo reduz a zero!",
     ampere: "Pela Lei de Ampère, o campo magnético B no solenoide é diretamente proporcional à corrente i (B = μ·N·i). Se dobrarmos a corrente, o campo B também DOBRA!",
     wilhelm: "Pela Lei de Biot-Savart e os estudos de Weber, a intensidade do campo magnético B é inversamente proporcional à distância r (B ∝ 1/r)!",
-    ohm: "Pela Lei de Ohm (i = V/R), quanto menor a resistência R, MAIOR será a corrente i. Se a corrente passar de 6 A, a sobrecarga queima o fusível!"
+    ohm: "Pela Lei de Ohm (i = V/R), quanto menor a resistência R, MAIOR será a corrente i. Se a corrente passar de 6 A, a sobrecarga queima o fusível!",
+    fernandes: "No campo elétrico uniforme (E = V/d), a força F = q·E aponta no sentido de E para carga (+) e no oposto para (−), acelerando a partícula em parábola!"
 };
 
 let timerTypewriterDica = null;
@@ -2715,6 +2954,9 @@ function executarAtaque(previsaoJogador) {
         if (telaJogo) {
             telaJogo.classList.add('shake-ativo');
             agendarTimerBatalha(() => telaJogo.classList.remove('shake-ativo'), 500);
+            if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(jogadorAtual.id) && audioManager.tocarDublagem) {
+            audioManager.tocarDublagem(`${jogadorAtual.id}_ult`);
+        }
         }
 
         const pUlt = perguntaDinamicaUltAtual || gerarPerguntaDinamicaUlt(jogadorAtual.id);
@@ -2751,6 +2993,15 @@ function executarAtaque(previsaoJogador) {
             } else {
                 txtCausa.innerText = `Repulsão Magnética Explosiva (d=${d}m)! Impacto de ${danoFinal} de dano!`;
             }
+        
+            } else if (jogadorAtual.id === 'fernandes') {
+            const A = parseInt(document.getElementById('input-a-cap')?.value || "3", 10);
+            const d = parseInt(document.getElementById('input-d-cap')?.value || "1", 10);
+            const V = parseInt(document.getElementById('input-v-cap')?.value || "5", 10);
+            const k = parseInt(document.getElementById('input-diel-cap')?.value || "1", 10);
+            const res = calcularDescargaCapacitor(A, d, V, k);
+            danoFinal = res.dano;
+            txtCausa.innerText = `Descarga de Capacitor (C = ${res.capacitancia.toFixed(1)} F | U = ${res.energiaU.toFixed(1)} J)! Surto de ${danoFinal} de dano!`;
         } else if (jogadorAtual.id === 'ohm') {
             const r = parseInt(document.getElementById('input-r-curto')?.value || "1", 10);
             const res = calcularUltOhm(r);
@@ -2867,11 +3118,20 @@ function executarAtaque(previsaoJogador) {
             adicionarLog("Calor de Curie da Forja drenou 4 PV durante a sobrecarga da ULT!", 'inimigo');
         }
     } else if (estagioCenarioAtual === 4) {
-        // 4. Observatório Boreal: Falha na previsão causa Congelamento (-4 PV)
+        // 4. Observatório Boreal: Falha na previsão causa Congelamento (-4 PV) com efeito visual de gelo
         if (!acertouPrevisao || (ultAtiva && txtTitulo.innerText.includes("INSTÁVEL"))) {
-            const pvJ = parseInt(document.getElementById('pv-jogador').innerText, 10) || 1;
-            document.getElementById('pv-jogador').innerText = Math.max(1, pvJ - 4);
+            const pvJ = parseInt(document.getElementById('pv-jogador').innerText, 10) || 0;
+            document.getElementById('pv-jogador').innerText = Math.max(0, pvJ - 4);
+            audioManager.tocarDano();
             criarTextoFlutuante("-4 FRIO", true, "dano");
+            criarCalloutTatico("CONGELADO!", true, "#18ffff");
+            criarExplosaoParticulas(220, 275, '#18ffff', 28);
+            if (spriteJBody) {
+                spriteJBody.className = "sprite-grande sofrer-dano-gr-esq sprite-batalha-jogador";
+                agendarTimerBatalha(() => {
+                    spriteJBody.className = "sprite-grande idle-esq sprite-batalha-jogador";
+                }, 500);
+            }
             adicionarLog("O frio extremo do Observatório Boreal congelou seu circuito (-4 PV)!", 'inimigo');
         }
     } else if (estagioCenarioAtual === 5) {
@@ -3020,6 +3280,9 @@ function jogadaDaIA() {
         audioManager.tocarUltimato();
         document.getElementById('foco-inimigo').innerText = "0";
         document.getElementById('en-inimigo').innerText = Math.max(0, enI - 4);
+        if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
+            audioManager.tocarDublagem(`${inimigoAtual.id}_ult`);
+        }
         if (telaJogo) {
             telaJogo.classList.add('shake-ativo');
             agendarTimerBatalha(() => telaJogo.classList.remove('shake-ativo'), 500);
@@ -3029,8 +3292,9 @@ function jogadaDaIA() {
         else if (inimigoAtual.id === 'faraday') { danoFinal = 31; protecaoInimigo = 0.25; txtCausa.innerText = "Faraday sobrecarregou o Gerador Manual e ergueu barreira de 25%!"; }
         else if (inimigoAtual.id === 'ampere') { danoFinal = 29; protecaoInimigo = 0.25; txtCausa.innerText = "Ampère reverteu a polaridade do Solenoide com impacto brutal!"; }
         else if (inimigoAtual.id === 'wilhelm') { danoFinal = 28; txtCausa.innerText = "Wilhelm colidiu os Polos Opostos na distância mínima (1/d²)!"; }
+        else if (inimigoAtual.id === 'fernandes') { danoFinal = 32; txtCausa.innerText = "Fernandes descarregou o Capacitor com dielétrico em potência máxima (U = ½CV²)!"; }
         else if (inimigoAtual.id === 'ohm') { danoFinal = 33; txtCausa.innerText = "Ohm provocou um Curto-Circuito Massivo de Alta Potência!"; }
-
+        
         txtDano.innerHTML = `Dano Recebido: ${danoFinal} <img src="assets/atk.png" class="icone-hud" alt="Atk">`;
         txtFoco.innerHTML = `Ult: Consumida <img src="assets/ult.png" class="icone-hud" alt="Ult">`;
         adicionarLog(`${inimigoAtual.nome} usou ULTIMATO causando ${danoFinal} de dano!`, 'inimigo');
@@ -3098,6 +3362,15 @@ function jogadaDaIA() {
                 ? "Ohm reduziu a resistência para 2 Ω, disparando potência máxima de 72 W!"
                 : "Ohm associou resistores em série, atacando e gerando blindagem de 25%!";
             adicionarLog(`Ohm executou Circuito de Potência (${danoFinal} de dano).`, 'inimigo');
+
+        } else if (inimigoAtual.id === 'fernandes') {
+            const custo = enI >= 6 ? 5 : 4;
+            document.getElementById('en-inimigo').innerText = Math.max(0, enI - custo);
+            danoFinal = custo === 5 ? 20 : 16;
+            efeitoCanvas.params.desvio = Math.random() > 0.5 ? 'cima' : 'baixo';
+            audioManager.tocarAtaque();
+            txtCausa.innerText = `Fernandes acelerou uma carga nas Placas Paralelas em trajetória parabólica!`;
+            adicionarLog(`Fernandes usou Placas Aceleradoras (${danoFinal} de dano).`, 'inimigo');
         }
 
         txtDano.innerHTML = danoFinal > 0
@@ -3612,144 +3885,569 @@ function desenharEfeitosVisuais(contexto, efeito) {
 
     if (efeito.tipo === 'lorentz') {
         const direcao = (efeito.params.desvio === 'cima') ? -1 : 1;
-        const raioParticle = efeito.isUlt ? 22 : 12;
-        const corParticle = efeito.isUlt ? '#ff00ff' : '#00ffff';
 
-        for (let i = 0; i < 20; i++) {
-            const tempoRastro = Math.max(0, efeito.tempo - i);
-            if (tempoRastro === 0) continue;
+        if (efeito.isUlt) {
+            // =====================================================
+            // ULT: TRILHO DE FORÇA (RAILGUN ELETROMAGNÉTICO)
+            // =====================================================
+            const alphaTrilho = Math.min(1, efeito.tempo / 12) * Math.max(0, 1 - Math.max(0, efeito.tempo - 95) / 30);
+            const extensao = Math.min(1, efeito.tempo / 16);
+            const xFimTrilho = xOrigem + (xDestino - xOrigem) * extensao;
 
-            const xRastro = xOrigem + (tempoRastro * 6 * dirX);
-            const yRastro = yBase + (direcao * Math.pow(tempoRastro, 2) * 0.04);
-
-            contexto.beginPath();
-            contexto.arc(xRastro, yRastro, Math.max(1, raioParticle - (i * 0.6)), 0, Math.PI * 2);
-            contexto.fillStyle = corParticle;
-            contexto.globalAlpha = Math.max(0, 1 - (i / 20));
-            contexto.shadowBlur = i === 0 ? 30 : 0;
-            contexto.shadowColor = corParticle;
-            contexto.fill();
-        }
-        contexto.globalAlpha = 1.0;
-
-    } else if (efeito.tipo === 'faraday') {
-        contexto.translate(xOrigem + (dirX * efeito.tempo * 2.5), yBase);
-        const corBase = efeito.isUlt ? '#00ffff' : '#f1c40f';
-
-        for (let anel = 1; anel <= 3; anel++) {
+            // 1. Trilhos paralelos energizados
             contexto.save();
-            contexto.rotate(efeito.tempo * 0.08 * anel * (anel % 2 === 0 ? 1 : -1));
-            contexto.strokeStyle = corBase;
-            contexto.lineWidth = efeito.isUlt ? 5 : 2;
-            contexto.shadowBlur = 20;
-            contexto.shadowColor = corBase;
-            contexto.globalAlpha = Math.max(0, 1 - (efeito.tempo / 120));
+            contexto.globalAlpha = alphaTrilho;
+            [-26, 26].forEach(offsetY => {
+                contexto.beginPath();
+                contexto.moveTo(xOrigem, yBase + offsetY);
+                contexto.lineTo(xFimTrilho, yBase + offsetY);
+                contexto.strokeStyle = '#00e5ff';
+                contexto.lineWidth = 4;
+                contexto.shadowBlur = 18;
+                contexto.shadowColor = '#00e5ff';
+                contexto.stroke();
+
+                contexto.beginPath();
+                contexto.moveTo(xOrigem, yBase + offsetY);
+                contexto.lineTo(xFimTrilho, yBase + offsetY);
+                contexto.strokeStyle = '#ffffff';
+                contexto.lineWidth = 1.5;
+                contexto.stroke();
+            });
+
+            // Anéis aceleradores ao longo do trilho
+            for (let a = 1; a <= 5; a++) {
+                const frac = a / 6;
+                if (frac > extensao) continue;
+                const xAnel = xOrigem + (xDestino - xOrigem) * frac;
+                contexto.beginPath();
+                contexto.ellipse(xAnel, yBase, 7, 30, 0, 0, Math.PI * 2);
+                contexto.strokeStyle = a % 2 === 0 ? '#f1c40f' : '#ff00ff';
+                contexto.lineWidth = 2.5;
+                contexto.shadowBlur = 14;
+                contexto.shadowColor = contexto.strokeStyle;
+                contexto.stroke();
+            }
+            contexto.restore();
+
+            if (efeito.tempo < 26) {
+                // Fase de carga no ponto de origem
+                const raioCarga = 10 + (efeito.tempo * 1.1);
+                contexto.save();
+                contexto.beginPath();
+                contexto.arc(xOrigem, yBase, raioCarga, 0, Math.PI * 2);
+                contexto.fillStyle = 'rgba(0, 229, 255, 0.35)';
+                contexto.strokeStyle = '#f1c40f';
+                contexto.lineWidth = 3;
+                contexto.shadowBlur = 25;
+                contexto.shadowColor = '#00e5ff';
+                contexto.fill();
+                contexto.stroke();
+                contexto.restore();
+            } else {
+                // Fase de disparo do canhão de plasma (sempre acerta xDestino)
+                const tDisparo = efeito.tempo - 26;
+                const progFeixe = Math.min(1, tDisparo / 16);
+                const xPonta = xOrigem + (xDestino - xOrigem) * progFeixe;
+                const fadeFeixe = Math.max(0, 1 - Math.max(0, tDisparo - 45) / 35);
+
+                contexto.save();
+                contexto.globalAlpha = fadeFeixe;
+
+                // Aura externa magenta/dourada
+                contexto.beginPath();
+                contexto.moveTo(xOrigem, yBase);
+                contexto.lineTo(xPonta, yBase);
+                contexto.strokeStyle = '#ff00ff';
+                contexto.lineWidth = 26 + Math.sin(efeito.tempo * 0.9) * 5;
+                contexto.lineCap = 'round';
+                contexto.shadowBlur = 35;
+                contexto.shadowColor = '#ff00ff';
+                contexto.stroke();
+
+                // Camada intermediária ciano
+                contexto.beginPath();
+                contexto.moveTo(xOrigem, yBase);
+                contexto.lineTo(xPonta, yBase);
+                contexto.strokeStyle = '#00e5ff';
+                contexto.lineWidth = 14;
+                contexto.stroke();
+
+                // Núcleo branco incandescente
+                contexto.beginPath();
+                contexto.moveTo(xOrigem, yBase);
+                contexto.lineTo(xPonta, yBase);
+                contexto.strokeStyle = '#ffffff';
+                contexto.lineWidth = 6;
+                contexto.stroke();
+
+                // Explosão de impacto no inimigo
+                if (progFeixe >= 1) {
+                    const raioImp = Math.min(85, (tDisparo - 16) * 4.5);
+                    contexto.beginPath();
+                    contexto.arc(xDestino, yBase, raioImp, 0, Math.PI * 2);
+                    contexto.strokeStyle = '#f1c40f';
+                    contexto.lineWidth = Math.max(1, 8 - (tDisparo - 16) * 0.25);
+                    contexto.shadowBlur = 25;
+                    contexto.shadowColor = '#f1c40f';
+                    contexto.stroke();
+                }
+                contexto.restore();
+            }
+        } else {
+            // =====================================================
+            // BÁSICA: DISPARO CURVO (ARCO MAGNÉTICO COM ACERTO GARANTIDO)
+            // =====================================================
+            const duracaoVoo = 46;
+            const prog = Math.min(1, efeito.tempo / duracaoVoo);
+            const alturaArco = 115;
+
+            // 1. Linha-guia vetorial da curvatura magnética
+            const alphaGuia = Math.max(0, 0.45 - Math.max(0, efeito.tempo - 45) / 50);
+            contexto.save();
+            contexto.globalAlpha = alphaGuia;
             contexto.beginPath();
-            contexto.rect(-25 * anel, -25 * anel, 50 * anel, 50 * anel);
+            for (let s = 0; s <= 24; s++) {
+                const f = s / 24;
+                const gx = xOrigem + (xDestino - xOrigem) * f;
+                const gy = yBase + direcao * Math.sin(f * Math.PI) * alturaArco;
+                if (s === 0) contexto.moveTo(gx, gy);
+                else contexto.lineTo(gx, gy);
+            }
+            contexto.strokeStyle = '#00e5ff';
+            contexto.lineWidth = 2;
+            contexto.setLineDash([7, 7]);
+            contexto.lineDashOffset = -efeito.tempo * 2.5;
             contexto.stroke();
+            contexto.setLineDash([]);
+            contexto.restore();
+
+            // 2. Rastro luminoso em fita acompanhando a curva até o inimigo
+            if (efeito.tempo <= duracaoVoo + 22) {
+                contexto.save();
+                for (let i = 0; i < 18; i++) {
+                    const tRastro = efeito.tempo - i * 1.1;
+                    if (tRastro < 0 || tRastro > duracaoVoo) continue;
+                    const pR = tRastro / duracaoVoo;
+                    const xR = xOrigem + (xDestino - xOrigem) * pR;
+                    const yR = yBase + direcao * Math.sin(pR * Math.PI) * alturaArco;
+                    const raio = Math.max(2, 13 - i * 0.65);
+
+                    contexto.beginPath();
+                    contexto.arc(xR, yR, raio, 0, Math.PI * 2);
+                    contexto.fillStyle = i < 3 ? '#ffffff' : (i % 2 === 0 ? '#00e5ff' : '#4da6ff');
+                    contexto.globalAlpha = Math.max(0, 1 - i / 18);
+                    contexto.shadowBlur = i === 0 ? 28 : 10;
+                    contexto.shadowColor = '#00e5ff';
+                    contexto.fill();
+                }
+
+                // 3. Núcleo da partícula carregada com anéis orbitais girando
+                if (prog < 1) {
+                    const xAtual = xOrigem + (xDestino - xOrigem) * prog;
+                    const yAtual = yBase + direcao * Math.sin(prog * Math.PI) * alturaArco;
+
+                    contexto.globalAlpha = 1;
+                    contexto.translate(xAtual, yAtual);
+                    contexto.rotate(efeito.tempo * 0.25);
+
+                    contexto.beginPath();
+                    contexto.ellipse(0, 0, 20, 8, 0, 0, Math.PI * 2);
+                    contexto.strokeStyle = '#f1c40f';
+                    contexto.lineWidth = 2;
+                    contexto.shadowBlur = 15;
+                    contexto.shadowColor = '#f1c40f';
+                    contexto.stroke();
+
+                    contexto.beginPath();
+                    contexto.ellipse(0, 0, 8, 20, 0, 0, Math.PI * 2);
+                    contexto.strokeStyle = '#00e5ff';
+                    contexto.stroke();
+                }
+                contexto.restore();
+            }
+
+            // 4. Onda de choque circular quando a partícula acerta o inimigo
+            if (efeito.tempo >= duracaoVoo) {
+                const tImp = efeito.tempo - duracaoVoo;
+                const alphaImp = Math.max(0, 1 - tImp / 26);
+                if (alphaImp > 0) {
+                    contexto.save();
+                    contexto.globalAlpha = alphaImp;
+                    contexto.beginPath();
+                    contexto.arc(xDestino, yBase, 14 + tImp * 3.2, 0, Math.PI * 2);
+                    contexto.strokeStyle = '#00e5ff';
+                    contexto.lineWidth = Math.max(1, 6 - tImp * 0.2);
+                    contexto.shadowBlur = 22;
+                    contexto.shadowColor = '#00e5ff';
+                    contexto.stroke();
+
+                    contexto.beginPath();
+                    contexto.arc(xDestino, yBase, 6 + tImp * 1.8, 0, Math.PI * 2);
+                    contexto.strokeStyle = '#f1c40f';
+                    contexto.lineWidth = 2.5;
+                    contexto.stroke();
+                    contexto.restore();
+                }
+            }
+        }
+        
+        } else if (efeito.tipo === 'faraday') {
+        // =====================================================
+        // FARADAY: ESPIRA DE LENZ (BÁSICA) & GERADOR MANUAL (ULT)
+        // =====================================================
+        const corBase = efeito.isUlt ? '#00e5ff' : '#f1c40f';
+        const corSec = efeito.isUlt ? '#ff00ff' : '#2ecc71';
+        const duracao = 52;
+        const prog = Math.min(1, efeito.tempo / duracao);
+        const xAtual = xOrigem + (xDestino - xOrigem) * prog;
+
+        // Onda senoidal de fluxo magnético acompanhando a espira
+        contexto.save();
+        contexto.globalAlpha = Math.max(0, 0.75 - Math.max(0, efeito.tempo - 55) / 40);
+        contexto.beginPath();
+        for (let s = 0; s <= 28; s++) {
+            const frac = s / 28;
+            if (frac > prog) break;
+            const px = xOrigem + (xDestino - xOrigem) * frac;
+            const py = yBase + Math.sin(frac * Math.PI * 5 - efeito.tempo * 0.35) * (efeito.isUlt ? 34 : 20);
+            if (s === 0) contexto.moveTo(px, py);
+            else contexto.lineTo(px, py);
+        }
+        contexto.strokeStyle = corSec;
+        contexto.lineWidth = efeito.isUlt ? 4 : 2.5;
+        contexto.shadowBlur = 18;
+        contexto.shadowColor = corSec;
+        contexto.stroke();
+        contexto.restore();
+
+        // Espira quadrada/circular girando em alta velocidade até o alvo
+        if (efeito.tempo <= duracao + 18) {
+            contexto.save();
+            contexto.translate(xAtual, yBase);
+            const qtdAneis = efeito.isUlt ? 4 : 3;
+            for (let anel = 1; anel <= qtdAneis; anel++) {
+                contexto.save();
+                contexto.rotate(efeito.tempo * (efeito.isUlt ? 0.16 : 0.09) * anel * (anel % 2 === 0 ? 1 : -1));
+                contexto.strokeStyle = anel % 2 === 0 ? corSec : corBase;
+                contexto.lineWidth = efeito.isUlt ? 4 : 2.5;
+                contexto.shadowBlur = 20;
+                contexto.shadowColor = contexto.strokeStyle;
+                contexto.globalAlpha = Math.max(0, 1 - Math.max(0, efeito.tempo - duracao) / 18);
+                contexto.beginPath();
+                contexto.rect(-18 * anel, -18 * anel, 36 * anel, 36 * anel);
+                contexto.stroke();
+                contexto.restore();
+            }
+            contexto.beginPath();
+            contexto.arc(0, 0, efeito.isUlt ? 16 : 10, 0, Math.PI * 2);
+            contexto.fillStyle = '#ffffff';
+            contexto.shadowBlur = 28;
+            contexto.shadowColor = corBase;
+            contexto.fill();
             contexto.restore();
         }
-        contexto.beginPath();
-        contexto.arc(0, 0, 10 + Math.sin(efeito.tempo * 0.2) * 8, 0, Math.PI * 2);
-        contexto.fillStyle = '#fff';
-        contexto.shadowBlur = 30;
-        contexto.shadowColor = corBase;
-        contexto.fill();
+
+        // Explosão indutiva no impacto
+        if (efeito.tempo >= duracao) {
+            const tImp = efeito.tempo - duracao;
+            const alphaImp = Math.max(0, 1 - tImp / 28);
+            if (alphaImp > 0) {
+                contexto.save();
+                contexto.globalAlpha = alphaImp;
+                contexto.beginPath();
+                contexto.arc(xDestino, yBase, 16 + tImp * 3.4, 0, Math.PI * 2);
+                contexto.strokeStyle = corBase;
+                contexto.lineWidth = Math.max(1, 7 - tImp * 0.22);
+                contexto.shadowBlur = 24;
+                contexto.shadowColor = corBase;
+                contexto.stroke();
+                contexto.restore();
+            }
+        }
 
     } else if (efeito.tipo === 'ampere') {
-        contexto.translate(xOrigem, yBase);
-        const aneis = efeito.isUlt ? 6 : 4;
-        const corAmpere = efeito.isUlt ? '255, 50, 255' : '255, 100, 100';
+        // =====================================================
+        // AMPÈRE: SOLENOIDE MAGNÉTICO (BÁSICA) & INVERSÃO POLAR (ULT)
+        // =====================================================
+        const corPrimaria = efeito.isUlt ? '#ff00ff' : '#ff5252';
+        const corSecundaria = efeito.isUlt ? '#00e5ff' : '#ffab00';
+        const duracao = 48;
+        const prog = Math.min(1, efeito.tempo / duracao);
+        const xAtual = xOrigem + (xDestino - xOrigem) * prog;
 
-        for (let i = 0; i < aneis; i++) {
-            const raio = ((efeito.tempo * 6) + (i * 45)) % 400;
-            const alpha = Math.max(0, 1 - raio / 400);
+        // 1. Espiras do solenoide em perspectiva avançando pelo campo
+        contexto.save();
+        const alphaSol = Math.max(0, 1 - Math.max(0, efeito.tempo - 65) / 35);
+        contexto.globalAlpha = alphaSol;
+        const qtdEspiras = efeito.isUlt ? 9 : 6;
+        for (let e = 0; e < qtdEspiras; e++) {
+            const frac = (e + 1) / (qtdEspiras + 1);
+            if (frac > prog) continue;
+            const xEsp = xOrigem + (xDestino - xOrigem) * frac;
+            const pulsoR = Math.sin(efeito.tempo * 0.3 + e) * 6;
 
             contexto.beginPath();
-            contexto.ellipse(0, 0, raio / 2, raio, 0, 0, Math.PI * 2);
-            contexto.strokeStyle = `rgba(${corAmpere}, ${alpha})`;
-            contexto.lineWidth = efeito.isUlt ? 8 : 4;
-            contexto.shadowBlur = 25;
-            contexto.shadowColor = `rgb(${corAmpere})`;
+            contexto.ellipse(xEsp, yBase, 12, (efeito.isUlt ? 54 : 38) + pulsoR, 0, 0, Math.PI * 2);
+            contexto.strokeStyle = e % 2 === 0 ? corPrimaria : corSecundaria;
+            contexto.lineWidth = efeito.isUlt ? 4.5 : 3;
+            contexto.shadowBlur = 22;
+            contexto.shadowColor = contexto.strokeStyle;
             contexto.stroke();
+        }
 
-            if (!jogoPausado && Math.random() > 0.5) {
-                const angFaisca = Math.random() * Math.PI * 2;
-                contexto.fillStyle = '#fff';
-                contexto.fillRect(Math.cos(angFaisca) * (raio / 2), Math.sin(angFaisca) * raio, 4, 4);
+        // 2. Núcleo de fluxo central atravessando as espiras
+        contexto.beginPath();
+        contexto.moveTo(xOrigem, yBase);
+        contexto.lineTo(xAtual, yBase);
+        contexto.strokeStyle = corPrimaria;
+        contexto.lineWidth = efeito.isUlt ? 16 : 8;
+        contexto.lineCap = 'round';
+        contexto.shadowBlur = 28;
+        contexto.shadowColor = corPrimaria;
+        contexto.stroke();
+
+        contexto.beginPath();
+        contexto.moveTo(xOrigem, yBase);
+        contexto.lineTo(xAtual, yBase);
+        contexto.strokeStyle = '#ffffff';
+        contexto.lineWidth = efeito.isUlt ? 5 : 2.5;
+        contexto.stroke();
+        contexto.restore();
+
+        // 3. Colapso magnético no alvo
+        if (efeito.tempo >= duracao) {
+            const tImp = efeito.tempo - duracao;
+            const alphaImp = Math.max(0, 1 - tImp / 30);
+            if (alphaImp > 0) {
+                contexto.save();
+                contexto.globalAlpha = alphaImp;
+                contexto.beginPath();
+                contexto.ellipse(xDestino, yBase, 20 + tImp * 2.2, 40 + tImp * 3.5, 0, 0, Math.PI * 2);
+                contexto.strokeStyle = corPrimaria;
+                contexto.lineWidth = Math.max(1, 8 - tImp * 0.25);
+                contexto.shadowBlur = 26;
+                contexto.shadowColor = corPrimaria;
+                contexto.stroke();
+                contexto.restore();
             }
         }
 
     } else if (efeito.tipo === 'wilhelm') {
-        const corVermelha = efeito.isUlt ? '#ff00ff' : '#ff3344';
-        const corAzul = efeito.isUlt ? '#00ffff' : '#00e5ff';
+        // =====================================================
+        // WILHELM: BÚSSOLA DE WEBER (BÁSICA) & POLOS OPOSTOS (ULT)
+        // =====================================================
+        const corNorte = efeito.isUlt ? '#ff00ff' : '#ff3344';
+        const corSul = efeito.isUlt ? '#00ffff' : '#00e5ff';
+        const duracao = 44;
+        const prog = Math.min(1, efeito.tempo / duracao);
 
-        contexto.lineCap = 'round';
-        contexto.lineJoin = 'miter';
+        // 1. Mira de triangulação de bússola travando no alvo
+        const alphaMira = Math.min(1, efeito.tempo / 10) * Math.max(0, 1 - Math.max(0, efeito.tempo - 70) / 30);
+        contexto.save();
+        contexto.globalAlpha = alphaMira;
+        contexto.translate(xDestino, yBase);
+        contexto.rotate(efeito.tempo * (efeito.isUlt ? 0.14 : 0.07));
+        const raioMira = Math.max(28, 85 - efeito.tempo * 1.4);
+        contexto.beginPath();
+        contexto.arc(0, 0, raioMira, 0, Math.PI * 2);
+        contexto.strokeStyle = corSul;
+        contexto.lineWidth = 2.5;
+        contexto.setLineDash([10, 6]);
+        contexto.shadowBlur = 16;
+        contexto.shadowColor = corSul;
+        contexto.stroke();
+        contexto.setLineDash([]);
 
-        const linhas = [
-            { cor: corAzul, desvioY: -20 },
-            { cor: corVermelha, desvioY: 20 }
-        ];
+        // Ponteiros Norte/Sul da bússola
+        contexto.beginPath();
+        contexto.moveTo(-raioMira - 10, 0); contexto.lineTo(raioMira + 10, 0);
+        contexto.moveTo(0, -raioMira - 10); contexto.lineTo(0, raioMira + 10);
+        contexto.strokeStyle = corNorte;
+        contexto.lineWidth = 2;
+        contexto.stroke();
+        contexto.restore();
 
-        linhas.forEach((linha, index) => {
+        // 2. Feixes dipolares entrelaçados em dupla hélice (Norte e Sul)
+        const alphaFeixe = Math.max(0, 1 - Math.max(0, efeito.tempo - 65) / 35);
+        contexto.save();
+        contexto.globalAlpha = alphaFeixe;
+        [
+            { cor: corSul, fase: 0 },
+            { cor: corNorte, fase: Math.PI }
+        ].forEach(feixe => {
             contexto.beginPath();
-            contexto.moveTo(xOrigem, yBase);
-            const segments = 12;
-            const stepX = (xDestino - xOrigem) / segments;
-            let currentX = xOrigem;
-            let currentY = yBase + linha.desvioY;
-            const maxSegments = Math.min(segments, Math.floor(efeito.tempo / 4));
-
-            for (let i = 1; i <= maxSegments; i++) {
-                currentX += stepX;
-                const tremor = Math.sin(efeito.tempo * 0.4 + i + index) * 18;
-                const yOffset = (i === segments) ? 0 : tremor;
-                currentY = yBase + linha.desvioY + yOffset;
-                contexto.lineTo(currentX, currentY);
+            const passos = 26;
+            for (let s = 0; s <= passos; s++) {
+                const frac = s / passos;
+                if (frac > prog) break;
+                const px = xOrigem + (xDestino - xOrigem) * frac;
+                const amp = Math.sin(frac * Math.PI) * (efeito.isUlt ? 42 : 26);
+                const py = yBase + Math.sin(frac * Math.PI * 4 - efeito.tempo * 0.35 + feixe.fase) * amp;
+                if (s === 0) contexto.moveTo(px, py);
+                else contexto.lineTo(px, py);
             }
-
-            contexto.shadowBlur = 25;
-            contexto.shadowColor = linha.cor;
-            contexto.lineWidth = efeito.isUlt ? 8 : 4;
-            contexto.strokeStyle = linha.cor;
+            contexto.strokeStyle = feixe.cor;
+            contexto.lineWidth = efeito.isUlt ? 7 : 4;
+            contexto.lineCap = 'round';
+            contexto.shadowBlur = 24;
+            contexto.shadowColor = feixe.cor;
             contexto.stroke();
 
-            if (maxSegments >= segments) {
-                contexto.shadowBlur = 10;
-                contexto.shadowColor = '#ffffff';
-                contexto.lineWidth = 1.5;
-                contexto.strokeStyle = '#ffffff';
-                contexto.stroke();
-            }
+            contexto.strokeStyle = '#ffffff';
+            contexto.lineWidth = 1.5;
+            contexto.stroke();
         });
+        contexto.restore();
 
     } else if (efeito.tipo === 'ohm') {
-        const corRaio = efeito.isUlt ? '#00ffff' : '#ffff00';
+        // =====================================================
+        // OHM: ARCO DE RESISTÊNCIA (BÁSICA) & CURTO-CIRCUITO (ULT)
+        // =====================================================
+        const corRaio = efeito.isUlt ? '#00e5ff' : '#f1c40f';
+        const corSec = efeito.isUlt ? '#ff00ff' : '#ffffff';
+        const duracao = 38;
+        const prog = Math.min(1, efeito.tempo / duracao);
+        const alphaRaio = Math.max(0, 1 - Math.max(0, efeito.tempo - 55) / 35);
+        const qtdRaios = efeito.isUlt ? 4 : 2;
+
+        contexto.save();
+        contexto.globalAlpha = alphaRaio;
         contexto.lineCap = 'round';
         contexto.lineJoin = 'miter';
-        const qtdRaios = efeito.isUlt ? 3 : 1;
-        const maxSegments = Math.min(10, Math.floor(efeito.tempo / 6));
 
+        // Descargas elétricas ramificadas em alta tensão
         for (let r = 0; r < qtdRaios; r++) {
             contexto.beginPath();
             contexto.moveTo(xOrigem, yBase);
-            const stepX = (xDestino - xOrigem) / 10;
-            let currentX = xOrigem;
-            let currentY = yBase;
-
-            for (let i = 1; i <= maxSegments; i++) {
-                currentX += stepX;
-                const amplitude = (10 - i) * 12;
-                const variacao = Math.sin(efeito.tempo * 0.8 + i * 2.3 + r) * amplitude;
-                currentY = yBase + (i < 10 ? variacao : 0);
-                contexto.lineTo(currentX, currentY);
+            const segs = 14;
+            const maxSeg = Math.max(1, Math.floor(segs * prog));
+            for (let i = 1; i <= maxSeg; i++) {
+                const frac = i / segs;
+                const px = xOrigem + (xDestino - xOrigem) * frac;
+                const amp = Math.sin(frac * Math.PI) * (efeito.isUlt ? 48 : 30);
+                const jitter = (i === segs) ? 0 : Math.sin(efeito.tempo * 1.1 + i * 2.7 + r * 1.9) * amp;
+                contexto.lineTo(px, yBase + jitter);
             }
-            contexto.shadowBlur = 40;
+            contexto.shadowBlur = 35;
             contexto.shadowColor = corRaio;
-            contexto.lineWidth = efeito.isUlt ? 10 : 5;
-            contexto.strokeStyle = r === 0 ? '#ffffff' : corRaio;
+            contexto.lineWidth = r === 0 ? (efeito.isUlt ? 11 : 6) : (efeito.isUlt ? 5 : 3);
+            contexto.strokeStyle = r === 0 ? corRaio : corSec;
             contexto.stroke();
+
+            if (r === 0) {
+                contexto.lineWidth = 2.5;
+                contexto.strokeStyle = '#ffffff';
+                contexto.stroke();
+            }
+        }
+
+        // Esfera de sobrecarga no ponto de impacto
+        if (prog >= 1) {
+            const tImp = efeito.tempo - duracao;
+            const raioChoque = Math.min(75, 18 + tImp * 2.5);
+            contexto.beginPath();
+            contexto.arc(xDestino, yBase, raioChoque, 0, Math.PI * 2);
+            contexto.strokeStyle = corRaio;
+            contexto.lineWidth = Math.max(1, 6 - tImp * 0.2);
+            contexto.stroke();
+        }
+        contexto.restore();
+
+        } else if (efeito.tipo === 'fernandes') {
+        const direcao = (efeito.params.desvio === 'cima') ? -1 : 1;
+        const corPrincipal = efeito.isUlt ? '#f1c40f' : '#2ecc71';
+        const corSecundaria = efeito.isUlt ? '#00e5ff' : '#a8ffcb';
+
+        const alphaPlacas = Math.min(1, efeito.tempo / 14) * Math.max(0, 1 - Math.max(0, efeito.tempo - 95) / 30);
+        const abertura = Math.min(1, efeito.tempo / 16);
+        const largPlaca = 260 * abertura;
+        const xPlaca = 480 - largPlaca / 2;
+        const pulso = Math.sin(efeito.tempo * 0.35) * 4;
+
+        contexto.save();
+        contexto.globalAlpha = alphaPlacas;
+
+        const qtdLinhas = 7;
+        contexto.strokeStyle = corPrincipal;
+        contexto.lineWidth = efeito.isUlt ? 2.5 : 1.5;
+        contexto.setLineDash([8, 8]);
+        contexto.lineDashOffset = -efeito.tempo * (direcao * 2.5);
+        for (let l = 1; l <= qtdLinhas; l++) {
+            const xL = xPlaca + (largPlaca / (qtdLinhas + 1)) * l;
+            contexto.beginPath();
+            contexto.moveTo(xL, 175);
+            contexto.lineTo(xL, 375);
+            contexto.stroke();
+        }
+        contexto.setLineDash([]);
+
+        contexto.fillStyle = efeito.isUlt ? 'rgba(241, 196, 15, 0.35)' : 'rgba(46, 204, 113, 0.32)';
+        contexto.strokeStyle = corPrincipal;
+        contexto.lineWidth = 3;
+        contexto.shadowBlur = 16 + pulso;
+        contexto.shadowColor = corPrincipal;
+        contexto.fillRect(xPlaca, 162, largPlaca, 12);
+        contexto.strokeRect(xPlaca, 162, largPlaca, 12);
+        contexto.fillRect(xPlaca, 376, largPlaca, 12);
+        contexto.strokeRect(xPlaca, 376, largPlaca, 12);
+        contexto.restore();
+
+        if (efeito.isUlt) {
+            if (efeito.tempo < 35) {
+                const intensidade = efeito.tempo / 35;
+                for (let a = 0; a < 4; a++) {
+                    contexto.beginPath();
+                    const xArco = 380 + Math.random() * 200;
+                    contexto.moveTo(xArco, 174);
+                    contexto.lineTo(xArco + (Math.random() - 0.5) * 40, 275);
+                    contexto.lineTo(xArco + (Math.random() - 0.5) * 20, 376);
+                    contexto.strokeStyle = a % 2 === 0 ? '#f1c40f' : '#ffffff';
+                    contexto.lineWidth = 2 + intensidade * 3;
+                    contexto.shadowBlur = 20;
+                    contexto.shadowColor = '#f1c40f';
+                    contexto.stroke();
+                }
+            } else {
+                const tDesc = efeito.tempo - 35;
+                const prog = Math.min(1, tDesc / 28);
+                const xAtualFim = xOrigem + (xDestino - xOrigem) * prog;
+
+                for (let f = 0; f < 3; f++) {
+                    contexto.beginPath();
+                    contexto.moveTo(xOrigem, yBase);
+                    const segs = 12;
+                    for (let s = 1; s <= segs; s++) {
+                        const frac = s / segs;
+                        const px = xOrigem + (xAtualFim - xOrigem) * frac;
+                        const jitter = (s === segs) ? 0 : Math.sin(efeito.tempo * 0.9 + s * 2.1 + f) * (24 - f * 5);
+                        contexto.lineTo(px, yBase + jitter);
+                    }
+                    contexto.strokeStyle = f === 0 ? '#ffffff' : (f === 1 ? '#f1c40f' : '#2ecc71');
+                    contexto.lineWidth = f === 0 ? 3 : (9 - f * 2);
+                    contexto.shadowBlur = 28;
+                    contexto.shadowColor = '#f1c40f';
+                    contexto.stroke();
+                }
+            }
+        } else {
+            for (let i = 0; i < 22; i++) {
+                const t = Math.max(0, efeito.tempo - i);
+                if (t === 0) continue;
+                const progresso = Math.min(1, t / 68);
+                const xRastro = xOrigem + (xDestino - xOrigem) * progresso;
+                const curva = progresso < 0.2 ? 0 : Math.pow((progresso - 0.2) / 0.8, 2);
+                const yRastro = yBase + direcao * curva * 92;
+
+                contexto.beginPath();
+                contexto.arc(xRastro, yRastro, Math.max(2, 11 - i * 0.42), 0, Math.PI * 2);
+                contexto.fillStyle = i < 3 ? '#ffffff' : (i % 2 === 0 ? corPrincipal : corSecundaria);
+                contexto.globalAlpha = Math.max(0, 1 - i / 22);
+                contexto.shadowBlur = i === 0 ? 24 : 10;
+                contexto.shadowColor = corPrincipal;
+                contexto.fill();
+            }
+            contexto.globalAlpha = 1.0;
         }
     }
     contexto.restore();
@@ -4293,7 +4991,7 @@ const codexDados = {
     },
     ohm: {
         titulo: "OHM",
-        sub: "Engenheiro (Defesa)",
+        sub: "Engenheiro (Ataque)",
         isLore: true,
         spriteIcone: "assets/ohm.png",
         spriteBody: "assets/ohm_body.png",
@@ -4310,6 +5008,26 @@ const codexDados = {
                 <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Curto Controlado (ULT):</strong> Reduz a resistência até 1 Ω para liberar descarga máxima (38 de dano) ou modula R para obter escudo/cura.</p>
             </div>
         `
+    },
+    fernandes: {
+        titulo: "FERNANDES",
+        sub: "Mestre do Campo Elétrico (Estrategista)",
+        isLore: true,
+        spriteIcone: "assets/fernandes.png",
+        spriteBody: "assets/fernandes_body.png",
+        spriteAtk: "assets/fernandes_body_atk.png",
+        conteudo: `
+            <div class="codex-secao">
+                <h4>CAMPO ELÉTRICO UNIFORME & CAPACITORES</h4>
+                <p>Enquanto os outros cinco Guardiões dominam o magnetismo e circuitos, <strong>Fernandes</strong> controla o campo elétrico uniforme entre placas paralelas (<i>E = V/d</i>) e a energia eletrostática armazenada em capacitores (<i>U = ½·C·V²</i>).</p>
+                <div class="equacao-box">E = V / d  |  F = q · E  |  C = κ · A / d  |  U = ½ · C · V²</div>
+            </div>
+            <div class="codex-secao">
+                <h4>HABILIDADES</h4>
+                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Placas Aceleradoras (Básica):</strong> Ajusta polaridade, carga <i>q</i> e tensão <i>V</i> para acertar a altura do alvo em trajetória parabólica (Δy = 0,5·V).</p>
+                <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Descarga de Capacitor (ULT):</strong> Calibra Área <i>A</i>, distância <i>d</i>, tensão <i>V</i> e dielétrico para liberar toda a energia armazenada (U = ½·C·V²) em um surto devastador.</p>
+            </div>
+        `
     }
 };
 
@@ -4318,7 +5036,8 @@ const metaFichasCodex = {
     faraday: { pv: "110 PV", setor: "2. Usina de Indução" },
     ampere:  { pv: "100 PV", setor: "3. Forja Ferro-Magnética" },
     wilhelm: { pv: "85 PV",  setor: "4. Observatório Boreal" },
-    ohm:     { pv: "95 PV",  setor: "5. Núcleo de Alta Tensão" }
+    ohm:     { pv: "95 PV",  setor: "5. Núcleo de Alta Tensão" },
+    fernandes: { pv: "120 PV", setor: "Recompensa da Campanha" }
 };
 
 function abrirCodex() {
@@ -4328,6 +5047,25 @@ function abrirCodex() {
     if (telaCodex) telaCodex.classList.remove('hidden');
     mudarAbaCodex('regras');
 }
+
+const navCodex = document.querySelector('.codex-navegacao');
+    if (navCodex) {
+        let btnF = document.getElementById('btn-aba-codex-fernandes');
+        if (fernandesEstaDesbloqueado()) {
+            if (!btnF) {
+                btnF = document.createElement('button');
+                btnF.id = 'btn-aba-codex-fernandes';
+                btnF.type = 'button';
+                btnF.className = 'btn-aba-codex aba-personagem';
+                btnF.setAttribute('data-aba', 'fernandes');
+                btnF.innerText = 'FERNANDES';
+                btnF.onclick = () => window.mudarAbaCodex('fernandes');
+                navCodex.appendChild(btnF);
+            }
+        } else if (btnF) {
+            btnF.remove();
+        }
+    }
 
 function mudarAbaCodex(chaveAba) {
     if (chaveAba === 'bobina') chaveAba = 'ampere';
@@ -4399,10 +5137,10 @@ if (btnVoltarCodex) {
 // CONQUISTAS DA CAMPANHA
 
 const listaConquistas = [
-    { id: 'lorentz_master', titulo: 'Mestre da Força de Lorentz', desc: 'Acertou 5 previsões seguidas com Lorentz!', boss: 'lorentz' },
-    { id: 'faraday_shield', titulo: 'Mestre da Indução', desc: 'Concluiu a Arena de Faraday!', boss: 'faraday' },
-    { id: 'ampere_master', titulo: 'Campo de Ampère', desc: 'Concluiu a Arena de Ampère!', boss: 'ampere' },
-    { id: 'wilhelm_master', titulo: 'Fluxo de Weber', desc: 'Concluiu a Arena de Wilhelm!', boss: 'wilhelm' },
+    { id: 'lorentz_master', titulo: 'Aprendiz de Lorentz', desc: 'Acertou 5 previsões seguidas com Lorentz!', boss: 'lorentz' },
+    { id: 'faraday_shield', titulo: 'Dominador da Indução', desc: 'Concluiu a Arena de Faraday!', boss: 'faraday' },
+    { id: 'ampere_master', titulo: 'Magnetista Convito', desc: 'Concluiu a Arena de Ampère!', boss: 'ampere' },
+    { id: 'wilhelm_master', titulo: 'Dominador dos Polos', desc: 'Concluiu a Arena de Wilhelm!', boss: 'wilhelm' },
     { id: 'ohm_flawless', titulo: 'Curto-Circuito Perfeito', desc: 'Venceu o Ohm sem sofrer dano da Ult!', boss: 'ohm' },
     { id: 'mestre_fluxo', titulo: 'Mestre Supremo do Fluxo', desc: 'Zerou a Campanha e estabilizou o Pulso de Œrsted!', boss: 'ohm' }
 ];
@@ -5366,4 +6104,60 @@ document.addEventListener('keydown', (e) => {
             bgmEstavaTocandoAntes = false;
         }
     });
+})();
+
+// =========================================================
+// POLIMENTO FINAL: ABA FERNANDES NO CODEX & ÍCONES DE SETA
+// =========================================================
+(function finalizarPolimentoUISetasECodex() {
+    const HTML_SETA = '<img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">';
+
+    // 1. Garante que a aba do Fernandes apareça no Codex quando desbloqueado
+    function sincronizarAbaFernandesNoCodex() {
+        const navCodex = document.querySelector('.codex-navegacao');
+        if (!navCodex) return;
+
+        let btnF = document.getElementById('btn-aba-codex-fernandes');
+        const desbloqueado = typeof fernandesEstaDesbloqueado === 'function' && fernandesEstaDesbloqueado();
+
+        if (desbloqueado) {
+            if (!btnF) {
+                btnF = document.createElement('button');
+                btnF.id = 'btn-aba-codex-fernandes';
+                btnF.type = 'button';
+                btnF.className = 'btn-aba-codex aba-personagem';
+                btnF.setAttribute('data-aba', 'fernandes');
+                btnF.innerText = 'FERNANDES';
+                btnF.addEventListener('click', () => window.mudarAbaCodex('fernandes'));
+                navCodex.appendChild(btnF);
+            }
+        } else if (btnF) {
+            btnF.remove();
+        }
+    }
+
+    const btnCodexEl = document.getElementById('btn-codex');
+    if (btnCodexEl) {
+        btnCodexEl.addEventListener('click', sincronizarAbaFernandesNoCodex);
+    }
+    sincronizarAbaFernandesNoCodex();
+
+    const HTML_SETA_ESQ = '<img src="assets/icone_seta.png" class="icone-seta-ui invertida" alt="<">';
+
+    // 2. Substitui todos os emojis/caracteres de seta (direita e esquerda) por icone_seta.png
+    function substituirSetasPorIcone() {
+        const seletores = '.btn-retro, .btn-comecar-titulo, .seta-modulo, .seta-piscante';
+        document.querySelectorAll(seletores).forEach(el => {
+            if (el.querySelector('.icone-seta-ui')) return;
+            let html = el.innerHTML;
+            if (/[▶►→➜➤◀◄←]/.test(html)) {
+                html = html.replace(/[▶►→➜➤]/g, HTML_SETA);
+                html = html.replace(/[◀◄←]/g, HTML_SETA_ESQ);
+                el.innerHTML = html;
+            }
+        });
+    }
+
+    substituirSetasPorIcone();
+    window.addEventListener('DOMContentLoaded', substituirSetasPorIcone);
 })();
