@@ -5165,3 +5165,825 @@ input[type="range"], select, option { width: 100%; accent-color: #f1c40f; backgr
 .preview-lutador-vs.vazio .box-sprite-vs::after {
     display: none;
 }
+
+/* ========================================================= */
+/* 27. TUTORIAL INTERATIVO DE 1 TURNO (BARRA COMPACTA TOPO)  */
+/* ========================================================= */
+
+.tutorial-banner-arena {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96%;
+    max-width: 920px;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 12px;
+    background: linear-gradient(135deg, rgba(12, 22, 36, 0.92) 0%, rgba(6, 10, 16, 0.92) 100%);
+    border: 1.5px solid #f1c40f;
+    border-left: 4px solid #00e5ff;
+    border-radius: 6px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 6px 18px rgba(0, 0, 0, 0.8),
+        0 0 16px rgba(241, 196, 15, 0.25);
+    animation: entrarBannerTutorial 0.22s ease-out;
+}
+
+.tutorial-banner-arena.concluido {
+    border-color: #2ecc71;
+    border-left-color: #2ecc71;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 6px 18px rgba(0, 0, 0, 0.8),
+        0 0 18px rgba(46, 204, 113, 0.35);
+}
+
+@keyframes entrarBannerTutorial {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.tutorial-conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+    min-width: 0;
+}
+
+.tutorial-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tutorial-badge-passo {
+    font-size: 0.4rem;
+    color: #070b11;
+    background: #f1c40f;
+    padding: 3px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.tutorial-banner-arena.concluido .tutorial-badge-passo {
+    background: #2ecc71;
+}
+
+.tutorial-titulo {
+    font-size: 0.48rem;
+    color: #00e5ff;
+    text-shadow: 1px 1px 0px #000;
+}
+
+.tutorial-banner-arena.concluido .tutorial-titulo {
+    color: #2ecc71;
+}
+
+.tutorial-texto {
+    font-family: 'VT323', monospace;
+    font-size: 1.18rem;
+    line-height: 1.1;
+    color: #eaf2f8;
+    margin: 0;
+}
+
+.tutorial-texto strong {
+    font-family: 'VT323', monospace !important;
+    font-size: inherit !important;
+    font-weight: normal;
+    color: #f1c40f;
+    text-shadow: 0 0 6px rgba(241, 196, 15, 0.4);
+}
+
+.btn-pular-tutorial {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.4rem;
+    padding: 6px 9px;
+    border-radius: 4px;
+    border: 1.5px solid #4b5968;
+    background: linear-gradient(180deg, #1c222b 0%, #10141a 100%);
+    color: #b8c4d0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.btn-pular-tutorial:hover {
+    border-color: #ffffff;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+/* Destaque neon pulsante aplicado no botão/painel do passo atual */
+.tutorial-destaque-alvo {
+    position: relative;
+    z-index: 35 !important;
+    outline: 2.5px solid #f1c40f !important;
+    outline-offset: 3px;
+    animation: pulsarAlvoTutorial 1.1s ease-in-out infinite !important;
+}
+
+@keyframes pulsarAlvoTutorial {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(241, 196, 15, 0.75), 0 0 16px rgba(241, 196, 15, 0.55);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(241, 196, 15, 0), 0 0 26px rgba(0, 229, 255, 0.8);
+    }
+}
+
+/* ========================================================= */
+/* 28. DICA DIDÁTICA COMPACTA NO TOPO DO CANVAS              */
+/* ========================================================= */
+
+.balao-dica-box:not(.hidden) {
+    top: 60px;
+    bottom: auto;
+    width: 816px;
+    padding: 6px 12px;
+    gap: 3px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, rgba(12, 22, 36, 0.93) 0%, rgba(6, 10, 16, 0.93) 100%);
+    border: 1.5px solid #2b4560;
+    border-left: 4px solid #f1c40f;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 6px 16px rgba(0, 0, 0, 0.8),
+        0 0 14px rgba(241, 196, 15, 0.22);
+    z-index: 320;
+}
+
+.balao-dica-box .balao-cabecalho {
+    gap: 6px;
+    padding-bottom: 3px;
+}
+
+.balao-dica-box .avatar-dica {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+.balao-dica-box .autor-dica {
+    font-size: 0.4rem;
+}
+
+.balao-dica-box .texto-dica {
+    font-size: 1.1rem;
+    line-height: 1.12;
+}
+
+/* ========================================================= */
+/* 29. MODO 1v1 LOCAL (PvP) — MENU, PAINÉIS P2 & VITÓRIA     */
+/* ========================================================= */
+
+/* Botão 1v1 Local ocupando a largura inteira no Menu Inicial */
+.btn-retro.btn-modulo-menu.modulo-pvp {
+    grid-column: span 2;
+    color: #ff5252;
+    min-height: 68px;
+}
+
+.btn-retro.btn-modulo-menu.modulo-pvp:hover:not(:disabled) {
+    background-color: #2e1118;
+    border-color: #ff5252;
+    color: #ff7675;
+    box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.28), 4px 4px 0px #000, 0 0 20px rgba(255, 82, 82, 0.55);
+}
+
+.badge-pvp-menu {
+    font-size: 0.4rem;
+    padding: 4px 8px;
+    border-radius: 3px;
+    background: #2b1114;
+    border: 1px solid #ff5252;
+    color: #ff7675;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+/* Na vez do Jogador 2 (PvP): comandos e calibragem vão para a DIREITA em tema vermelho */
+#tela-jogo.pvp-turno-p2 #menu-comandos-pokemon,
+#tela-jogo.pvp-turno-p2 #painel-acoes {
+    left: auto;
+    right: 12px;
+    border-color: #e74c3c;
+    box-shadow: 0 0 18px rgba(231, 76, 60, 0.28), 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+#tela-jogo.pvp-turno-p2 #painel-info-arena-batalha {
+    right: auto;
+    left: 12px;
+}
+
+#tela-jogo.pvp-turno-p2 .btn-cmd-poke.cmd-ataque {
+    border-left-color: #ff5252;
+}
+
+#tela-jogo.pvp-turno-p2 .btn-cmd-poke.cmd-ataque:hover:not(:disabled) {
+    background: #381216;
+    border-color: #ff5252;
+    transform: translateX(-3px);
+    box-shadow: 3px 3px 0px #000, 0 0 12px rgba(255, 82, 82, 0.55);
+}
+
+#tela-jogo.pvp-turno-p2 .btn-cmd-poke.cmd-descanso:hover:not(:disabled) {
+    transform: translateX(-3px);
+}
+
+#tela-jogo.pvp-turno-p2 .parametro-fisica {
+    border-color: #e74c3c;
+}
+
+/* Card de Vitória 1v1 Local */
+.card-fim-duelo-livre.pvp-p1 {
+    border-left-color: #00e5ff;
+}
+
+.card-fim-duelo-livre.pvp-p1 .box-sprite-fim-livre {
+    border-color: #00e5ff;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.22) 0%, #06090e 78%);
+}
+
+.card-fim-duelo-livre.pvp-p1 .tag-fim-livre {
+    color: #00e5ff;
+}
+
+.card-fim-duelo-livre.pvp-p2 {
+    border-left-color: #ff5252;
+}
+
+.card-fim-duelo-livre.pvp-p2 .box-sprite-fim-livre {
+    border-color: #ff5252;
+    background: radial-gradient(circle, rgba(255, 82, 82, 0.22) 0%, #06090e 78%);
+}
+
+.card-fim-duelo-livre.pvp-p2 .tag-fim-livre {
+    color: #ff7675;
+}
+
+/* ========================================================= */
+/* 30. TELA INICIAL MODERNA (MENU À ESQUERDA + VITRINE HERO) */
+/* ========================================================= */
+
+#tela-inicio:not(.hidden) {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 30px 42px;
+    gap: 32px;
+    overflow: hidden;
+    position: fixed;
+}
+
+/* Efeito ambiental de fundo da tela inicial (feixe diagonal + varredura suave) */
+.fx-fundo-inicio {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.fx-feixe-diagonal-inicio {
+    position: absolute;
+    top: -30%;
+    right: 6%;
+    width: 58%;
+    height: 165%;
+    background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(0, 229, 255, 0.06) 35%,
+        rgba(77, 166, 255, 0.11) 50%,
+        rgba(241, 196, 15, 0.05) 68%,
+        transparent 100%
+    );
+    transform: rotate(-10deg);
+    animation: pulsarFeixeInicio 6s ease-in-out infinite;
+}
+
+@keyframes pulsarFeixeInicio {
+    0%, 100% { opacity: 0.65; transform: rotate(-10deg) translateX(0); }
+    50% { opacity: 1; transform: rotate(-10deg) translateX(14px); }
+}
+
+.fx-scan-inicio {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.09), transparent);
+    animation: varrerTelaInicio 7.5s linear infinite;
+}
+
+@keyframes varrerTelaInicio {
+    0% { top: -18%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 112%; opacity: 0; }
+}
+
+/* --- COLUNA ESQUERDA: LOGO + MENU + PROGRESSO --- */
+.coluna-menu-esquerda {
+    position: relative;
+    z-index: 5;
+    width: 495px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 14px;
+}
+
+.coluna-menu-esquerda .cabecalho-menu-inicio {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 0 8px 0;
+    border-bottom: 1.5px dashed rgba(77, 166, 255, 0.3);
+}
+
+.coluna-menu-esquerda .emblema-reator-inicio {
+    width: 82px;
+    height: 82px;
+}
+
+.coluna-menu-esquerda .icone-jogo-inicio {
+    width: 56px;
+    height: 56px;
+}
+
+.coluna-menu-esquerda .textos-header-inicio {
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.coluna-menu-esquerda .textos-header-inicio .titulo-jogo {
+    text-align: left;
+    font-size: 1.25rem;
+    line-height: 1.35;
+}
+
+.subtag-menu-inicio {
+    font-size: 0.42rem;
+    color: #00e5ff;
+    letter-spacing: 1.4px;
+    opacity: 0.88;
+}
+
+/* Pilha vertical dos botões à esquerda */
+.coluna-menu-esquerda .menu-botoes-moderno {
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.coluna-menu-esquerda .btn-retro.btn-modulo-menu {
+    width: 100%;
+    min-height: 62px;
+    padding: 10px 16px;
+}
+
+/* Botão Duplo Unificado: DUELO LOCAL | CONTRA IA */
+.grupo-duelo-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 2px solid #2b4560;
+    background: #0a1018;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 5px 0 #000,
+        0 8px 18px rgba(0, 0, 0, 0.6);
+    position: relative;
+}
+
+/* Divisor neon no meio dos dois botões */
+.grupo-duelo-split::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu {
+    min-height: 66px;
+    padding: 10px 12px;
+    gap: 10px;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    grid-column: auto !important;
+    justify-content: flex-start;
+    transform: none;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp {
+    border-left: 5px solid #ff5252 !important;
+    background: linear-gradient(135deg, #241117 0%, #0d0b12 100%);
+    color: #ff5252;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3c1620 0%, #190d14 100%);
+    color: #ff7675;
+    transform: none;
+    box-shadow: inset 0 0 22px rgba(255, 82, 82, 0.32) !important;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo {
+    border-right: 5px solid #00e5ff !important;
+    background: linear-gradient(225deg, #10253a 0%, #0b111a 100%);
+    color: #00e5ff;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo:hover:not(:disabled) {
+    background: linear-gradient(225deg, #153c5e 0%, #0e1d2e 100%);
+    color: #00e5ff;
+    transform: none;
+    box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.32) !important;
+}
+
+.grupo-duelo-split .icone-modulo {
+    width: 36px;
+    height: 36px;
+}
+
+.grupo-duelo-split .titulo-modulo {
+    font-size: 0.54rem;
+    line-height: 1.35;
+}
+
+.grupo-duelo-split .seta-modulo,
+.grupo-duelo-split .badge-pvp-menu {
+    display: none;
+}
+
+/* Barra de Estrelas / Conquistas alinhada à coluna esquerda */
+.coluna-menu-esquerda .barra-progresso-menu {
+    max-width: 100%;
+    width: 100%;
+    padding: 11px 18px;
+    margin-top: 4px;
+    justify-content: space-between;
+}
+
+/* --- COLUNA DIREITA: VITRINE DOS GUARDIÕES --- */
+.palco-vitrine-inicio {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+    pointer-events: auto;
+}
+
+/* Reator holográfico giratório ao fundo da vitrine */
+.vitrine-halo-reator {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    width: 540px;
+    height: 540px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(0, 229, 255, 0.16) 0%,
+        rgba(77, 166, 255, 0.07) 45%,
+        transparent 72%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.vitrine-anel-hud {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.vitrine-anel-hud.externo {
+    width: 520px;
+    height: 520px;
+    border: 2px dashed rgba(0, 229, 255, 0.24);
+    transform: translate(-50%, -50%);
+    animation: girarAnelVitrine 28s linear infinite;
+}
+
+.vitrine-anel-hud.interno {
+    width: 390px;
+    height: 390px;
+    border: 1.5px solid rgba(241, 196, 15, 0.22);
+    border-left-color: transparent;
+    border-right-color: transparent;
+    transform: translate(-50%, -50%);
+    animation: girarAnelVitrine 18s linear infinite reverse;
+}
+
+@keyframes girarAnelVitrine {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Plataforma energética na base dos Guardiões */
+.vitrine-plataforma-chao {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(0, 229, 255, 0.42) 0%,
+        rgba(77, 166, 255, 0.15) 52%,
+        transparent 76%
+    );
+    border: 2px solid rgba(0, 229, 255, 0.42);
+    box-shadow: 0 0 32px rgba(0, 229, 255, 0.35), inset 0 0 18px rgba(0, 229, 255, 0.28);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Partículas subindo na vitrine */
+.vitrine-particula {
+    position: absolute;
+    bottom: 50px;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--cor-part, #00e5ff);
+    box-shadow: 0 0 10px var(--cor-part, #00e5ff);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    animation: subirParticulaVitrine var(--dur, 4.5s) ease-in infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes subirParticulaVitrine {
+    0% { transform: translateY(0) scale(0.7); opacity: 0; }
+    20% { opacity: 0.9; }
+    80% { opacity: 0.55; }
+    100% { transform: translateY(-430px) scale(1.2); opacity: 0; }
+}
+
+/* Composição em camadas dos personagens (sobreposição estilo pôster) */
+.vitrine-elenco {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+}
+
+.vitrine-heroi {
+    position: absolute;
+    bottom: 44px;
+    object-fit: contain;
+    transition: filter 0.25s ease, transform 0.25s ease;
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px var(--cor-aura, rgba(0, 229, 255, 0.55)));
+}
+
+@keyframes respirarVitrine {
+    0%, 100% { transform: translate(-50%, 0px) scale(1); }
+    50% { transform: translate(-50%, -11px) scale(1.018); }
+}
+
+@keyframes respirarVitrineEspelhado {
+    0%, 100% { transform: translate(-50%, 0px) scaleX(-1) scaleY(1); }
+    50% { transform: translate(-50%, -11px) scaleX(-1) scaleY(1.018); }
+}
+
+/* 1. Lorentz — Centro em destaque na frente */
+.vitrine-heroi.hero-lorentz {
+    left: 50%;
+    bottom: 26px;
+    height: 365px;
+    z-index: 7;
+    --cor-aura: rgba(0, 229, 255, 0.7);
+    animation: respirarVitrine 2.8s ease-in-out infinite;
+}
+
+/* 2. Faraday — Meio-Esquerda */
+.vitrine-heroi.hero-faraday {
+    left: 27%;
+    bottom: 58px;
+    height: 315px;
+    z-index: 5;
+    --cor-aura: rgba(46, 204, 113, 0.65);
+    animation: respirarVitrine 3.1s ease-in-out 0.4s infinite;
+}
+
+/* 3. Ampère — Meio-Direita (virada para o centro) */
+.vitrine-heroi.hero-ampere {
+    left: 73%;
+    bottom: 58px;
+    height: 315px;
+    z-index: 5;
+    --cor-aura: rgba(255, 82, 82, 0.65);
+    animation: respirarVitrineEspelhado 3.0s ease-in-out 0.8s infinite;
+}
+
+/* 4. Wilhelm — Fundo-Esquerda */
+.vitrine-heroi.hero-wilhelm {
+    left: 11%;
+    bottom: 122px;
+    height: 270px;
+    z-index: 3;
+    opacity: 0.94;
+    --cor-aura: rgba(241, 196, 15, 0.6);
+    animation: respirarVitrine 3.4s ease-in-out 1.1s infinite;
+}
+
+/* 5. Ohm — Fundo-Direita (virada para o centro) */
+.vitrine-heroi.hero-ohm {
+    left: 88%;
+    bottom: 122px;
+    height: 270px;
+    z-index: 3;
+    opacity: 0.94;
+    --cor-aura: rgba(224, 64, 251, 0.6);
+    animation: respirarVitrineEspelhado 3.3s ease-in-out 0.6s infinite;
+}
+
+/* 6. Fernandes (aparece no topo central quando desbloqueado!) */
+.vitrine-heroi.hero-fernandes {
+    left: 50%;
+    bottom: 205px;
+    height: 275px;
+    z-index: 2;
+    opacity: 0.92;
+    --cor-aura: rgba(235, 113, 43, 0.65);
+    animation: respirarVitrine 3.6s ease-in-out 1.4s infinite;
+}
+
+.vitrine-heroi:hover {
+    filter: brightness(1.14) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 26px var(--cor-aura));
+}
+
+/* ========================================================= */
+/* 31. AJUSTES FINOS DA TELA INICIAL MODERNA                 */
+/* ========================================================= */
+
+/* 1. Cabeçalho: Ícone à esquerda alinhado aos botões + Título centralizado ao lado */
+.coluna-menu-esquerda .cabecalho-menu-inicio {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 0 12px 0;
+    border-bottom: 1.5px dashed rgba(77, 166, 255, 0.3);
+}
+
+.coluna-menu-esquerda .emblema-reator-inicio {
+    width: 86px;
+    height: 86px;
+    flex-shrink: 0;
+}
+
+.coluna-menu-esquerda .icone-jogo-inicio {
+    width: 58px;
+    height: 58px;
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.8));
+    animation: flutuarHeroiTitulo 2s ease-in-out infinite;
+}
+
+.coluna-menu-esquerda .textos-header-inicio {
+    flex: 1;
+    width: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.coluna-menu-esquerda .textos-header-inicio .titulo-jogo {
+    text-align: center;
+    font-size: 1.48rem;
+    line-height: 1.4;
+    animation: brilhoTituloNeon 3s ease-in-out infinite;
+}
+
+/* 2. Fernandes gigante ao fundo (efeito cinematográfico) */
+.vitrine-heroi.hero-fernandes {
+    left: 50%;
+    bottom: 120px;
+    height: 495px;
+    z-index: 2;
+}
+
+/* 3. Sem animação de entrada/pulo + luz ciano sutil (igual à tela de título) */
+.vitrine-heroi {
+    transform: translateX(-50%);
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.42));
+    transition: none;
+    pointer-events: none;
+}
+
+.vitrine-heroi.hero-ampere,
+.vitrine-heroi.hero-ohm {
+    transform: translateX(-50%) scaleX(-1);
+}
+
+.vitrine-heroi.hero-lorentz {
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.58));
+    animation: respirarVitrine 2.8s ease-in-out infinite;
+}
+
+.vitrine-heroi.hero-faraday {
+    animation: respirarVitrine 3.1s ease-in-out 0.4s infinite;
+}
+
+.vitrine-heroi.hero-ampere {
+    animation: respirarVitrineEspelhado 3.0s ease-in-out 0.8s infinite;
+}
+
+.vitrine-heroi.hero-wilhelm {
+    opacity: 0.94;
+    animation: respirarVitrine 3.4s ease-in-out 1.1s infinite;
+}
+
+.vitrine-heroi.hero-ohm {
+    opacity: 0.94;
+    animation: respirarVitrineEspelhado 3.3s ease-in-out 0.6s infinite;
+}
+
+.vitrine-heroi.hero-fernandes {
+    opacity: 0.9;
+    animation: respirarVitrine 3.6s ease-in-out 1.4s infinite;
+}
+
+/* 4. DUELO LOCAL | CONTRA IA no padrão azul escuro, acendendo vermelho/ciano só no hover */
+.grupo-duelo-split {
+    border-color: #243b55;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp,
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo {
+    background: linear-gradient(135deg, #131e2e 0%, #0b111a 100%);
+    color: #4da6ff;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp {
+    border-left: 5px solid #4da6ff !important;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo {
+    border-right: 5px solid #4da6ff !important;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3c1620 0%, #190d14 100%);
+    border-left-color: #ff5252 !important;
+    color: #ff5252;
+    box-shadow: inset 0 0 22px rgba(255, 82, 82, 0.35) !important;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo:hover:not(:disabled) {
+    background: linear-gradient(225deg, #153c5e 0%, #0e1d2e 100%);
+    border-right-color: #00e5ff !important;
+    color: #00e5ff;
+    box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.35) !important;
+}
+
+/* Botão Menu Principal na Tela de Fim de Jogo (Cinza -> Branco no hover) */
+.menu-botoes-fim-container #btn-voltar-menu-fim {
+    background: linear-gradient(180deg, #1c222b 0%, #10141a 100%);
+    border-color: #4b5968;
+    color: #b8c4d0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #000, 0 0 10px rgba(149, 165, 166, 0.18);
+}
+
+.menu-botoes-fim-container #btn-voltar-menu-fim:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2a3340 0%, #192029 100%);
+    border-color: #dce4ec;
+    color: #ffffff;
+    text-shadow: 1px 1px 0px #000;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 0 #000, 0 0 16px rgba(220, 228, 236, 0.4);
+}

@@ -62,13 +62,13 @@ function mostrarApenasTela(idTelaAlvo) {
         'assets/icon_sfxon.png', 'assets/icon_sfxoff.png',
         'assets/icon_musicon.png', 'assets/icon_musicoff.png', 'assets/icon_resetardados.png',
         'assets/icon_classe.png', 'assets/icon_local.png', 'assets/icon_pontos.png', 'assets/icon_dominio.png',
-        'assets/icone_seta.png'
+        'assets/icone_seta.png', 'assets/icon_ia.png'
     ];
 
     let carregados = 0;
     let preloaderConcluido = false;
     const total = listaAssets.length;
-    const TEMPO_MINIMO_MS = 1800; // Tempo mínimo na tela (1,8s) para ficar fluido
+    const TEMPO_MINIMO_MS = 1800;
     const inicioBoot = performance.now();
 
     const barraFill = document.getElementById('barra-preloader-fill');
@@ -77,11 +77,10 @@ function mostrarApenasTela(idTelaAlvo) {
     const telaPreloader = document.getElementById('tela-preloader');
 
     if (!telaPreloader) {
-        mostrarApenasTela('tela-titulo');
+        mostrarApenasTela('tela-inicio');
         return;
     }
 
-    // Só revela a caixa do preloader quando as fontes pixeladas terminarem de carregar (evita o flash de fonte errada)
     const revelarCaixaPreloader = () => {
         atualizarEscalaGabineteArcade();
         telaPreloader.classList.add('fontes-carregadas');
@@ -90,7 +89,7 @@ function mostrarApenasTela(idTelaAlvo) {
     if (document.fonts && document.fonts.ready) {
         Promise.race([
             document.fonts.ready,
-            new Promise(resolve => setTimeout(resolve, 600)) // Segurança caso esteja offline
+            new Promise(resolve => setTimeout(resolve, 600))
         ]).then(revelarCaixaPreloader);
     } else {
         setTimeout(revelarCaixaPreloader, 150);
@@ -108,7 +107,10 @@ function mostrarApenasTela(idTelaAlvo) {
             setTimeout(() => {
                 telaPreloader.classList.add('preloader-fade-out');
                 setTimeout(() => {
-                    mostrarApenasTela('tela-titulo');
+                    mostrarApenasTela('tela-inicio');
+                    if (typeof atualizarContadoresMenuInicio === 'function') {
+                        atualizarContadoresMenuInicio();
+                    }
                 }, 550);
             }, 500);
         }, esperaRestante);
@@ -121,7 +123,6 @@ function mostrarApenasTela(idTelaAlvo) {
         if (barraFill) barraFill.style.width = `${pct}%`;
         if (txtPct) txtPct.innerText = `${pct}%`;
         if (txtArquivo) {
-            const nomeCurto = caminho.split('/').pop();
             txtArquivo.innerText = `Carregando (${carregados}/${total})...`;
         }
 
@@ -871,6 +872,8 @@ function limparTimersBatalha() {
         clearInterval(timerTypewriterDica);
         timerTypewriterDica = null;
     }
+    if (typeof particulasImpacto !== 'undefined') particulasImpacto = [];
+    document.querySelectorAll('#arena-container .dano-flutuante, #arena-container .callout-tatico').forEach(el => el.remove());
 }
 
 function pararLoopAnimacaoArena() {
@@ -2455,6 +2458,10 @@ function gerarPerguntaDinamicaUlt(idGuardiao) {
 if (btnConfirmar) {
     btnConfirmar.addEventListener('click', () => {
         if (jogoPausado) return;
+        if (window.modoPvpAtivo && !turnoDoJogador && typeof window.confirmarParametrosPvpP2 === 'function') {
+            window.confirmarParametrosPvpP2();
+            return;
+        }
         audioManager.tocarClique();
         const ultAtiva = modoUltimatoSelecionado && (parseInt(document.getElementById('foco-jogador').innerText, 10) >= 3);
 
@@ -3419,7 +3426,14 @@ function jogadaDaIA() {
 
         } else if (inimigoAtual.id === 'faraday') {
             if (protecaoInimigo === 0 && Math.random() < 0.45) {
+                efeitoCanvas = null; 
+                if (spriteIBody) {
+                    spriteIBody.src = `assets/faraday_body.png`;
+                    spriteIBody.className = "sprite-grande idle-dir sprite-batalha-inimigo";
+                }
                 if (audioManager.tocarEscudo) audioManager.tocarEscudo();
+                criarParticulasAscendentes(740, 275, '#2ecc71', 22);
+                criarCalloutTatico("BARREIRA DE LENZ!", false, "#2ecc71");
                 document.getElementById('en-inimigo').innerText = Math.max(0, enI - 3);
                 danoFinal = 0;
                 protecaoInimigo = 0.50;
@@ -3915,8 +3929,9 @@ function desenharArena() {
     desenharAtmosferaBioma(ctx);
 }
 
-function loopAnimacao() {
+function loopAnimacao() {   
     desenharArena();
+    if (typeof atualizarPreviaFisicaHD === 'function') atualizarPreviaFisicaHD();
     if (ctx) desenharEscudos(ctx);
 
     if (efeitoCanvas) {
@@ -6529,4 +6544,2120 @@ document.addEventListener('keydown', (e) => {
         });
         obsFim.observe(msgFimEl, { childList: true, characterData: true });
     }
+})();
+
+let canvasPreviaHD = null;
+let ctxPreviaHD = null;
+
+function obterContextoPreviaHD() {
+    if (ctxPreviaHD) return ctxPreviaHD;
+    const arenaEl = document.getElementById('arenaCanvas');
+    const container = document.getElementById('arena-container');
+    if (!arenaEl || !container) return null;
+
+    canvasPreviaHD = document.createElement('canvas');
+    canvasPreviaHD.id = 'previaCanvasHD';
+    const dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
+    canvasPreviaHD.width = 960 * dpr;
+    canvasPreviaHD.height = 525 * dpr;
+    canvasPreviaHD.style.cssText = `
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 6;
+        image-rendering: auto;
+    `;
+    arenaEl.insertAdjacentElement('afterend', canvasPreviaHD);
+
+    ctxPreviaHD = canvasPreviaHD.getContext('2d');
+    ctxPreviaHD.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctxPreviaHD.imageSmoothingEnabled = true;
+    ctxPreviaHD.imageSmoothingQuality = 'high';
+    return ctxPreviaHD;
+}
+
+function atualizarPreviaFisicaHD() {
+    const c = obterContextoPreviaHD();
+    if (!c) return;
+    c.clearRect(0, 0, 960, 525);
+    if (typeof desenharPreviaFisicaCanvas === 'function') {
+        desenharPreviaFisicaCanvas(c);
+    }
+}
+
+// =========================================================
+// PRÉ-VISUALIZAÇÃO FÍSICA HOLOGRÁFICA NO CANVAS (FASES 3 E 4)
+// =========================================================
+function desenharPreviaFisicaCanvas(contexto) {
+    const emTurnoP2Pvp = !!window.modoPvpAtivo && !turnoDoJogador;
+    const ativoPrevia = emTurnoP2Pvp ? inimigoAtual : jogadorAtual;
+    if (!contexto || !canvas || (faseAtual !== 3 && faseAtual !== 4) || efeitoCanvas || !ativoPrevia) return;
+    if (!turnoDoJogador && !emTurnoP2Pvp) return;
+
+    const id = ativoPrevia.id;
+    const isUlt = !!modoUltimatoSelecionado;
+    const t = obterTempoArena() / 1000;
+
+    const xOrig = emTurnoP2Pvp ? 735 : 245;
+    const xDest = emTurnoP2Pvp ? 245 : 735;
+    const yBase = 275;
+    const xCentro = (xOrig + xDest) / 2;
+
+    // --- Helpers visuais (HUD Pill, Mira Tática e Formas Chanfradas) ---
+    function desenharRoundRect(x, y, w, h, r) {
+        contexto.beginPath();
+        contexto.moveTo(x + r, y);
+        contexto.lineTo(x + w - r, y);
+        contexto.quadraticCurveTo(x + w, y, x + w, y + r);
+        contexto.lineTo(x + w, y + h - r);
+        contexto.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        contexto.lineTo(x + r, y + h);
+        contexto.quadraticCurveTo(x, y + h, x, y + h - r);
+        contexto.lineTo(x, y + r);
+        contexto.quadraticCurveTo(x, y, x + r, y);
+        contexto.closePath();
+    }
+
+    function desenharPlacaChanfrada(x, y, w, h, chanfro) {
+        contexto.beginPath();
+        contexto.moveTo(x + chanfro, y);
+        contexto.lineTo(x + w - chanfro, y);
+        contexto.lineTo(x + w, y + chanfro);
+        contexto.lineTo(x + w, y + h - chanfro);
+        contexto.lineTo(x + w - chanfro, y + h);
+        contexto.lineTo(x + chanfro, y + h);
+        contexto.lineTo(x, y + h - chanfro);
+        contexto.lineTo(x, y + chanfro);
+        contexto.closePath();
+    }
+
+    function desenharPillHUD(cx, cy, titulo, detalhe, cor) {
+        contexto.save();
+        contexto.font = 'bold 17px "VT323", monospace';
+        const textoCompleto = detalhe ? `${titulo}  •  ${detalhe}` : titulo;
+        const larg = Math.max(150, contexto.measureText(textoCompleto).width + 28);
+        const alt = 28;
+        const rx = Math.round(cx - larg / 2);
+        const ry = Math.round(cy - alt / 2);
+
+        desenharRoundRect(rx, ry, larg, alt, 6);
+        contexto.fillStyle = 'rgba(7, 12, 20, 0.90)';
+        contexto.fill();
+
+        contexto.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        contexto.lineWidth = 1;
+        contexto.stroke();
+
+        contexto.fillStyle = cor;
+        desenharRoundRect(rx, ry, 4, alt, 2);
+        contexto.fill();
+
+        contexto.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        contexto.fillRect(rx + 6, ry + 1, larg - 12, 1);
+
+        contexto.textAlign = 'center';
+        contexto.textBaseline = 'middle';
+        contexto.fillStyle = '#eaf2f8';
+        contexto.shadowBlur = 8;
+        contexto.shadowColor = cor;
+        contexto.fillText(textoCompleto, cx + 2, cy + 1);
+        contexto.restore();
+    }
+
+    function desenharMiraTatica(mx, my, raio, cor) {
+        contexto.save();
+        contexto.translate(mx, my);
+
+        contexto.save();
+        contexto.rotate(t * 1.4);
+        contexto.strokeStyle = cor;
+        contexto.lineWidth = 2.4;
+        contexto.shadowBlur = 14;
+        contexto.shadowColor = cor;
+        for (let q = 0; q < 4; q++) {
+            const a0 = q * (Math.PI / 2) + 0.22;
+            contexto.beginPath();
+            contexto.arc(0, 0, raio, a0, a0 + 0.85);
+            contexto.stroke();
+        }
+        contexto.restore();
+
+        contexto.save();
+        contexto.rotate(-t * 1.0);
+        contexto.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        contexto.lineWidth = 1.2;
+        contexto.setLineDash([4, 6]);
+        contexto.beginPath();
+        contexto.arc(0, 0, raio * 0.65, 0, Math.PI * 2);
+        contexto.stroke();
+        contexto.restore();
+
+        contexto.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        contexto.lineWidth = 1;
+        contexto.beginPath();
+        contexto.moveTo(-raio - 6, 0); contexto.lineTo(-raio * 0.4, 0);
+        contexto.moveTo(raio * 0.4, 0); contexto.lineTo(raio + 6, 0);
+        contexto.moveTo(0, -raio - 6); contexto.lineTo(0, -raio * 0.4);
+        contexto.moveTo(0, raio * 0.4); contexto.lineTo(0, raio + 6);
+        contexto.stroke();
+
+        contexto.beginPath();
+        contexto.arc(0, 0, 3.5 + Math.sin(t * 7) * 1.2, 0, Math.PI * 2);
+        contexto.fillStyle = cor;
+        contexto.fill();
+        contexto.restore();
+    }
+
+    contexto.save();
+
+    // =========================================================
+    // 1. LORENTZ — Arcos Ionizados com Rastro / Railgun Pulsante
+    // =========================================================
+    if (id === 'lorentz') {
+        if (!isUlt) {
+            const v = parseInt(document.getElementById('input-v')?.value || "3", 10);
+            const q = parseInt(document.getElementById('input-carga')?.value || "1", 10);
+            const raio = v / (arenaAtual.campoB || 3);
+            const alturaArco = Math.max(42, 152 - (v * 13));
+            const corQ = q > 0 ? '#ff5252' : '#00e5ff';
+            const velFluxo = 0.32 + v * 0.065;
+
+            // Eixo central com gradiente
+            const gradEixo = contexto.createLinearGradient(xOrig, yBase, xDest, yBase);
+            gradEixo.addColorStop(0, 'rgba(0, 229, 255, 0.35)');
+            gradEixo.addColorStop(0.5, 'rgba(77, 166, 255, 0.12)');
+            gradEixo.addColorStop(1, 'rgba(0, 229, 255, 0.35)');
+            contexto.strokeStyle = gradEixo;
+            contexto.lineWidth = 1.2;
+            contexto.setLineDash([5, 6]);
+            contexto.beginPath();
+            contexto.moveTo(xOrig, yBase);
+            contexto.lineTo(xDest, yBase);
+            contexto.stroke();
+            contexto.setLineDash([]);
+
+            // Arcos simétricos com aura + linha neon + feixes com rastro
+            [-1, 1].forEach(dir => {
+                const pulsoArco = Math.sin(t * 3.5) * 3;
+                const hAtual = alturaArco + pulsoArco;
+
+                contexto.beginPath();
+                for (let s = 0; s <= 32; s++) {
+                    const f = s / 32;
+                    const px = xOrig + (xDest - xOrig) * f;
+                    const py = yBase + dir * Math.sin(f * Math.PI) * hAtual;
+                    if (s === 0) contexto.moveTo(px, py);
+                    else contexto.lineTo(px, py);
+                }
+                contexto.strokeStyle = 'rgba(0, 229, 255, 0.16)';
+                contexto.lineWidth = 9;
+                contexto.stroke();
+
+                contexto.strokeStyle = 'rgba(0, 229, 255, 0.78)';
+                contexto.lineWidth = 2.2;
+                contexto.setLineDash([10, 8]);
+                contexto.lineDashOffset = -t * (38 + v * 9);
+                contexto.shadowBlur = 14;
+                contexto.shadowColor = '#00e5ff';
+                contexto.stroke();
+                contexto.setLineDash([]);
+
+                // 3 partículas com cauda luminosa deslizando no arco
+                for (let p = 0; p < 3; p++) {
+                    const fBase = ((t * velFluxo + p / 3) % 1);
+                    for (let tail = 0; tail < 5; tail++) {
+                        const f = Math.max(0, fBase - tail * 0.018);
+                        const px = xOrig + (xDest - xOrig) * f;
+                        const py = yBase + dir * Math.sin(f * Math.PI) * hAtual;
+                        contexto.beginPath();
+                        contexto.arc(px, py, Math.max(1.2, 4.2 - tail * 0.7), 0, Math.PI * 2);
+                        contexto.fillStyle = tail === 0 ? '#ffffff' : `rgba(0, 229, 255, ${0.7 - tail * 0.14})`;
+                        contexto.shadowBlur = tail === 0 ? 14 : 6;
+                        contexto.shadowColor = '#00e5ff';
+                        contexto.fill();
+                    }
+                }
+            });
+
+            // Orbe da partícula com 2 anéis orbitais cruzados
+            const gradAura = contexto.createRadialGradient(xOrig, yBase, 4, xOrig, yBase, 34);
+            gradAura.addColorStop(0, q > 0 ? 'rgba(255, 82, 82, 0.45)' : 'rgba(0, 229, 255, 0.45)');
+            gradAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            contexto.fillStyle = gradAura;
+            contexto.beginPath();
+            contexto.arc(xOrig, yBase, 34, 0, Math.PI * 2);
+            contexto.fill();
+
+            [1, -1].forEach((sRot, idx) => {
+                contexto.save();
+                contexto.translate(xOrig, yBase);
+                contexto.rotate(t * 2.6 * sRot + idx * 1.1);
+                contexto.strokeStyle = idx === 0 ? corQ : '#ffffff';
+                contexto.lineWidth = idx === 0 ? 1.8 : 1.1;
+                contexto.shadowBlur = 10;
+                contexto.shadowColor = corQ;
+                contexto.beginPath();
+                contexto.ellipse(0, 0, 24, 9, 0, 0, Math.PI * 2);
+                contexto.stroke();
+                contexto.restore();
+            });
+
+            const gradQ = contexto.createRadialGradient(xOrig - 4, yBase - 4, 2, xOrig, yBase, 15);
+            gradQ.addColorStop(0, '#ffffff');
+            gradQ.addColorStop(0.55, corQ);
+            gradQ.addColorStop(1, '#070b11');
+            contexto.beginPath();
+            contexto.arc(xOrig, yBase, 15, 0, Math.PI * 2);
+            contexto.fillStyle = gradQ;
+            contexto.fill();
+
+            contexto.fillStyle = '#070b11';
+            contexto.font = 'bold 19px "VT323", monospace';
+            contexto.textAlign = 'center';
+            contexto.textBaseline = 'middle';
+            contexto.fillText(q > 0 ? '+' : '−', xOrig, yBase + 1);
+
+            desenharMiraTatica(xDest, yBase, 22, '#00e5ff');
+            desenharPillHUD(xCentro, yBase - alturaArco - 24, `RAIO r = ${raio.toFixed(1)} m`, `v = ${v} • q = ${q > 0 ? '+' : '−'}`, '#00e5ff');
+        } else {
+            const iVal = parseInt(document.getElementById('input-i-trilho')?.value || "5", 10);
+            const ang = parseInt(document.getElementById('input-ang-trilho')?.value || "90", 10);
+            const rad = (ang * Math.PI) / 180;
+            const comp = xDest - xOrig;
+
+            // Canal de plasma interno pulsante
+            const gradCanal = contexto.createLinearGradient(xOrig, yBase - 24, xOrig, yBase + 24);
+            gradCanal.addColorStop(0, 'rgba(0, 229, 255, 0.25)');
+            gradCanal.addColorStop(0.5, `rgba(255, 0, 255, ${0.12 + Math.sin(t * 7) * 0.06})`);
+            gradCanal.addColorStop(1, 'rgba(0, 229, 255, 0.25)');
+            contexto.fillStyle = gradCanal;
+            contexto.fillRect(xOrig, yBase - 24, comp, 48);
+
+            // Trilhos chanfrados metálicos com borda neon
+            [-28, 20].forEach(dy => {
+                desenharPlacaChanfrada(xOrig, yBase + dy, comp, 8, 4);
+                contexto.fillStyle = '#101c2b';
+                contexto.fill();
+                contexto.strokeStyle = '#00e5ff';
+                contexto.lineWidth = 2;
+                contexto.shadowBlur = 14;
+                contexto.shadowColor = '#00e5ff';
+                contexto.stroke();
+            });
+
+            // Filamento central acelerando pelo trilho
+            contexto.beginPath();
+            contexto.moveTo(xOrig, yBase);
+            contexto.lineTo(xDest, yBase);
+            contexto.strokeStyle = '#ff00ff';
+            contexto.lineWidth = 2 + iVal * 0.5;
+            contexto.setLineDash([18, 12]);
+            contexto.lineDashOffset = -t * (70 + iVal * 22);
+            contexto.shadowBlur = 16;
+            contexto.shadowColor = '#ff00ff';
+            contexto.stroke();
+            contexto.setLineDash([]);
+
+            // 6 anéis aceleradores acendendo em cascata
+            for (let a = 1; a <= 6; a++) {
+                const ax = xOrig + (comp * a) / 7;
+                const onda = 0.35 + 0.65 * Math.max(0, Math.sin(t * (5 + iVal) - a * 0.85));
+                contexto.beginPath();
+                contexto.ellipse(ax, yBase, 8, 30 + onda * 3, 0, 0, Math.PI * 2);
+                contexto.strokeStyle = `rgba(255, 0, 255, ${onda})`;
+                contexto.lineWidth = 1.8 + onda * 1.8;
+                contexto.shadowBlur = 16 * onda;
+                contexto.shadowColor = '#ff00ff';
+                contexto.stroke();
+            }
+
+            // Transferidor holográfico do ângulo θ
+            const rAng = 64;
+            contexto.beginPath();
+            contexto.moveTo(xOrig, yBase);
+            contexto.arc(xOrig, yBase, rAng, -rad, 0);
+            contexto.closePath();
+            contexto.fillStyle = 'rgba(241, 196, 15, 0.22)';
+            contexto.fill();
+
+            contexto.beginPath();
+            contexto.arc(xOrig, yBase, rAng, -rad, 0);
+            contexto.strokeStyle = '#f1c40f';
+            contexto.lineWidth = 2.2;
+            contexto.stroke();
+
+            const vx = xOrig + Math.cos(rad) * (rAng + 16);
+            const vy = yBase - Math.sin(rad) * (rAng + 16);
+            contexto.beginPath();
+            contexto.moveTo(xOrig, yBase);
+            contexto.lineTo(vx, vy);
+            contexto.strokeStyle = '#f1c40f';
+            contexto.lineWidth = 3.2;
+            contexto.shadowBlur = 16;
+            contexto.shadowColor = '#f1c40f';
+            contexto.stroke();
+
+            contexto.beginPath();
+            contexto.arc(vx, vy, 4.5, 0, Math.PI * 2);
+            contexto.fillStyle = '#ffffff';
+            contexto.fill();
+
+            desenharMiraTatica(xDest, yBase, 26, '#ff00ff');
+            desenharPillHUD(xCentro, yBase - 62, `TRILHO DE FORÇA`, `i = ${iVal} A • θ = ${ang}°`, '#ff00ff');
+        }
+    }
+
+    // =========================================================
+    // 2. FARADAY — Espira 3D em Camadas / Escudo Hexagonal Lenz
+    // =========================================================
+    else if (id === 'faraday') {
+        if (!isUlt && faradayModoDefesaAtivo) {
+            const sx = xOrig - 25;
+            const pulso = Math.sin(t * 4.5) * 4;
+
+            const gradEsc = contexto.createRadialGradient(sx, yBase, 14, sx, yBase, 86 + pulso);
+            gradEsc.addColorStop(0, 'rgba(46, 204, 113, 0.06)');
+            gradEsc.addColorStop(0.65, 'rgba(46, 204, 113, 0.28)');
+            gradEsc.addColorStop(1, 'rgba(46, 204, 113, 0)');
+            contexto.fillStyle = gradEsc;
+            contexto.beginPath();
+            contexto.arc(sx, yBase, 86 + pulso, 0, Math.PI * 2);
+            contexto.fill();
+
+            // 3 anéis de energia girando em contra-rotação
+            [46, 64, 80].forEach((r, idx) => {
+                contexto.save();
+                contexto.translate(sx, yBase);
+                contexto.rotate(t * (idx % 2 === 0 ? 1.2 : -0.9) * (1 + idx * 0.15));
+                contexto.strokeStyle = idx === 1 ? '#ffffff' : '#2ecc71';
+                contexto.lineWidth = idx === 2 ? 3 : 1.8;
+                contexto.shadowBlur = 16;
+                contexto.shadowColor = '#2ecc71';
+                const segs = idx === 0 ? 4 : 6;
+                for (let k = 0; k < segs; k++) {
+                    const a0 = k * ((Math.PI * 2) / segs) + 0.14;
+                    contexto.beginPath();
+                    contexto.arc(0, 0, r + (idx === 2 ? pulso * 0.5 : 0), a0, a0 + 0.65);
+                    contexto.stroke();
+                }
+                contexto.restore();
+            });
+
+            // Partículas defensivas subindo ao redor do escudo
+            for (let p = 0; p < 6; p++) {
+                const fase = (t * 0.75 + p / 6) % 1;
+                const px = sx + Math.sin(p * 2.1 + t * 2) * 58;
+                const py = yBase + 65 - fase * 130;
+                contexto.beginPath();
+                contexto.arc(px, py, 2.8, 0, Math.PI * 2);
+                contexto.fillStyle = `rgba(168, 255, 203, ${Math.sin(fase * Math.PI)})`;
+                contexto.shadowBlur = 10;
+                contexto.shadowColor = '#2ecc71';
+                contexto.fill();
+            }
+
+            desenharPillHUD(sx + 25, yBase - 102, `BARREIRA DE LENZ`, `55% ESCUDO • +1 ULT`, '#2ecc71');
+        } else {
+            const A = parseInt(document.getElementById(isUlt ? 'input-a-ult' : 'input-a')?.value || "3", 10);
+            const omega = parseInt(document.getElementById('input-omega')?.value || "4", 10);
+            const ang = isUlt ? ((t * (omega * 78)) % 360) : parseInt(document.getElementById('input-angulo')?.value || "0", 10);
+            const rad = (ang * Math.PI) / 180;
+            const cosF = Math.abs(Math.cos(rad));
+            const raioY = 30 + A * 10;
+            const raioX = Math.max(10, cosF * raioY * 0.72);
+            const cor = isUlt ? '#ff00ff' : '#2ecc71';
+            const corSec = isUlt ? '#00e5ff' : '#f1c40f';
+            const cxEsp = xCentro - 45;
+
+            // 1) Metade TRASEIRA da espira
+            contexto.beginPath();
+            contexto.ellipse(cxEsp, yBase, raioX, raioY, 0, Math.PI / 2, (Math.PI * 3) / 2);
+            contexto.strokeStyle = isUlt ? 'rgba(255, 0, 255, 0.35)' : 'rgba(46, 204, 113, 0.35)';
+            contexto.lineWidth = 4.5;
+            contexto.stroke();
+
+            // 2) Campo de fluxo magnético atravessando o interior da espira (com partículas)
+            const qtdLinhas = 5;
+            const velFluxo = 46 + (isUlt ? omega * 18 : A * 6);
+            for (let l = -2; l <= 2; l++) {
+                const ly = yBase + l * 24;
+                const gradL = contexto.createLinearGradient(cxEsp - 140, ly, cxEsp + 140, ly);
+                gradL.addColorStop(0, 'rgba(46, 204, 113, 0)');
+                gradL.addColorStop(0.5, isUlt ? 'rgba(0, 229, 255, 0.65)' : 'rgba(46, 204, 113, 0.65)');
+                gradL.addColorStop(1, 'rgba(46, 204, 113, 0)');
+                contexto.strokeStyle = gradL;
+                contexto.lineWidth = 2;
+                contexto.setLineDash([14, 9]);
+                contexto.lineDashOffset = -t * velFluxo;
+                contexto.beginPath();
+                contexto.moveTo(cxEsp - 140, ly);
+                contexto.lineTo(cxEsp + 140, ly);
+                contexto.stroke();
+
+                // Pulso de fluxo cruzando a área da espira
+                const fP = ((t * (0.55 + (isUlt ? omega * 0.12 : 0.1)) + (l + 2) * 0.19) % 1);
+                const px = (cxEsp - 130) + fP * 260;
+                contexto.beginPath();
+                contexto.arc(px, ly, 2.8, 0, Math.PI * 2);
+                contexto.fillStyle = corSec;
+                contexto.shadowBlur = 10;
+                contexto.shadowColor = corSec;
+                contexto.fill();
+            }
+            contexto.setLineDash([]);
+
+            // 3) Preenchimento luminoso proporcional ao fluxo captado
+            const gradEsp = contexto.createRadialGradient(cxEsp, yBase, 4, cxEsp, yBase, raioY);
+            gradEsp.addColorStop(0, isUlt ? `rgba(255, 0, 255, ${0.18 + cosF * 0.22})` : `rgba(46, 204, 113, ${0.12 + cosF * 0.24})`);
+            gradEsp.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            contexto.beginPath();
+            contexto.ellipse(cxEsp, yBase, raioX, raioY, 0, 0, Math.PI * 2);
+            contexto.fillStyle = gradEsp;
+            contexto.fill();
+
+            // 4) Metade FRONTAL da espira com brilho duplo + 3 cargas induzidas orbitando
+            contexto.beginPath();
+            contexto.ellipse(cxEsp, yBase, raioX, raioY, 0, -Math.PI / 2, Math.PI / 2);
+            contexto.strokeStyle = cor;
+            contexto.lineWidth = 5;
+            contexto.shadowBlur = 20;
+            contexto.shadowColor = cor;
+            contexto.stroke();
+
+            contexto.strokeStyle = '#ffffff';
+            contexto.lineWidth = 1.6;
+            contexto.stroke();
+
+            for (let c = 0; c < 3; c++) {
+                const angOrb = t * (isUlt ? omega * 2.2 : 3.4) + (c * Math.PI * 2) / 3;
+                const ox = cxEsp + Math.cos(angOrb) * raioX;
+                const oy = yBase + Math.sin(angOrb) * raioY;
+                contexto.beginPath();
+                contexto.arc(ox, oy, 4, 0, Math.PI * 2);
+                contexto.fillStyle = '#ffffff';
+                contexto.shadowBlur = 16;
+                contexto.shadowColor = cor;
+                contexto.fill();
+            }
+
+            desenharPillHUD(cxEsp, yBase - raioY - 26, isUlt ? `GERADOR MANUAL` : `ESPIRA DE LENZ`, isUlt ? `A = ${A} • ω = ${omega}` : `A = ${A} • θ = ${ang}°`, cor);
+        }
+    }
+
+    // =========================================================
+    // 3. AMPÈRE — Solenoide Animado + Núcleo Ferromagnético
+    // =========================================================
+    else if (id === 'ampere') {
+        const n = parseInt(document.getElementById(isUlt ? 'input-n-inv' : 'input-n')?.value || "2", 10);
+        const iVal = parseInt(document.getElementById(isUlt ? 'input-i-inv' : 'input-i')?.value || "2", 10);
+        const nucleo = isUlt ? 3 : parseInt(document.getElementById('input-nucleo')?.value || "1", 10);
+        const largSol = 200;
+        const xIni = xCentro - largSol / 2;
+        const cor = isUlt ? '#ff00ff' : '#ff5252';
+        const corSec = isUlt ? '#00e5ff' : '#ffab00';
+        const totalAneis = n * 2 + 1;
+        const velOnda = 2.5 + iVal * 1.1;
+
+        [-1, 1].forEach(dir => {
+            const rxCampo = largSol * 0.74;
+            const ryCampo = 48 + Math.sin(t * 3) * 3;
+            const cyCampo = yBase + dir * 24;
+
+            contexto.beginPath();
+            contexto.ellipse(xCentro, cyCampo, rxCampo, ryCampo, 0, 0, Math.PI * 2);
+            contexto.strokeStyle = isUlt ? 'rgba(255, 0, 255, 0.28)' : 'rgba(255, 171, 0, 0.30)';
+            contexto.lineWidth = 1.6;
+            contexto.setLineDash([10, 8]);
+            contexto.lineDashOffset = -t * (28 + iVal * 14) * dir;
+            contexto.stroke();
+
+            for (let p = 0; p < 2; p++) {
+                const angP = (t * (1.2 + iVal * 0.25) * dir) + p * Math.PI;
+                const px = xCentro + Math.cos(angP) * rxCampo;
+                const py = cyCampo + Math.sin(angP) * ryCampo;
+                contexto.beginPath();
+                contexto.arc(px, py, 3, 0, Math.PI * 2);
+                contexto.fillStyle = corSec;
+                contexto.shadowBlur = 10;
+                contexto.shadowColor = corSec;
+                contexto.fill();
+            }
+        });
+        contexto.setLineDash([]);
+
+        for (let k = 0; k < totalAneis; k++) {
+            const frac = k / Math.max(1, totalAneis - 1);
+            const xEsp = xIni + largSol * frac;
+            const onda = 0.5 + 0.5 * Math.sin(t * velOnda * 2 - k * 0.8);
+            contexto.beginPath();
+            contexto.ellipse(xEsp, yBase, 13, 44 + onda * 3, 0, -Math.PI / 2, Math.PI / 2, true);
+            contexto.strokeStyle = isUlt ? 'rgba(255, 0, 255, 0.32)' : 'rgba(255, 82, 82, 0.32)';
+            contexto.lineWidth = 2 + iVal * 0.4;
+            contexto.stroke();
+        }
+
+        if (nucleo === 3) {
+            const nx = xIni - 30;
+            const nw = largSol + 60;
+            const nh = 30;
+            const ny = yBase - nh / 2;
+
+            const gradAura = contexto.createRadialGradient(xCentro, yBase, 10, xCentro, yBase, nw * 0.55);
+            gradAura.addColorStop(0, isUlt ? 'rgba(255, 0, 255, 0.25)' : 'rgba(255, 82, 82, 0.22)');
+            gradAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            contexto.fillStyle = gradAura;
+            contexto.fillRect(nx - 20, ny - 20, nw + 40, nh + 40);
+
+            desenharPlacaChanfrada(nx, ny, nw, nh, 10);
+            const gradCore = contexto.createLinearGradient(0, ny, 0, ny + nh);
+            gradCore.addColorStop(0, '#1b2636');
+            gradCore.addColorStop(0.5, '#3b4e66');
+            gradCore.addColorStop(1, '#101722');
+            contexto.fillStyle = gradCore;
+            contexto.fill();
+
+            contexto.strokeStyle = corSec;
+            contexto.lineWidth = 1.8;
+            contexto.shadowBlur = 12;
+            contexto.shadowColor = corSec;
+            contexto.stroke();
+
+            contexto.beginPath();
+            contexto.moveTo(nx + 12, yBase);
+            contexto.lineTo(nx + nw - 12, yBase);
+            contexto.strokeStyle = corSec;
+            contexto.lineWidth = 2.5;
+            contexto.setLineDash([14, 10]);
+            contexto.lineDashOffset = -t * (55 + iVal * 20);
+            contexto.stroke();
+            contexto.setLineDash([]);
+        } else {
+            const gradFluxo = contexto.createLinearGradient(xIni - 24, yBase, xIni + largSol + 24, yBase);
+            gradFluxo.addColorStop(0, 'rgba(255, 82, 82, 0)');
+            gradFluxo.addColorStop(0.5, 'rgba(255, 171, 0, 0.45)');
+            gradFluxo.addColorStop(1, 'rgba(255, 82, 82, 0)');
+            contexto.strokeStyle = gradFluxo;
+            contexto.lineWidth = 6;
+            contexto.setLineDash([16, 10]);
+            contexto.lineDashOffset = -t * (45 + iVal * 18);
+            contexto.beginPath();
+            contexto.moveTo(xIni - 24, yBase);
+            contexto.lineTo(xIni + largSol + 24, yBase);
+            contexto.stroke();
+            contexto.setLineDash([]);
+        }
+
+        for (let k = 0; k < totalAneis; k++) {
+            const frac = k / Math.max(1, totalAneis - 1);
+            const xEsp = xIni + largSol * frac;
+            const onda = 0.5 + 0.5 * Math.sin(t * velOnda * 2 - k * 0.8);
+            const raioY = 44 + onda * 3;
+
+            contexto.beginPath();
+            contexto.ellipse(xEsp, yBase, 13, raioY, 0, -Math.PI / 2, Math.PI / 2, false);
+            contexto.strokeStyle = cor;
+            contexto.lineWidth = 2.2 + iVal * 0.5 + onda * 1.4;
+            contexto.shadowBlur = 10 + iVal * 3 + onda * 10;
+            contexto.shadowColor = cor;
+            contexto.stroke();
+
+            contexto.strokeStyle = `rgba(255, 255, 255, ${0.35 + onda * 0.55})`;
+            contexto.lineWidth = 1.2;
+            contexto.stroke();
+
+            const angE = (t * (3.5 + iVal * 0.8) + k * 0.7) % Math.PI - Math.PI / 2;
+            const ex = xEsp + Math.cos(angE) * 13;
+            const ey = yBase + Math.sin(angE) * raioY;
+            contexto.beginPath();
+            contexto.arc(ex, ey, 2.8, 0, Math.PI * 2);
+            contexto.fillStyle = '#ffffff';
+            contexto.fill();
+        }
+
+        desenharPillHUD(xCentro, yBase - 68, isUlt ? `INVERSÃO POLAR` : `SOLENOIDE`, `N = ${n} • i = ${iVal} A • ${nucleo === 3 ? 'FERRO' : 'AR'}`, cor);
+    }
+
+    // =========================================================
+    // 4. WILHELM — Sonar Tático com Pulsos & Dipolos Energéticos
+    // =========================================================
+    else if (id === 'wilhelm') {
+        if (!isUlt) {
+            const agu = parseInt(document.getElementById('input-agu')?.value || "2", 10);
+
+            // Onda expansiva contínua de sonar (B ∝ 1/r)
+            const rOnda = 28 + ((t * 58) % 92);
+            const alphaOnda = Math.max(0, 1 - (rOnda - 28) / 92);
+            contexto.beginPath();
+            contexto.arc(xDest, yBase, rOnda, 0, Math.PI * 2);
+            contexto.strokeStyle = `rgba(241, 196, 15, ${alphaOnda * 0.55})`;
+            contexto.lineWidth = 2.5;
+            contexto.stroke();
+
+            // Anéis concêntricos de intensidade
+            [42, 76, 110].forEach((r, idx) => {
+                contexto.beginPath();
+                contexto.arc(xDest, yBase, r, 0, Math.PI * 2);
+                contexto.strokeStyle = `rgba(241, 196, 15, ${0.42 - idx * 0.1})`;
+                contexto.lineWidth = 1.6;
+                contexto.setLineDash([8, 6]);
+                contexto.lineDashOffset = t * (idx % 2 === 0 ? 22 : -22);
+                contexto.stroke();
+            });
+            contexto.setLineDash([]);
+
+            // Varredura radar suave
+            contexto.save();
+            contexto.translate(xDest, yBase);
+            contexto.rotate(t * 2.1);
+            contexto.beginPath();
+            contexto.moveTo(0, 0);
+            contexto.arc(0, 0, 110, 0, 0.55);
+            contexto.closePath();
+            contexto.fillStyle = 'rgba(241, 196, 15, 0.14)';
+            contexto.fill();
+            contexto.restore();
+
+            desenharMiraTatica(xDest, yBase, 24, '#f1c40f');
+
+            // Feixes laser de triangulação com setas vetoriais pulsantes
+            const angulos = agu === 1 ? [0] : (agu === 2 ? [-0.46, 0.46] : [-0.66, 0, 0.66]);
+            angulos.forEach((a, idx) => {
+                const dist = 152;
+                const ax = xDest - Math.cos(a) * dist;
+                const ay = yBase + Math.sin(a) * dist;
+
+                const gradLaser = contexto.createLinearGradient(ax, ay, xDest, yBase);
+                gradLaser.addColorStop(0, 'rgba(241, 196, 15, 0.9)');
+                gradLaser.addColorStop(1, 'rgba(241, 196, 15, 0.15)');
+                contexto.beginPath();
+                contexto.moveTo(ax, ay);
+                contexto.lineTo(xDest, yBase);
+                contexto.strokeStyle = gradLaser;
+                contexto.lineWidth = 2.2;
+                contexto.setLineDash([10, 6]);
+                contexto.lineDashOffset = -t * 42;
+                contexto.shadowBlur = 12;
+                contexto.shadowColor = '#f1c40f';
+                contexto.stroke();
+                contexto.setLineDash([]);
+
+                const angAlvo = Math.atan2(yBase - ay, xDest - ax);
+                contexto.save();
+                contexto.translate(ax, ay);
+                contexto.rotate(angAlvo);
+
+                // Anel de emissão na base do vetor
+                contexto.beginPath();
+                contexto.arc(0, 0, 12 + Math.sin(t * 5 + idx) * 2, 0, Math.PI * 2);
+                contexto.strokeStyle = 'rgba(241, 196, 15, 0.45)';
+                contexto.lineWidth = 1.5;
+                contexto.stroke();
+
+                // Seta vetorial neon
+                contexto.beginPath();
+                contexto.moveTo(12, 0);
+                contexto.lineTo(-7, -7);
+                contexto.lineTo(-2, 0);
+                contexto.lineTo(-7, 7);
+                contexto.closePath();
+                contexto.fillStyle = '#f1c40f';
+                contexto.shadowBlur = 16;
+                contexto.shadowColor = '#f1c40f';
+                contexto.fill();
+
+                // 2 pulsos viajando até o alvo
+                for (let p = 0; p < 2; p++) {
+                    const fPulso = (t * 0.95 + idx * 0.33 + p * 0.5) % 1;
+                    contexto.beginPath();
+                    contexto.arc(fPulso * dist, 0, 3.2, 0, Math.PI * 2);
+                    contexto.fillStyle = '#ffffff';
+                    contexto.fill();
+                }
+                contexto.restore();
+            });
+
+            desenharPillHUD(xDest - 85, yBase - 128, `TRIANGULAÇÃO`, `${agu} AGULHA(S) • B ∝ 1/r`, '#f1c40f');
+        } else {
+            const polo = document.getElementById('input-polo-ult')?.value || 'N';
+            const d = parseInt(document.getElementById('input-d-ult')?.value || "1", 10);
+            const sep = 48 + d * 42;
+            const corP = polo === 'N' ? '#ff5252' : '#00e5ff';
+
+            // 4 linhas de força curvadas com partículas indicando atração/repulsão
+            [-1, 1].forEach(dir => {
+                [0.65, 1.15].forEach(escalaC => {
+                    const curva = (polo === 'N' ? 56 : 26) * dir * escalaC;
+                    contexto.beginPath();
+                    contexto.moveTo(xCentro - sep, yBase);
+                    contexto.quadraticCurveTo(xCentro, yBase + curva, xCentro + sep, yBase);
+                    contexto.strokeStyle = corP;
+                    contexto.lineWidth = escalaC > 1 ? 1.6 : 2.4;
+                    contexto.setLineDash([8, 6]);
+                    contexto.lineDashOffset = (polo === 'N' ? 1 : -1) * t * 48;
+                    contexto.shadowBlur = 12;
+                    contexto.shadowColor = corP;
+                    contexto.stroke();
+
+                    // Partícula viajando na curva
+                    const u = (t * 0.85 + (dir > 0 ? 0.5 : 0)) % 1;
+                    const inv = 1 - u;
+                    const px = inv * inv * (xCentro - sep) + 2 * inv * u * xCentro + u * u * (xCentro + sep);
+                    const py = inv * inv * yBase + 2 * inv * u * (yBase + curva) + u * u * yBase;
+                    contexto.beginPath();
+                    contexto.arc(px, py, 3, 0, Math.PI * 2);
+                    contexto.fillStyle = '#ffffff';
+                    contexto.fill();
+                });
+            });
+            contexto.setLineDash([]);
+
+            // Esferas dipolares com anéis orbitais giratórios
+            [-1, 1].forEach((lado, idx) => {
+                const px = xCentro + lado * sep;
+                const letra = polo === 'N' ? 'N' : (idx === 0 ? 'S' : 'N');
+                const corEsf = letra === 'N' ? '#ff5252' : '#00e5ff';
+
+                contexto.save();
+                contexto.translate(px, yBase);
+                contexto.rotate(t * (idx === 0 ? 2 : -2));
+                contexto.strokeStyle = corEsf;
+                contexto.lineWidth = 1.6;
+                contexto.beginPath();
+                contexto.ellipse(0, 0, 32, 14, 0, 0, Math.PI * 2);
+                contexto.stroke();
+                contexto.restore();
+
+                const gradD = contexto.createRadialGradient(px - 6, yBase - 6, 3, px, yBase, 24);
+                gradD.addColorStop(0, '#ffffff');
+                gradD.addColorStop(0.4, corEsf);
+                gradD.addColorStop(1, 'rgba(8, 13, 20, 0.95)');
+                contexto.beginPath();
+                contexto.arc(px, yBase, 24, 0, Math.PI * 2);
+                contexto.fillStyle = gradD;
+                contexto.fill();
+                contexto.strokeStyle = corEsf;
+                contexto.lineWidth = 2.5;
+                contexto.shadowBlur = 18;
+                contexto.shadowColor = corEsf;
+                contexto.stroke();
+
+                contexto.fillStyle = '#070b11';
+                contexto.font = 'bold 21px "VT323", monospace';
+                contexto.textAlign = 'center';
+                contexto.textBaseline = 'middle';
+                contexto.fillText(letra, px, yBase + 1);
+            });
+
+            desenharPillHUD(xCentro, yBase - 72, `POLOS OPOSTOS`, `d = ${d} m • ${polo === 'N' ? 'REPULSÃO' : 'ATRAÇÃO + DRENO'}`, corP);
+        }
+    }
+
+    // =========================================================
+    // 5. OHM — Onda Zigue-Zague de Alta Tensão + Faíscas em Fluxo
+    // =========================================================
+    else if (id === 'ohm') {
+        const r = parseFloat(document.getElementById(isUlt ? 'input-r-curto' : 'input-r')?.value || "3");
+        const iVal = 12 / r;
+        const sobrecarga = iVal > 6;
+        const cor = sobrecarga ? '#ff5252' : (iVal >= 4 ? '#f1c40f' : '#2ecc71');
+        const corSec = sobrecarga ? '#ffab00' : '#00e5ff';
+
+        const segs = 12;
+        const pontos = [{ x: xOrig, y: yBase }];
+        for (let s = 1; s < segs; s++) {
+            const frac = s / segs;
+            const px = xOrig + (xDest - xOrig) * frac;
+            const ampBase = (s >= 4 && s <= 8) ? (20 + iVal * 2.2) : 6;
+            const vibracao = sobrecarga ? Math.sin(t * 28 + s * 2.3) * 5.5 : Math.sin(t * 10 + s * 1.4) * 2.2;
+            const py = yBase + (s % 2 === 0 ? -(ampBase + vibracao) : (ampBase + vibracao));
+            pontos.push({ x: px, y: py });
+        }
+        pontos.push({ x: xDest, y: yBase });
+
+        const tracarOndaOhm = () => {
+            contexto.beginPath();
+            pontos.forEach((pt, idx) => {
+                if (idx === 0) contexto.moveTo(pt.x, pt.y);
+                else contexto.lineTo(pt.x, pt.y);
+            });
+        };
+
+        // Aura de sobrecarga no centro quando i > 6 A
+        if (sobrecarga) {
+            const gradOver = contexto.createRadialGradient(xCentro, yBase, 8, xCentro, yBase, 85 + Math.sin(t * 12) * 10);
+            gradOver.addColorStop(0, 'rgba(255, 82, 82, 0.28)');
+            gradOver.addColorStop(1, 'rgba(255, 82, 82, 0)');
+            contexto.fillStyle = gradOver;
+            contexto.beginPath();
+            contexto.arc(xCentro, yBase, 95, 0, Math.PI * 2);
+            contexto.fill();
+        }
+
+        // 1) Aura externa luminosa
+        tracarOndaOhm();
+        contexto.strokeStyle = sobrecarga ? 'rgba(255, 82, 82, 0.28)' : 'rgba(241, 196, 15, 0.22)';
+        contexto.lineWidth = Math.min(18, 7 + iVal);
+        contexto.lineJoin = 'round';
+        contexto.stroke();
+
+        // 2) Arco principal neon em movimento
+        tracarOndaOhm();
+        contexto.strokeStyle = cor;
+        contexto.lineWidth = Math.min(7.5, 2.4 + iVal * 0.52);
+        contexto.shadowBlur = 18 + iVal * 2;
+        contexto.shadowColor = cor;
+        contexto.setLineDash([16, 8]);
+        contexto.lineDashOffset = -t * (40 + iVal * 18);
+        contexto.stroke();
+        contexto.setLineDash([]);
+
+        // 3) Núcleo elétrico branco brilhante
+        tracarOndaOhm();
+        contexto.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        contexto.lineWidth = 1.6;
+        contexto.shadowBlur = 0;
+        contexto.stroke();
+
+        // 4) Elétrons/faíscas percorrendo os vértices do zigue-zague
+        const qtdFaiscas = Math.min(6, Math.max(3, Math.round(iVal)));
+        for (let f = 0; f < qtdFaiscas; f++) {
+            const prog = (t * (0.45 + iVal * 0.08) + f / qtdFaiscas) % 1;
+            const idxF = prog * (pontos.length - 1);
+            const i0 = Math.floor(idxF);
+            const i1 = Math.min(pontos.length - 1, i0 + 1);
+            const fracSeg = idxF - i0;
+            const fx = pontos[i0].x + (pontos[i1].x - pontos[i0].x) * fracSeg;
+            const fy = pontos[i0].y + (pontos[i1].y - pontos[i0].y) * fracSeg;
+
+            contexto.beginPath();
+            contexto.arc(fx, fy, 4, 0, Math.PI * 2);
+            contexto.fillStyle = '#ffffff';
+            contexto.shadowBlur = 14;
+            contexto.shadowColor = corSec;
+            contexto.fill();
+        }
+
+        // Terminal emissor pulsante na origem
+        contexto.beginPath();
+        contexto.arc(xOrig, yBase, 9 + Math.sin(t * 8) * 2, 0, Math.PI * 2);
+        contexto.fillStyle = '#0d1520';
+        contexto.fill();
+        contexto.strokeStyle = cor;
+        contexto.lineWidth = 2.5;
+        contexto.shadowBlur = 14;
+        contexto.shadowColor = cor;
+        contexto.stroke();
+
+        desenharMiraTatica(xDest, yBase, 22, cor);
+        desenharPillHUD(xCentro, yBase - 62, `CIRCUITO • R = ${r} Ω`, `V = 12 V${sobrecarga ? ' • SOBRECARGA' : ''}`, cor);
+    }
+
+    // =========================================================
+    // 6. FERNANDES — Placas Chanfradas com Fluxo E / Capacitor
+    // =========================================================
+    else if (id === 'fernandes') {
+        if (!isUlt) {
+            const v = parseInt(document.getElementById('input-v-f')?.value || "4", 10);
+            const placa = parseInt(document.getElementById('input-placa-f')?.value || "1", 10);
+            const alvo = window.alvoFernandesAtual || { altura: 2, direcao: 'baixo' };
+            const largP = 264;
+            const xP = xCentro - largP / 2;
+            const corSup = placa > 0 ? '#ff5252' : '#00e5ff';
+            const corInf = placa > 0 ? '#00e5ff' : '#ff5252';
+
+            // Campo elétrico uniforme com linhas e partículas derivando de + para -
+            const gradE = contexto.createLinearGradient(0, 165, 0, 385);
+            gradE.addColorStop(0, placa > 0 ? 'rgba(255, 82, 82, 0.14)' : 'rgba(0, 229, 255, 0.14)');
+            gradE.addColorStop(0.5, 'rgba(46, 204, 113, 0.05)');
+            gradE.addColorStop(1, placa > 0 ? 'rgba(0, 229, 255, 0.14)' : 'rgba(255, 82, 82, 0.14)');
+            contexto.fillStyle = gradE;
+            contexto.fillRect(xP, 165, largP, 220);
+
+            for (let c = 1; c <= 5; c++) {
+                const lx = xP + (largP * c) / 6;
+                contexto.beginPath();
+                contexto.moveTo(lx, 170);
+                contexto.lineTo(lx, 380);
+                contexto.strokeStyle = 'rgba(46, 204, 113, 0.22)';
+                contexto.lineWidth = 1.4;
+                contexto.setLineDash([6, 8]);
+                contexto.lineDashOffset = -t * (25 + v * 6) * placa;
+                contexto.stroke();
+
+                const fE = ((t * (0.4 + v * 0.07) + c * 0.19) % 1);
+                const pyE = placa > 0 ? (172 + fE * 206) : (378 - fE * 206);
+                contexto.beginPath();
+                contexto.arc(lx, pyE, 2.5, 0, Math.PI * 2);
+                contexto.fillStyle = 'rgba(168, 255, 203, 0.8)';
+                contexto.fill();
+            }
+            contexto.setLineDash([]);
+
+            // Placas paralelas chanfradas (estilo núcleo do Ampère)
+            [
+                { y: 153, cor: corSup, sinal: placa > 0 ? '+   +   +   +' : '−   −   −   −', yTxt: 141 },
+                { y: 386, cor: corInf, sinal: placa > 0 ? '−   −   −   −' : '+   +   +   +', yTxt: 411 }
+            ].forEach(p => {
+                desenharPlacaChanfrada(xP, p.y, largP, 12, 5);
+                const gradP = contexto.createLinearGradient(0, p.y, 0, p.y + 12);
+                gradP.addColorStop(0, '#1e2c3e');
+                gradP.addColorStop(1, '#0c131d');
+                contexto.fillStyle = gradP;
+                contexto.fill();
+                contexto.strokeStyle = p.cor;
+                contexto.lineWidth = 2.2;
+                contexto.shadowBlur = 14;
+                contexto.shadowColor = p.cor;
+                contexto.stroke();
+
+                contexto.fillStyle = p.cor;
+                contexto.font = 'bold 17px "VT323", monospace';
+                contexto.textAlign = 'center';
+                contexto.fillText(p.sinal, xCentro, p.yTxt);
+            });
+
+            const dirAlvo = alvo.direcao === 'cima' ? -1 : 1;
+            const yAlvo = yBase + dirAlvo * (alvo.altura * 24);
+            desenharMiraTatica(xDest - 15, yAlvo, 20, '#f1c40f');
+
+            // Parábolas simétricas com pulsos acelerando
+            const dyMag = (0.5 * v) * 24;
+            [-1, 1].forEach(dir => {
+                contexto.beginPath();
+                for (let s = 0; s <= 24; s++) {
+                    const f = s / 24;
+                    const px = xOrig + (xDest - 15 - xOrig) * f;
+                    const py = yBase + dir * (f * f) * dyMag;
+                    if (s === 0) contexto.moveTo(px, py);
+                    else contexto.lineTo(px, py);
+                }
+                contexto.strokeStyle = 'rgba(46, 204, 113, 0.2)';
+                contexto.lineWidth = 7;
+                contexto.stroke();
+
+                contexto.strokeStyle = 'rgba(46, 204, 113, 0.8)';
+                contexto.lineWidth = 2;
+                contexto.setLineDash([8, 6]);
+                contexto.lineDashOffset = -t * (35 + v * 7);
+                contexto.shadowBlur = 12;
+                contexto.shadowColor = '#2ecc71';
+                contexto.stroke();
+                contexto.setLineDash([]);
+
+                for (let p = 0; p < 2; p++) {
+                    const f = ((t * (0.45 + v * 0.06) + p * 0.5) % 1);
+                    const px = xOrig + (xDest - 15 - xOrig) * f;
+                    const py = yBase + dir * (f * f) * dyMag;
+                    contexto.beginPath();
+                    contexto.arc(px, py, 3.5, 0, Math.PI * 2);
+                    contexto.fillStyle = '#ffffff';
+                    contexto.fill();
+                }
+            });
+
+            desenharPillHUD(xCentro, 110, `PLACAS ACELERADORAS`, `V = ${v} V • Δy = ${(0.5 * v).toFixed(1)} cél.`, '#2ecc71');
+        } else {
+            const A = parseInt(document.getElementById('input-a-cap')?.value || "3", 10);
+            const d = parseInt(document.getElementById('input-d-cap')?.value || "1", 10);
+            const V = parseInt(document.getElementById('input-v-cap')?.value || "5", 10);
+            const k = parseInt(document.getElementById('input-diel-cap')?.value || "1", 10);
+            const largP = 124 + A * 52;
+            const gapY = 28 + d * 24;
+
+            // Aura de energia armazenada U = ½·C·V²
+            const gradU = contexto.createRadialGradient(xCentro, yBase, 10, xCentro, yBase, largP * 0.65);
+            gradU.addColorStop(0, `rgba(241, 196, 15, ${0.15 + V * 0.035})`);
+            gradU.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            contexto.fillStyle = gradU;
+            contexto.fillRect(xCentro - largP, yBase - gapY - 30, largP * 2, gapY * 2 + 60);
+
+            // Bloco dielétrico cristalino (quando κ = 2) com dipolos alinhados
+            if (k === 2) {
+                desenharPlacaChanfrada(xCentro - largP / 2 + 10, yBase - gapY + 6, largP - 20, gapY * 2 - 12, 6);
+                contexto.fillStyle = 'rgba(0, 229, 255, 0.16)';
+                contexto.fill();
+                contexto.strokeStyle = 'rgba(0, 229, 255, 0.65)';
+                contexto.lineWidth = 1.6;
+                contexto.stroke();
+            }
+
+            // Descargas elétricas pulsando entre as placas proporcionalmente à tensão V
+            for (let l = -2; l <= 2; l++) {
+                const lx = xCentro + l * (largP * 0.18);
+                const jitter = Math.sin(t * (12 + V * 2) + l * 2.1) * (4 + V);
+                contexto.beginPath();
+                contexto.moveTo(lx, yBase - gapY);
+                contexto.lineTo(lx + jitter, yBase);
+                contexto.lineTo(lx, yBase + gapY);
+                contexto.strokeStyle = `rgba(241, 196, 15, ${0.32 + V * 0.1})`;
+                contexto.lineWidth = 1.6 + V * 0.2;
+                contexto.shadowBlur = 12;
+                contexto.shadowColor = '#f1c40f';
+                contexto.stroke();
+
+                const fS = ((t * (0.7 + V * 0.1) + (l + 2) * 0.2) % 1);
+                contexto.beginPath();
+                contexto.arc(lx + jitter * Math.sin(fS * Math.PI), (yBase - gapY) + fS * (gapY * 2), 2.8, 0, Math.PI * 2);
+                contexto.fillStyle = '#ffffff';
+                contexto.fill();
+            }
+
+            // Placas chanfradas do capacitor
+            [yBase - gapY - 12, yBase + gapY].forEach(py => {
+                desenharPlacaChanfrada(xCentro - largP / 2, py, largP, 12, 5);
+                const gradCap = contexto.createLinearGradient(0, py, 0, py + 12);
+                gradCap.addColorStop(0, '#3a2d0a');
+                gradCap.addColorStop(1, '#181204');
+                contexto.fillStyle = gradCap;
+                contexto.fill();
+                contexto.strokeStyle = '#f1c40f';
+                contexto.lineWidth = 2.4;
+                contexto.shadowBlur = 14 + V * 2.5;
+                contexto.shadowColor = '#f1c40f';
+                contexto.stroke();
+            });
+
+            desenharPillHUD(xCentro, yBase - gapY - 34, `CAPACITOR`, `A = ${A} • d = ${d} • V = ${V} V${k === 2 ? ' • κ = 2' : ''}`, '#f1c40f');
+        }
+    }
+
+    contexto.restore();
+}
+
+// =========================================================
+// TUTORIAL INTERATIVO DE 1 TURNO (ONBOARDING GUIADO)
+// =========================================================
+(function inicializarTutorialInterativo() {
+    const CHAVE_TUTORIAL = 'guardioes_tutorial_visto';
+    let tutorialAtivo = false;
+    let passoAtual = 0;
+    let ultimoEstadoRenderizado = '';
+    let bannerEl = null;
+
+    function jaViuTutorial() {
+        return localStorage.getItem(CHAVE_TUTORIAL) === '1';
+    }
+
+    function limparDestaquesTutorial() {
+        document.querySelectorAll('.tutorial-destaque-alvo').forEach(el => {
+            el.classList.remove('tutorial-destaque-alvo');
+        });
+    }
+
+    function garantirBannerTutorial() {
+        if (bannerEl) return bannerEl;
+        const arenaContainer = document.getElementById('arena-container') || document.getElementById('tela-jogo');
+        if (!arenaContainer) return null;
+
+        bannerEl = document.createElement('div');
+        bannerEl.id = 'tutorial-banner-arena';
+        bannerEl.className = 'tutorial-banner-arena hidden';
+        bannerEl.innerHTML = `
+            <div class="tutorial-conteudo">
+                <div class="tutorial-topo">
+                    <span id="tut-badge-passo" class="tutorial-badge-passo">PASSO 1 / 3</span>
+                    <span id="tut-titulo" class="tutorial-titulo">ESCOLHA SUA AÇÃO</span>
+                </div>
+                <p id="tut-texto" class="tutorial-texto"></p>
+            </div>
+            <button type="button" id="btn-pular-tutorial" class="btn-pular-tutorial">PULAR</button>
+        `;
+        arenaContainer.appendChild(bannerEl);
+
+        const btnPular = bannerEl.querySelector('#btn-pular-tutorial');
+        if (btnPular) {
+            btnPular.addEventListener('click', () => {
+                audioManager.tocarClique();
+                encerrarTutorial(true);
+            });
+        }
+        return bannerEl;
+    }
+
+    function encerrarTutorial(marcarComoVisto = true) {
+        tutorialAtivo = false;
+        passoAtual = 0;
+        ultimoEstadoRenderizado = '';
+        limparDestaquesTutorial();
+        if (bannerEl) {
+            bannerEl.classList.add('hidden');
+            bannerEl.classList.remove('concluido');
+        }
+        if (marcarComoVisto) {
+            localStorage.setItem(CHAVE_TUTORIAL, '1');
+        }
+    }
+
+    function exibirPassoTutorial(numPasso, badge, titulo, htmlTexto, seletorAlvo, concluido = false) {
+        const el = garantirBannerTutorial();
+        if (!el) return;
+
+        limparDestaquesTutorial();
+        el.classList.remove('hidden');
+        el.classList.toggle('concluido', concluido);
+
+        el.querySelector('#tut-badge-passo').innerText = badge;
+        el.querySelector('#tut-titulo').innerText = titulo;
+        el.querySelector('#tut-texto').innerHTML = htmlTexto;
+        el.querySelector('#btn-pular-tutorial').innerText = concluido ? 'ENTENDI' : 'PULAR';
+
+        if (seletorAlvo) {
+            const alvo = document.querySelector(seletorAlvo);
+            if (alvo) alvo.classList.add('tutorial-destaque-alvo');
+        }
+        passoAtual = numPasso;
+    }
+
+    function atualizarTutorialFrame() {
+        if (!tutorialAtivo) return;
+        const el = garantirBannerTutorial();
+        if (!el) return;
+
+        // Oculta durante pausa, fora da tela de batalha ou enquanto roda o splash de "PREPARAR / BATALHAR"
+        const telaVisivel = telaJogo && !telaJogo.classList.contains('hidden');
+        const splashVisivel = !document.getElementById('splash-turno')?.classList.contains('hidden');
+
+        if (!telaVisivel || jogoPausado || splashVisivel) {
+            el.classList.add('hidden');
+            limparDestaquesTutorial();
+            ultimoEstadoRenderizado = 'oculto';
+            return;
+        }
+
+        // Oculta durante o turno do inimigo caso o jogador tenha usado Descansar no turno 1
+        if (!turnoDoJogador) {
+            el.classList.add('hidden');
+            limparDestaquesTutorial();
+            ultimoEstadoRenderizado = 'inimigo';
+            return;
+        }
+
+        const estadoChave = `${faseAtual}_${passoAtual}`;
+        if (estadoChave === ultimoEstadoRenderizado) return;
+
+        if (faseAtual === 1 && passoAtual < 4) {
+            ultimoEstadoRenderizado = estadoChave;
+            exibirPassoTutorial(
+                1,
+                'PASSO 1 / 3',
+                'ESCOLHA SUA AÇÃO',
+                'Use <strong>EN (Energia)</strong> para atacar. Clique no <strong>Ataque Básico</strong> (ou pressione <strong>1</strong>) para abrir o painel de calibragem.',
+                '#btn-cmd-basico'
+            );
+        } else if (faseAtual === 3 && passoAtual < 4) {
+            ultimoEstadoRenderizado = estadoChave;
+            exibirPassoTutorial(
+                2,
+                'PASSO 2 / 3',
+                'CALIBRE OS PARÂMETROS',
+                'Ajuste os controles à esquerda e observe o <strong>Holograma no Canvas</strong> e a <strong>Telemetria</strong> mudarem ao vivo. Depois clique em <strong>CONFIRMAR</strong>.',
+                '#btn-confirmar-parametros'
+            );
+        } else if (faseAtual === 4 && passoAtual < 4) {
+            ultimoEstadoRenderizado = estadoChave;
+            exibirPassoTutorial(
+                3,
+                'PASSO 3 / 3',
+                'PREVISÃO FÍSICA',
+                'Responda à <strong>Previsão Física</strong> para validar seu ataque! Acertar garante dano máximo e <strong>+1 carga de ULT</strong>.',
+                '#botoes-previsao'
+            );
+        } else if (faseAtual === 5 && passoAtual >= 2 && passoAtual < 4) {
+            ultimoEstadoRenderizado = 'concluido';
+            exibirPassoTutorial(
+                4,
+                'CONCLUÍDO',
+                'VOCÊ ESTÁ PRONTO!',
+                'Acerte <strong>3 previsões</strong> para liberar o <strong>ULTIMATO</strong> e use <strong>DESCANSAR</strong> se ficar sem energia. Boa batalha!',
+                null,
+                true
+            );
+            localStorage.setItem(CHAVE_TUTORIAL, '1');
+            agendarTimerBatalha(() => encerrarTutorial(true), 4200);
+        }
+    }
+
+    // Monitora as transições de fase da batalha sem interferir no combate
+    setInterval(atualizarTutorialFrame, 150);
+
+    // Inicia automaticamente na primeira partida do jogador
+    const iniciarBatalhaTutOrig = iniciarBatalha;
+    iniciarBatalha = function(guardiaoEscolhido) {
+        iniciarBatalhaTutOrig(guardiaoEscolhido);
+        if (!jaViuTutorial()) {
+            tutorialAtivo = true;
+            passoAtual = 0;
+            ultimoEstadoRenderizado = '';
+        } else {
+            encerrarTutorial(false);
+        }
+    };
+
+    // Fecha o tutorial se o jogador sair para o menu no meio dele
+    const sairParaMenuTutOrig = sairParaMenu;
+    sairParaMenu = function() {
+        encerrarTutorial(false);
+        sairParaMenuTutOrig();
+    };
+
+    // Injeta botão "REVER TUTORIAL" nas Configurações
+    const btnResetEl = document.getElementById('btn-reset-progresso');
+    if (btnResetEl && btnResetEl.parentNode && !document.getElementById('btn-rever-tutorial')) {
+        const btnRever = document.createElement('button');
+        btnRever.id = 'btn-rever-tutorial';
+        btnRever.type = 'button';
+        btnRever.className = 'btn-retro';
+        btnRever.innerText = 'REVER TUTORIAL';
+        btnResetEl.parentNode.insertBefore(btnRever, btnResetEl);
+
+        btnRever.addEventListener('click', () => {
+            audioManager.tocarClique();
+            localStorage.removeItem(CHAVE_TUTORIAL);
+            const toast = document.getElementById('toast-conquista');
+            const descEl = document.getElementById('nome-conquista-toast');
+            if (toast && descEl) {
+                descEl.innerText = 'TUTORIAL ATIVADO: Ele aparecerá na sua próxima batalha!';
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3500);
+            }
+        });
+    }
+
+    // Limpa também a flag do tutorial ao resetar todo o progresso
+    const btnResetSimEl = document.getElementById('btn-confirm-reset-sim');
+    if (btnResetSimEl) {
+        btnResetSimEl.addEventListener('click', () => {
+            localStorage.removeItem(CHAVE_TUTORIAL);
+        });
+    }
+})();
+
+// =========================================================
+// MODO 1v1 LOCAL (PvP) — TURNOS ALTERNADOS P1 vs P2
+// =========================================================
+window.modoPvpAtivo = false;
+
+(function inicializarModoPvPLocal() {
+    // 1. Injeta o botão "DUELO 1v1 LOCAL" no Menu Inicial
+    const menuBotoes = document.querySelector('#tela-inicio .menu-botoes-moderno');
+    const btnCodexMenu = document.getElementById('btn-codex');
+    if (menuBotoes && !document.getElementById('btn-pvp-local')) {
+        const btnPvp = document.createElement('button');
+        btnPvp.id = 'btn-pvp-local';
+        btnPvp.type = 'button';
+        btnPvp.className = 'btn-retro btn-modulo-menu modulo-pvp';
+        btnPvp.innerHTML = `
+            <span class="icone-modulo"><img src="assets/icon_duelo.png" class="img-icone-modulo" alt="PvP"></span>
+            <span class="titulo-modulo">DUELO 1v1 LOCAL</span>
+            <span class="badge-pvp-menu">2 JOGADORES</span>
+            <span class="seta-modulo"><img src="assets/icone_seta.png" class="icone-seta-ui" alt=">"></span>
+        `;
+        if (btnCodexMenu) menuBotoes.insertBefore(btnPvp, btnCodexMenu);
+        else menuBotoes.appendChild(btnPvp);
+
+        btnPvp.addEventListener('click', () => {
+            audioManager.tocarClique();
+            window.modoPvpAtivo = true;
+            modoCampanhaAtivo = false;
+            renderizarSelecao();
+            if (telaInicio) telaInicio.classList.add('hidden');
+            if (telaSelecao) telaSelecao.classList.remove('hidden');
+        });
+    }
+
+    // Garante que Duelo Livre (vs IA) e Campanha desativem o PvP
+    if (btnIniciar) {
+        btnIniciar.addEventListener('click', () => {
+            window.modoPvpAtivo = false;
+        }, true);
+    }
+    if (btnCampanha) {
+        btnCampanha.addEventListener('click', () => {
+            window.modoPvpAtivo = false;
+        }, true);
+    }
+
+    // 2. Adapta textos e badges da Sala de Combate para JOGADOR 1 / JOGADOR 2
+    function aplicarRotulosSelecaoPvp() {
+        const tituloSel = document.getElementById('titulo-tela-selecao');
+        const tagP1 = document.querySelector('.p1-tag');
+        const tagP2 = document.querySelector('.cpu-tag');
+
+        if (tituloSel) {
+            tituloSel.innerText = window.modoPvpAtivo ? 'ARENA 1v1 LOCAL (PvP)' : 'SALA DE COMBATE';
+        }
+        if (tagP1) tagP1.innerText = window.modoPvpAtivo ? 'JOGADOR 1' : 'JOGADOR';
+        if (tagP2) tagP2.innerText = window.modoPvpAtivo ? 'JOGADOR 2' : 'OPONENTE';
+
+        if (!window.modoPvpAtivo) return;
+
+        // Atualiza stepper e badges dos cards
+        const steps = document.querySelectorAll('#instrucao-selecao .step-item');
+        if (steps[0] && !guardiaoSelecionadoP1) steps[0].innerHTML = '<i>1</i> JOGADOR 1';
+        if (steps[1] && !guardiaoSelecionadoCPU) steps[1].innerHTML = '<i>2</i> JOGADOR 2';
+
+        document.querySelectorAll('.badge-selecao-card.p1').forEach(b => b.innerText = 'P1');
+        document.querySelectorAll('.badge-selecao-card.cpu').forEach(b => b.innerText = 'P2');
+    }
+
+    const atualizarCardsOrig = atualizarInterfaceCardsEMapas;
+    atualizarInterfaceCardsEMapas = function() {
+        atualizarCardsOrig();
+        aplicarRotulosSelecaoPvp();
+    };
+
+    // Toca voz de seleção para o P2 também no modo 1v1
+    const atualizarLateralOrig = atualizarPainelLateralVS;
+    atualizarPainelLateralVS = function(lado, guardiao, animar = false) {
+        atualizarLateralOrig(lado, guardiao, animar);
+        if (window.modoPvpAtivo && lado === 'cpu' && guardiao && animar) {
+            const idsVoz = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+            if (idsVoz.includes(guardiao.id) && audioManager.tocarDublagem) {
+                audioManager.tocarDublagem(`${guardiao.id}_selecao`);
+            }
+        }
+        if (window.modoPvpAtivo && !guardiao) {
+            const classeEl = document.getElementById(lado === 'p1' ? 'vs-classe-p1' : 'vs-classe-cpu');
+            if (classeEl) classeEl.innerText = lado === 'p1' ? 'Guardião 1...' : 'Guardião 2...';
+        }
+    };
+
+    // 3. Início da batalha em PvP (status base balanceados sem upgrades RPG + rótulo P1 vs P2)
+    const iniciarBatalhaPvpOrig = iniciarBatalha;
+    iniciarBatalha = function(guardiaoEscolhido) {
+        iniciarBatalhaPvpOrig(guardiaoEscolhido);
+        if (telaJogo) telaJogo.classList.remove('pvp-turno-p2');
+
+        if (!window.modoPvpAtivo) return;
+
+        // Garante equilíbrio justo no 1v1 (remove upgrades RPG aplicados ao P1)
+        if (jogadorAtual) {
+            maxPvJogador = jogadorAtual.pv;
+            document.getElementById('pv-jogador').innerText = jogadorAtual.pv;
+            document.getElementById('foco-jogador').innerText = '0';
+        }
+        if (inimigoAtual) {
+            maxPvInimigo = inimigoAtual.pv;
+            document.getElementById('pv-inimigo').innerText = inimigoAtual.pv;
+            document.getElementById('foco-inimigo').innerText = '0';
+        }
+
+        // Oculta o tutorial durante partidas 1v1
+        const tutBanner = document.getElementById('tutorial-banner-arena');
+        if (tutBanner) tutBanner.classList.add('hidden');
+
+        const textoFase = document.getElementById('fase-atual');
+        if (textoFase) {
+            textoFase.innerText = `TURNO 01 • VEZ DO JOGADOR 1`;
+            textoFase.className = 'texto-turno-jogador';
+        }
+
+        const bioma = estagiosCampanha[estagioCenarioAtual] || estagiosCampanha[1];
+        const logContainer = document.getElementById('log-batalha');
+        if (logContainer) logContainer.innerHTML = '';
+        adicionarLog(`Duelo 1v1 Local [${bioma.nomeCurto}]: P1 (${jogadorAtual.nome}) vs P2 (${inimigoAtual.nome})!`, 'neutro');
+        adicionarLog(`[Condição da Arena] ${bioma.efeitoTitulo}: ${bioma.efeitoResumo}`, 'neutro');
+        atualizarHUD();
+    };
+
+    // 4. validarEN adaptada para ler a energia do P2 quando for o turno dele
+    const validarEnOrig = validarEN;
+    validarEN = function(custo) {
+        if (!window.modoPvpAtivo || turnoDoJogador) {
+            validarEnOrig(custo);
+            return;
+        }
+        let custoFinal = estagioCenarioAtual === 4 ? Math.max(1, custo - 1) : custo;
+        const enAtual = parseInt(document.getElementById('en-inimigo')?.innerText || '0', 10);
+        const txtEn = document.getElementById('custo-en');
+        if (!txtEn) return;
+        txtEn.innerText = estagioCenarioAtual === 4 ? `${custoFinal} (-1)` : custoFinal;
+
+        if (custoFinal > enAtual) {
+            txtEn.style.color = '#e74c3c';
+            btnConfirmar.disabled = true;
+            btnConfirmar.innerText = 'EN INSUFICIENTE';
+        } else {
+            txtEn.style.color = estagioCenarioAtual === 4 ? '#18ffff' : '#ecf0f1';
+            btnConfirmar.disabled = false;
+            btnConfirmar.innerText = 'CONFIRMAR';
+        }
+    };
+
+    // 5. Menu de Comandos Pokémon adaptado para o Jogador 2 no PvP
+    const atualizarMenuOrig = atualizarMenuComandosPokemon;
+    atualizarMenuComandosPokemon = function() {
+        if (!window.modoPvpAtivo) {
+            if (telaJogo) telaJogo.classList.remove('pvp-turno-p2');
+            atualizarMenuOrig();
+            return;
+        }
+
+        const painelCmd = document.getElementById('menu-comandos-pokemon');
+        const statusTxt = document.getElementById('status-comandos-txt');
+        const btnBasico = document.getElementById('btn-cmd-basico');
+        const btnUlt = document.getElementById('btn-cmd-ult');
+        const btnDescanso = document.getElementById('btn-cmd-descansar');
+        const ativo = turnoDoJogador ? jogadorAtual : inimigoAtual;
+
+        if (!painelCmd || !ativo) return;
+
+        if (telaJogo) telaJogo.classList.toggle('pvp-turno-p2', !turnoDoJogador);
+
+        const infoHab = nomesHabilidadesGuardioes[ativo.id] || nomesHabilidadesGuardioes.lorentz;
+        const ultAtual = parseInt(document.getElementById(turnoDoJogador ? 'foco-jogador' : 'foco-inimigo')?.innerText || '0', 10);
+        const podeAgir = (faseAtual === 1);
+
+        document.getElementById('nome-cmd-basico').innerHTML = `<span class="kbd-atalho">1</span>${infoHab.basica}`;
+        document.getElementById('sub-cmd-basico').innerText = infoHab.subBasica;
+        document.getElementById('nome-cmd-ult').innerHTML = `<span class="kbd-atalho">2</span>ULT: ${infoHab.ult}`;
+        document.getElementById('sub-cmd-ult').innerText = ultAtual >= 3 ? 'PRONTO PARA DISPARAR!' : `Carga de Foco: ${ultAtual} / 3`;
+
+        const tituloDescanso = btnDescanso ? btnDescanso.querySelector('.titulo-cmd-poke') : null;
+        if (tituloDescanso) tituloDescanso.innerHTML = `<span class="kbd-atalho">3</span>DESCANSAR`;
+
+        painelCmd.classList.toggle('comandos-inativos', !podeAgir);
+        if (statusTxt) {
+            const tagJogador = turnoDoJogador ? 'P1' : 'P2';
+            statusTxt.innerText = podeAgir ? `${tagJogador} • ESCOLHA A AÇÃO` : `${tagJogador} • CALIBRANDO...`;
+        }
+
+        if (btnBasico) btnBasico.disabled = !podeAgir;
+        if (btnDescanso) btnDescanso.disabled = !podeAgir;
+        if (btnUlt) btnUlt.disabled = !(podeAgir && ultAtual >= 3);
+    };
+
+    // 6. Dica didática exibindo o avatar e nome do Jogador 2 quando ele errar
+    const exibirDicaOrig = exibirDicaDidaticaPersonagem;
+    exibirDicaDidaticaPersonagem = function(idGuardiao, textoCustomizado = null) {
+        exibirDicaOrig(idGuardiao, textoCustomizado);
+        if (window.modoPvpAtivo && !turnoDoJogador && inimigoAtual) {
+            const imgAvatar = document.getElementById('img-dica-jogador');
+            const txtAutor = document.getElementById('nome-dica-jogador');
+            if (imgAvatar) imgAvatar.src = inimigoAtual.retrato;
+            if (txtAutor) txtAutor.innerText = `${inimigoAtual.nome.toUpperCase()} (P2) EXPLICA:`;
+        }
+    };
+
+    // 7. Cliques dos botões de ação para o Jogador 2 (quando !turnoDoJogador)
+    if (btnCmdBasico) {
+        btnCmdBasico.addEventListener('click', () => {
+            if (!window.modoPvpAtivo || jogoPausado || turnoDoJogador || faseAtual !== 1 || !inimigoAtual) return;
+            audioManager.tocarClique();
+            modoUltimatoSelecionado = false;
+            faseAtual = 3;
+            document.getElementById('fase-previsao').classList.add('hidden');
+            document.getElementById('fase-configuracao').classList.remove('hidden');
+            painelAcoes.classList.remove('hidden');
+            gerarInputsPorGuardiao(inimigoAtual.id);
+            atualizarMenuComandosPokemon();
+        });
+    }
+
+    if (btnCmdUlt) {
+        btnCmdUlt.addEventListener('click', () => {
+            const ultP2 = parseInt(document.getElementById('foco-inimigo')?.innerText || '0', 10);
+            if (!window.modoPvpAtivo || jogoPausado || turnoDoJogador || faseAtual !== 1 || ultP2 < 3 || !inimigoAtual) return;
+            audioManager.tocarClique();
+            modoUltimatoSelecionado = true;
+            faseAtual = 3;
+            document.getElementById('fase-previsao').classList.add('hidden');
+            document.getElementById('fase-configuracao').classList.remove('hidden');
+            painelAcoes.classList.remove('hidden');
+            gerarInputsUlt(inimigoAtual.id);
+            atualizarMenuComandosPokemon();
+        });
+    }
+
+    if (btnCmdDescansar) {
+        btnCmdDescansar.addEventListener('click', () => {
+            if (!window.modoPvpAtivo || jogoPausado || turnoDoJogador || faseAtual !== 1 || !inimigoAtual) return;
+            audioManager.tocarClique();
+            faseAtual = 5;
+            painelAcoes.classList.add('hidden');
+            document.getElementById('fase-previsao').classList.add('hidden');
+            atualizarMenuComandosPokemon();
+
+            const pvMax = maxPvInimigo;
+            const pvAtual = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 0;
+            let cura = (estagioCenarioAtual === 2) ? 6 : 10;
+            if (pvAtual + cura > pvMax) cura = pvMax - pvAtual;
+
+            document.getElementById('pv-inimigo').innerText = pvAtual + cura;
+            if (cura > 0) criarTextoFlutuante('+' + cura, false, 'cura');
+            aplicarEfeitoCuraVisual(false);
+
+            const enAtual = parseInt(document.getElementById('en-inimigo').innerText, 10) || 0;
+            const energiaRecuperada = 4;
+            document.getElementById('en-inimigo').innerText = Math.min(10, enAtual + energiaRecuperada);
+
+            document.getElementById('feedback-titulo').innerText = 'Descanso Tático (P2)';
+            document.getElementById('feedback-causa').innerText = `${inimigoAtual.nome} estabilizou o circuito e recuperou forças!`;
+            document.getElementById('feedback-dano').innerHTML = `<img src="assets/pv.png" class="icone-hud" alt="PV"> Cura: +${cura}`;
+            document.getElementById('feedback-foco').innerHTML = `<img src="assets/en.png" class="icone-hud" alt="EN"> Energia: +${energiaRecuperada}`;
+
+            adicionarLog(`[P2] ${inimigoAtual.nome} descansou (+${cura} PV e +${energiaRecuperada} EN).`, 'inimigo');
+
+            painelFeedback.classList.remove('hidden', 'erro', 'painel-flutuante-esquerdo');
+            painelFeedback.classList.add('sucesso', 'painel-flutuante-direito');
+            atualizarHUD();
+
+            agendarTimerBatalha(() => {
+                painelFeedback.classList.add('hidden');
+                passarTurno();
+            }, 3500);
+        });
+    }
+
+    // 8. Confirmação de Parâmetros do Jogador 2 (chamada pelo btnConfirmar no Passo 2)
+    window.confirmarParametrosPvpP2 = function() {
+        if (!inimigoAtual) return;
+        audioManager.tocarClique();
+        const ultAtiva = modoUltimatoSelecionado && (parseInt(document.getElementById('foco-inimigo').innerText, 10) >= 3);
+
+        if (inimigoAtual.id === 'faraday' && faradayModoDefesaAtivo && !ultAtiva) {
+            if (audioManager.tocarEscudo) audioManager.tocarEscudo();
+            faseAtual = 5;
+            painelAcoes.classList.add('hidden');
+
+            const spriteIBody = document.getElementById('sprite-inimigo-body');
+            const spriteIPeq = document.getElementById('sprite-inimigo-peq');
+            if (spriteIPeq) {
+                spriteIPeq.classList.add('atacar-peq-dir');
+                agendarTimerBatalha(() => spriteIPeq.classList.remove('atacar-peq-dir'), 800);
+            }
+            if (spriteIBody) {
+                spriteIBody.src = 'assets/faraday_body.png';
+                spriteIBody.className = 'sprite-grande idle-dir sprite-batalha-inimigo';
+            }
+            criarParticulasAscendentes(740, 275, '#2ecc71', 22);
+            criarCalloutTatico('BARREIRA DE LENZ!', false, '#2ecc71');
+
+            const enAtual = parseInt(document.getElementById('en-inimigo').innerText, 10) || 0;
+            const custoEsc = estagioCenarioAtual === 4 ? 2 : 3;
+            document.getElementById('en-inimigo').innerText = Math.max(0, enAtual - custoEsc);
+            protecaoInimigo = 0.55;
+            if (estagioCenarioAtual === 1) protecaoInimigo = 0.40;
+            if (estagioCenarioAtual === 3) protecaoInimigo = 0.70;
+
+            const focoAtual = parseInt(document.getElementById('foco-inimigo').innerText, 10) || 0;
+            if (focoAtual < 3) document.getElementById('foco-inimigo').innerText = focoAtual + 1;
+
+            painelFeedback.classList.remove('painel-flutuante-esquerdo', 'erro', 'sucesso');
+            painelFeedback.classList.add('painel-flutuante-direito', 'sucesso');
+            document.getElementById('feedback-titulo').innerText = 'Barreira de Lenz (P2)';
+            document.getElementById('feedback-causa').innerText = `Faraday ergueu barreira defensiva (${Math.round(protecaoInimigo * 100)}%) e ganhou +1 ULT!`;
+            document.getElementById('feedback-dano').innerHTML = `<img src="assets/dfs.png" class="icone-hud" alt="Def"> Proteção: ${Math.round(protecaoInimigo * 100)}%`;
+            document.getElementById('feedback-foco').innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="ULT"> Ult: +1`;
+
+            adicionarLog(`[P2] Faraday ativou a Barreira de Lenz (${Math.round(protecaoInimigo * 100)}% e +1 ULT).`, 'inimigo');
+            painelFeedback.classList.remove('hidden');
+            atualizarHUD();
+
+            agendarTimerBatalha(() => {
+                painelFeedback.classList.add('hidden');
+                if (!verificarFimDeJogo()) passarTurno();
+            }, 3500);
+            return;
+        }
+
+        faseAtual = 4;
+        if (inputsDinamicos) inputsDinamicos.classList.add('hidden');
+        document.getElementById('fase-configuracao').classList.add('hidden');
+        document.getElementById('fase-previsao').classList.remove('hidden');
+        const botoesPrevisao = document.getElementById('botoes-previsao');
+
+        const equacoesPorGuardiao = {
+            lorentz: ultAtiva ? 'F = B · i · L · sen(θ)' : 'F = |q|·v·B  |  r = m·v / (|q|·B)',
+            faraday: ultAtiva ? 'ε = - ΔΦ / Δt  (Giro ω)' : 'Φ = B · A · cos(θ)  |  ε = -ΔΦ/Δt',
+            ampere:  ultAtiva ? 'B = μ · (N / L) · i  (Polos N ⇄ S)' : 'B = μ · (N / L) · i',
+            wilhelm: ultAtiva ? 'Força Dipolar: F ∝ 1 / d²' : 'Biot-Savart: B = μ₀·i / (2π·r)',
+            ohm:     ultAtiva ? 'i = V / R  |  P = V² / R (12 V)' : '1ª Lei de Ohm: i = V / R  (V = 12 V)',
+            fernandes: ultAtiva ? 'C = κ · (A / d)  |  U = ½ · C · V²' : 'E = V / d  |  F = q·E  |  Δy = 0,5·V'
+        };
+        const formulaAtual = equacoesPorGuardiao[inimigoAtual.id] || 'Eletromagnetismo';
+
+        if (!ultAtiva) {
+            perguntaDinamicaAtual = gerarPerguntaDinamica(inimigoAtual.id);
+            document.getElementById('texto-pregunta-previsao').innerText = perguntaDinamicaAtual.pergunta;
+            botoesPrevisao.innerHTML = `
+                <div class="badge-equacao-previsao">${formulaAtual}</div>
+                ${perguntaDinamicaAtual.opcoes
+                    .map((op, idx) => `<button class="btn-previsao" type="button" onclick="executarAtaque('${op.valor}')"><span class="kbd-atalho">${idx + 1}</span> ${op.texto}</button>`)
+                    .join('')}
+            `;
+        } else {
+            perguntaDinamicaUltAtual = gerarPerguntaDinamicaUlt(inimigoAtual.id);
+            document.getElementById('texto-pregunta-previsao').innerText = perguntaDinamicaUltAtual.pergunta;
+            botoesPrevisao.innerHTML = `
+                <div class="badge-equacao-previsao">${formulaAtual}</div>
+                ${perguntaDinamicaUltAtual.opcoes
+                    .map((op, idx) => `<button class="btn-previsao" type="button" onclick="executarAtaque('${op.valor}')"><span class="kbd-atalho">${idx + 1}</span> ${op.texto}</button>`)
+                    .join('')}
+            `;
+        }
+    };
+
+    // 9. Execução do ataque do Jogador 2 no PvP
+    function executarAtaquePvpP2(previsaoP2) {
+        if (jogoPausado || faseAtual !== 4 || !inimigoAtual) return;
+        faseAtual = 5;
+        painelAcoes.classList.add('hidden');
+
+        const ultAtiva = modoUltimatoSelecionado && (parseInt(document.getElementById('foco-inimigo').innerText, 10) >= 3);
+        if (ultAtiva) audioManager.tocarUltimato();
+        else audioManager.tocarAtaque();
+
+        const txtTitulo = document.getElementById('feedback-titulo');
+        const txtCausa = document.getElementById('feedback-causa');
+        const txtDano = document.getElementById('feedback-dano');
+        const txtFoco = document.getElementById('feedback-foco');
+
+        const spriteJPeq = document.getElementById('sprite-jogador-peq');
+        const spriteJBody = document.getElementById('sprite-jogador-body');
+        const spriteIPeq = document.getElementById('sprite-inimigo-peq');
+        const spriteIBody = document.getElementById('sprite-inimigo-body');
+
+        painelFeedback.classList.remove('painel-flutuante-esquerdo', 'erro', 'sucesso');
+        painelFeedback.classList.add('painel-flutuante-direito');
+
+        efeitoCanvas = { tipo: inimigoAtual.id, tempo: 0, isUlt: ultAtiva, isEnemy: true, params: { previsao: previsaoP2 } };
+
+        let danoFinal = 0;
+        let acertouAlvo = false;
+        let acertouPrevisao = true;
+        let escudoGanho = 0;
+
+        const custoAplicado = parseInt(document.getElementById('custo-en')?.innerText || '0', 10);
+        const enAtual = parseInt(document.getElementById('en-inimigo').innerText, 10) || 0;
+        document.getElementById('en-inimigo').innerText = Math.max(0, enAtual - custoAplicado);
+
+        if (spriteIPeq) {
+            spriteIPeq.classList.add('atacar-peq-dir');
+            agendarTimerBatalha(() => spriteIPeq.classList.remove('atacar-peq-dir'), 800);
+        }
+        if (spriteIBody) {
+            spriteIBody.src = `assets/${inimigoAtual.id}_body_atk.png`;
+            spriteIBody.className = 'sprite-grande atacar-gr-dir sprite-batalha-inimigo';
+            agendarTimerBatalha(() => {
+                spriteIBody.src = `assets/${inimigoAtual.id}_body.png`;
+                spriteIBody.className = 'sprite-grande idle-dir sprite-batalha-inimigo';
+            }, 800);
+        }
+
+        if (ultAtiva) {
+            document.getElementById('foco-inimigo').innerText = '0';
+            if (telaJogo) {
+                telaJogo.classList.add('shake-ativo');
+                agendarTimerBatalha(() => telaJogo.classList.remove('shake-ativo'), 500);
+            }
+            if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
+                audioManager.tocarDublagem(`${inimigoAtual.id}_ult`);
+            }
+
+            const pUlt = perguntaDinamicaUltAtual || gerarPerguntaDinamicaUlt(inimigoAtual.id);
+            const acertouUlt = (previsaoP2 === pUlt.correta);
+
+            if (inimigoAtual.id === 'faraday') {
+                const omega = parseInt(document.getElementById('input-omega')?.value || '4', 10);
+                const A = parseInt(document.getElementById('input-a-ult')?.value || '4', 10);
+                danoFinal = calcularGeradorManual(omega, A).dano;
+                escudoGanho = 0.30;
+                txtCausa.innerText = `Gerador Manual em rotação máxima! Induziu ${danoFinal} de dano e 30% de Escudo!`;
+            } else if (inimigoAtual.id === 'lorentz') {
+                const i = parseInt(document.getElementById('input-i-trilho')?.value || '5', 10);
+                const ang = parseInt(document.getElementById('input-ang-trilho')?.value || '90', 10);
+                const res = calcularTrilhoForca(i, ang);
+                danoFinal = res.dano;
+                txtCausa.innerText = `Trilho de Força energizado! Força de ${res.forca.toFixed(1)} N no alvo.`;
+            } else if (inimigoAtual.id === 'ampere') {
+                const n = parseInt(document.getElementById('input-n-inv')?.value || '3', 10);
+                const i = parseInt(document.getElementById('input-i-inv')?.value || '3', 10);
+                danoFinal = Math.min(36, (n + i) * 4 + arenaAtual.campoB);
+                escudoGanho = 0.30;
+                txtCausa.innerText = `Inversão de Polaridade! Colapso magnético com barreira de 30%!`;
+            } else if (inimigoAtual.id === 'wilhelm') {
+                const polo = document.getElementById('input-polo-ult')?.value || 'N';
+                const d = parseInt(document.getElementById('input-d-ult')?.value || '1', 10);
+                const res = calcularPolosOpostosUlt(polo, d);
+                danoFinal = res.dano;
+                if (res.drenoEn > 0) {
+                    const enI = parseInt(document.getElementById('en-inimigo').innerText, 10) || 0;
+                    document.getElementById('en-inimigo').innerText = Math.min(10, enI + res.drenoEn);
+                    txtCausa.innerText = `Atração Dipolar (d=${d}m)! Causou ${danoFinal} de dano e drenou +${res.drenoEn} EN!`;
+                } else {
+                    txtCausa.innerText = `Repulsão Magnética Explosiva (d=${d}m)! Impacto de ${danoFinal} de dano!`;
+                }
+            } else if (inimigoAtual.id === 'fernandes') {
+                const A = parseInt(document.getElementById('input-a-cap')?.value || '3', 10);
+                const d = parseInt(document.getElementById('input-d-cap')?.value || '1', 10);
+                const V = parseInt(document.getElementById('input-v-cap')?.value || '5', 10);
+                const k = parseInt(document.getElementById('input-diel-cap')?.value || '1', 10);
+                const res = calcularDescargaCapacitor(A, d, V, k);
+                danoFinal = res.dano;
+                txtCausa.innerText = `Descarga de Capacitor (U = ${res.energiaU.toFixed(1)} J)! Surto de ${danoFinal} de dano!`;
+            } else if (inimigoAtual.id === 'ohm') {
+                const r = parseInt(document.getElementById('input-r-curto')?.value || '1', 10);
+                const res = calcularUltOhm(r);
+                danoFinal = res.dano;
+                escudoGanho = res.escudo;
+                if (res.cura > 0) {
+                    const pvI = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 0;
+                    const curaReal = Math.min(maxPvInimigo - pvI, res.cura);
+                    document.getElementById('pv-inimigo').innerText = pvI + curaReal;
+                    if (curaReal > 0) criarTextoFlutuante('+' + curaReal, false, 'cura');
+                }
+                txtCausa.innerText = `Curto Controlado (i = ${res.corrente.toFixed(1)} A)! Descarga de ${danoFinal} de dano!`;
+            }
+
+            if (acertouUlt) {
+                danoFinal += 4;
+                txtTitulo.innerText = 'ULTIMATO CRÍTICO (P2)!';
+                txtCausa.innerText = `[SOBRECARGA +4 DANO] ` + txtCausa.innerText;
+                const boxBalao = document.getElementById('balao-dica-jogador');
+                if (boxBalao) boxBalao.classList.add('hidden');
+                painelFeedback.classList.add('sucesso');
+            } else {
+                if (audioManager.tocarErroFisica) audioManager.tocarErroFisica();
+                danoFinal = Math.max(12, Math.round(danoFinal * 0.6));
+                txtTitulo.innerText = 'ULTIMATO INSTÁVEL (P2)!';
+                txtCausa.innerText = `Previsão incorreta! O Ultimato perdeu estabilidade (${danoFinal} de dano).`;
+                exibirDicaDidaticaPersonagem(inimigoAtual.id, pUlt.dicaErro);
+                painelFeedback.classList.add('erro');
+            }
+
+            if (escudoGanho > 0) protecaoInimigo = Math.max(protecaoInimigo, escudoGanho);
+            acertouAlvo = true;
+            txtDano.innerHTML = `<img src="assets/atk.png" class="icone-hud" alt="Atk"> Dano Ult: ${danoFinal}`;
+            txtFoco.innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="Ult"> Ult: Consumida`;
+            adicionarLog(`[P2] ${inimigoAtual.nome} usou ULTIMATO causando ${danoFinal} de dano!`, 'inimigo');
+        } else {
+            const pDin = perguntaDinamicaAtual || gerarPerguntaDinamica(inimigoAtual.id);
+            acertouPrevisao = (previsaoP2 === pDin.correta);
+            if (pDin.desvioCanvas) efeitoCanvas.params.desvio = pDin.desvioCanvas;
+
+            if (acertouPrevisao) {
+                if (inimigoAtual.id === 'ohm' && parseFloat(document.getElementById('input-r')?.value) === 1.5) {
+                    const pvI = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 1;
+                    document.getElementById('pv-inimigo').innerText = Math.max(1, pvI - 3);
+                    criarTextoFlutuante('-3 FUSÍVEL', false, 'dano');
+                }
+                danoFinal = pDin.dano;
+                txtCausa.innerText = pDin.msgAcerto;
+                if (pDin.escudo > 0) {
+                    escudoGanho = pDin.escudo;
+                    protecaoInimigo = Math.max(protecaoInimigo, escudoGanho);
+                }
+
+                const boxBalao = document.getElementById('balao-dica-jogador');
+                if (boxBalao) boxBalao.classList.add('hidden');
+
+                painelFeedback.classList.add('sucesso');
+                let ganhoUlt = 0;
+                const focoAtual = parseInt(document.getElementById('foco-inimigo').innerText, 10) || 0;
+                if (focoAtual < 3) {
+                    ganhoUlt = 1;
+                    document.getElementById('foco-inimigo').innerText = focoAtual + 1;
+                }
+                txtTitulo.innerText = 'Ação Bem Sucedida (P2)!';
+                txtDano.innerHTML = `<img src="assets/atk.png" class="icone-hud" alt="Atk"> Dano: ${danoFinal}`;
+                txtFoco.innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="Ult"> Ult: +${ganhoUlt}`;
+                if (danoFinal > 0) {
+                    acertouAlvo = true;
+                    adicionarLog(`[P2] ${inimigoAtual.nome} acertou a previsão causando ${danoFinal} de dano.`, 'inimigo');
+                }
+            } else {
+                danoFinal = 0;
+                txtCausa.innerText = pDin.msgErro;
+                if (audioManager.tocarErroFisica) audioManager.tocarErroFisica();
+                painelFeedback.classList.add('erro');
+                txtTitulo.innerText = 'Falha Crítica (P2)!';
+                txtDano.innerHTML = `<img src="assets/atk.png" class="icone-hud" alt="Atk"> Dano: 0`;
+                txtFoco.innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="Ult"> Ult: +0`;
+                adicionarLog(`[P2] ${inimigoAtual.nome} errou a previsão (0 de dano).`, 'inimigo');
+                exibirDicaDidaticaPersonagem(inimigoAtual.id, pDin.dicaErro);
+            }
+        }
+
+        // Modificadores de Arena aplicados ao Jogador 2
+        if (estagioCenarioAtual === 1) {
+            if (!ultAtiva && danoFinal > 0) danoFinal = Math.round(danoFinal * 1.15);
+            if (escudoGanho > 0) protecaoInimigo = Math.max(0.05, Number((protecaoInimigo - 0.15).toFixed(2)));
+        } else if (estagioCenarioAtual === 3) {
+            if (escudoGanho > 0) protecaoInimigo = Math.min(0.85, Number((protecaoInimigo + 0.15).toFixed(2)));
+            if (ultAtiva) {
+                const pvI = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 1;
+                document.getElementById('pv-inimigo').innerText = Math.max(1, pvI - 4);
+                criarTextoFlutuante('-4 CALOR', false, 'dano');
+            }
+        } else if (estagioCenarioAtual === 4) {
+            if (!acertouPrevisao || (ultAtiva && txtTitulo.innerText.includes('INSTÁVEL'))) {
+                const pvI = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 0;
+                document.getElementById('pv-inimigo').innerText = Math.max(0, pvI - 4);
+                audioManager.tocarDano();
+                criarTextoFlutuante('-4 FRIO', false, 'dano');
+                criarCalloutTatico('CONGELADO!', false, '#18ffff');
+                criarExplosaoParticulas(740, 275, '#18ffff', 28);
+            }
+        } else if (estagioCenarioAtual === 5) {
+            if (ultAtiva && danoFinal > 0) danoFinal = Math.round(danoFinal * 1.20);
+            if (!acertouPrevisao || (ultAtiva && txtTitulo.innerText.includes('INSTÁVEL'))) {
+                const pvI = parseInt(document.getElementById('pv-inimigo').innerText, 10) || 1;
+                document.getElementById('pv-inimigo').innerText = Math.max(1, pvI - 6);
+                criarTextoFlutuante('-6 ARCO', false, 'dano');
+            }
+        }
+
+        if (protecaoJogador > 0) {
+            if (danoFinal > 0) {
+                danoFinal = Math.round(danoFinal * (1 - protecaoJogador));
+                txtCausa.innerText += ' (Escudo do P1 mitigou!)';
+                txtDano.innerHTML = `<img src="assets/atk.png" class="icone-hud" alt="Atk"> Dano Final: ${danoFinal}`;
+            }
+            protecaoJogador = 0;
+        }
+
+        if (!acertouPrevisao && !ultAtiva) {
+            criarCalloutTatico('FALHA FÍSICA!', false, '#e74c3c');
+        }
+
+        if (danoFinal > 0) {
+            acertouAlvo = true;
+            audioManager.tocarDano();
+            const pvJAtual = parseInt(document.getElementById('pv-jogador').innerText, 10) || 0;
+            document.getElementById('pv-jogador').innerText = Math.max(0, pvJAtual - danoFinal);
+            criarTextoFlutuante('-' + danoFinal, true, 'dano');
+            if (ultAtiva) criarCalloutTatico('IMPACTO MÁXIMO!', true, '#ff00ff');
+            else if (danoFinal >= 20) criarCalloutTatico('ALTA POTÊNCIA!', true, '#f1c40f');
+        }
+
+        if (acertouAlvo && spriteJPeq && spriteJBody) {
+            agendarTimerBatalha(() => {
+                criarExplosaoParticulas(220, 275, ultAtiva ? '#ff00ff' : '#ff5252', ultAtiva ? 36 : 20);
+                if (!ultAtiva && telaJogo) {
+                    telaJogo.classList.add('shake-leve');
+                    agendarTimerBatalha(() => telaJogo.classList.remove('shake-leve'), 300);
+                }
+                spriteJPeq.classList.add('sofrer-dano-peq-esq');
+                spriteJBody.className = 'sprite-grande sofrer-dano-gr-esq sprite-batalha-jogador';
+                agendarTimerBatalha(() => {
+                    spriteJPeq.classList.remove('sofrer-dano-peq-esq');
+                    spriteJBody.className = 'sprite-grande idle-esq sprite-batalha-jogador';
+                }, 500);
+            }, 200);
+        }
+
+        painelFeedback.classList.remove('hidden');
+        atualizarHUD();
+
+        agendarTimerBatalha(() => {
+            painelFeedback.classList.add('hidden');
+            if (!verificarFimDeJogo()) passarTurno();
+        }, 4500);
+    }
+
+    const executarAtaquePvpOrig = window.executarAtaque;
+    window.executarAtaque = function(previsao) {
+        if (window.modoPvpAtivo && !turnoDoJogador) {
+            executarAtaquePvpP2(previsao);
+            return;
+        }
+        executarAtaquePvpOrig(previsao);
+    };
+
+    // 10. Alternância de turnos entre P1 e P2 (sem chamar a IA)
+    const passarTurnoOrig = passarTurno;
+    passarTurno = function() {
+        if (!window.modoPvpAtivo) {
+            passarTurnoOrig();
+            return;
+        }
+
+        const textoFase = document.getElementById('fase-atual');
+        const boxBalao = document.getElementById('balao-dica-jogador');
+        if (boxBalao) boxBalao.classList.add('hidden');
+        if (timerTypewriterDica) clearInterval(timerTypewriterDica);
+
+        const bonusEnArena = (estagioCenarioAtual === 2) ? 1 : ((estagioCenarioAtual === 4) ? -1 : 0);
+        const ganhoEnTurno = Math.max(2, 4 + bonusEnArena);
+
+        if (turnoDoJogador) {
+            turnoDoJogador = false;
+            faseAtual = 1;
+            if (textoFase) {
+                textoFase.innerText = `TURNO 0${numeroTurno} • VEZ DO JOGADOR 2`;
+                textoFase.className = 'texto-turno-inimigo';
+            }
+            if (telaJogo) telaJogo.classList.add('turno-inimigo-ativo', 'pvp-turno-p2');
+
+            const enI = parseInt(document.getElementById('en-inimigo').innerText, 10) || 0;
+            document.getElementById('en-inimigo').innerText = Math.min(10, enI + ganhoEnTurno);
+
+            mostrarSplash('VEZ DO JOGADOR 2', '#e74c3c');
+        } else {
+            turnoDoJogador = true;
+            faseAtual = 1;
+            numeroTurno++;
+            if (textoFase) {
+                textoFase.innerText = `TURNO 0${numeroTurno} • VEZ DO JOGADOR 1`;
+                textoFase.className = 'texto-turno-jogador';
+            }
+            if (telaJogo) telaJogo.classList.remove('turno-inimigo-ativo', 'pvp-turno-p2');
+
+            const enJ = parseInt(document.getElementById('en-jogador').innerText, 10) || 0;
+            document.getElementById('en-jogador').innerText = Math.min(10, enJ + ganhoEnTurno);
+
+            mostrarSplash('VEZ DO JOGADOR 1', '#4da6ff');
+        }
+
+        if (inputsDinamicos) inputsDinamicos.innerHTML = '';
+        const fasePrevisao = document.getElementById('fase-previsao');
+        const faseConfiguracao = document.getElementById('fase-configuracao');
+        if (fasePrevisao) fasePrevisao.classList.add('hidden');
+        if (faseConfiguracao) faseConfiguracao.classList.remove('hidden');
+        atualizarHUD();
+    };
+
+    // 11. Atalhos de teclado também na vez do Jogador 2 no PvP
+    document.addEventListener('keydown', (e) => {
+        if (!window.modoPvpAtivo || turnoDoJogador || jogoPausado) return;
+        if (!telaJogo || telaJogo.classList.contains('hidden')) return;
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && e.key !== 'Enter') return;
+
+        if (faseAtual === 1) {
+            if (e.key === '1') { e.preventDefault(); btnCmdBasico?.click(); }
+            else if (e.key === '2' && btnCmdUlt && !btnCmdUlt.disabled) { e.preventDefault(); btnCmdUlt.click(); }
+            else if (e.key === '3') { e.preventDefault(); btnCmdDescansar?.click(); }
+        } else if (faseAtual === 3) {
+            if (e.key === 'Enter' && btnConfirmar && !btnConfirmar.disabled) { e.preventDefault(); btnConfirmar.click(); }
+            else if (e.key === 'Backspace' || e.key.toLowerCase() === 'q') { e.preventDefault(); btnVoltarComandos?.click(); }
+            else if (inimigoAtual?.id === 'faraday' && !modoUltimatoSelecionado) {
+                if (e.key === '1') escolherAcaoFaraday('atacar');
+                if (e.key === '2') escolherAcaoFaraday('defender');
+            }
+        } else if (faseAtual === 4) {
+            const botoesPrev = document.querySelectorAll('#botoes-previsao .btn-previsao');
+            if (e.key === '1' && botoesPrev[0]) { e.preventDefault(); botoesPrev[0].click(); }
+            else if (e.key === '2' && botoesPrev[1]) { e.preventDefault(); botoesPrev[1].click(); }
+        }
+    });
+
+    const sairMenuPvpOrig = sairParaMenu;
+    sairParaMenu = function() {
+        window.modoPvpAtivo = false;
+        if (telaJogo) telaJogo.classList.remove('pvp-turno-p2');
+        sairMenuPvpOrig();
+    };
+})();
+
+// =========================================================
+// TELA INICIAL ASSIMÉTRICA (MENU ESQUERDA + VITRINE DIREITA)
+// =========================================================
+(function montarTelaInicialModerna() {
+    const telaInicioEl = document.getElementById('tela-inicio');
+    if (!telaInicioEl || telaInicioEl.querySelector('.coluna-menu-esquerda')) return;
+
+    const cabecalho = telaInicioEl.querySelector('.cabecalho-menu-inicio');
+    const menuBotoes = telaInicioEl.querySelector('.menu-botoes-moderno');
+    const barraProgresso = telaInicioEl.querySelector('.barra-progresso-menu');
+    const btnContraIA = document.getElementById('btn-iniciar');
+    const btnPvpLocal = document.getElementById('btn-pvp-local');
+    const btnCampanhaEl = document.getElementById('btn-campanha');
+    const btnCodexEl = document.getElementById('btn-codex');
+    const btnConfigEl = document.getElementById('btn-config');
+
+    if (!cabecalho || !menuBotoes || !barraProgresso) return;
+
+    // 1. Efeitos ambientais de fundo (feixe diagonal + varredura)
+    const fxFundo = document.createElement('div');
+    fxFundo.className = 'fx-fundo-inicio';
+    fxFundo.innerHTML = `
+        <div class="fx-feixe-diagonal-inicio"></div>
+        <div class="fx-scan-inicio"></div>
+    `;
+    telaInicioEl.prepend(fxFundo);
+
+    // 3. Agrupa DUELO LOCAL | CONTRA IA em um único botão dividido no topo
+    const grupoSplit = document.createElement('div');
+    grupoSplit.className = 'grupo-duelo-split';
+
+    if (btnPvpLocal) {
+        const tituloPvp = btnPvpLocal.querySelector('.titulo-modulo');
+        if (tituloPvp) tituloPvp.innerText = 'DUELO LOCAL';
+        grupoSplit.appendChild(btnPvpLocal);
+    }
+
+    if (btnContraIA) {
+        const tituloIa = btnContraIA.querySelector('.titulo-modulo');
+        if (tituloIa) tituloIa.innerText = 'CONTRA IA';
+        const iconeIa = btnContraIA.querySelector('.img-icone-modulo');
+        if (iconeIa) iconeIa.src = 'assets/icon_ia.png';
+        grupoSplit.appendChild(btnContraIA);
+    }
+
+    // Ordem exata: DUELO LOCAL | CONTRA IA -> CAMPANHA -> MANUAL -> CONFIGURAÇÕES
+    menuBotoes.innerHTML = '';
+    menuBotoes.appendChild(grupoSplit);
+    if (btnCampanhaEl) menuBotoes.appendChild(btnCampanhaEl);
+    if (btnCodexEl) menuBotoes.appendChild(btnCodexEl);
+    if (btnConfigEl) menuBotoes.appendChild(btnConfigEl);
+
+    // 4. Monta a Coluna Esquerda
+    const colEsquerda = document.createElement('div');
+    colEsquerda.className = 'coluna-menu-esquerda';
+    colEsquerda.appendChild(cabecalho);
+    colEsquerda.appendChild(menuBotoes);
+    colEsquerda.appendChild(barraProgresso);
+    telaInicioEl.appendChild(colEsquerda);
+
+    // 5. Monta a Coluna Direita (Vitrine dos Guardiões com respiração e efeitos)
+    const palcoVitrine = document.createElement('div');
+    palcoVitrine.className = 'palco-vitrine-inicio';
+    palcoVitrine.innerHTML = `
+        <div class="vitrine-halo-reator"></div>
+        <div class="vitrine-anel-hud externo"></div>
+        <div class="vitrine-anel-hud interno"></div>
+        <div class="vitrine-plataforma-chao"></div>
+        <div id="vitrine-elenco-inicio" class="vitrine-elenco"></div>
+    `;
+
+    // Partículas flutuantes com as cores dos Guardiões
+    const coresPart = ['#00e5ff', '#2ecc71', '#ff5252', '#f1c40f', '#e040fb', '#00e5ff', '#f1c40f', '#2ecc71'];
+    coresPart.forEach((cor, idx) => {
+        const p = document.createElement('span');
+        p.className = 'vitrine-particula';
+        p.style.left = `${12 + idx * 11}%`;
+        p.style.setProperty('--cor-part', cor);
+        p.style.setProperty('--dur', `${3.8 + (idx % 4) * 0.75}s`);
+        p.style.setProperty('--delay', `${(idx * 0.55).toFixed(2)}s`);
+        palcoVitrine.appendChild(p);
+    });
+
+    telaInicioEl.appendChild(palcoVitrine);
+
+    function renderizarElencoVitrine() {
+        const elencoEl = document.getElementById('vitrine-elenco-inicio');
+        if (!elencoEl) return;
+
+        const temFernandes = typeof fernandesEstaDesbloqueado === 'function' && fernandesEstaDesbloqueado();
+        elencoEl.innerHTML = `
+            ${temFernandes ? '<img src="assets/fernandes_body.png" alt="Fernandes" class="vitrine-heroi hero-fernandes">' : ''}
+            <img src="assets/wilhelm_body.png" alt="Wilhelm" class="vitrine-heroi hero-wilhelm">
+            <img src="assets/ohm_body.png" alt="Ohm" class="vitrine-heroi hero-ohm">
+            <img src="assets/faraday_body.png" alt="Faraday" class="vitrine-heroi hero-faraday">
+            <img src="assets/ampere_body.png" alt="Ampère" class="vitrine-heroi hero-ampere">
+            <img src="assets/lorentz_body.png" alt="Lorentz" class="vitrine-heroi hero-lorentz">
+        `;
+    }
+
+    renderizarElencoVitrine();
+
+    // Atualiza a vitrine ao voltar para o menu (caso tenha acabado de liberar o Fernandes ou resetar)
+    const atualizarContOrig = atualizarContadoresMenuInicio;
+    atualizarContadoresMenuInicio = function() {
+        atualizarContOrig();
+        renderizarElencoVitrine();
+    };
 })();
