@@ -21,7 +21,6 @@ atualizarEscalaGabineteArcade();
 function mostrarApenasTela(idTelaAlvo) {
     const idsTelas = [
         'tela-preloader',
-        'tela-titulo',
         'tela-inicio',
         'tela-codex',
         'tela-config',
@@ -45,7 +44,7 @@ function mostrarApenasTela(idTelaAlvo) {
 
     const listaAssets = [
         'assets/bg_ciclotron.png', 'assets/bg_usina.png', 'assets/bg_forja.png',
-        'assets/bg_boreal.png', 'assets/bg_nucleo.png', 'assets/mapa_campanha.png',
+        'assets/bg_boreal.png', 'assets/bg_nucleo.png', 'assets/bg_valetech.png', 'assets/mapa_campanha.png',
         'assets/lorentz.png', 'assets/faraday.png', 'assets/ampere.png',
         'assets/wilhelm.png', 'assets/ohm.png',
         'assets/fernandes.png', 'assets/fernandes_body.png', 'assets/fernandes_body_atk.png',
@@ -55,14 +54,14 @@ function mostrarApenasTela(idTelaAlvo) {
         'assets/wilhelm_body.png', 'assets/wilhelm_body_atk.png',
         'assets/ohm_body.png', 'assets/ohm_body_atk.png',
         'assets/iconejogo.png', 'assets/pv.png', 'assets/en.png', 'assets/ult.png',
-        'assets/atk.png', 'assets/dfs.png', 'assets/cadeado.png', 'assets/trofeu.png',
+        'assets/atk.png', 'assets/dfs.png', 'assets/cadeado.png',
         'assets/icon_duelo.png', 'assets/icon_modocampanha.png',
         'assets/icon_manualdecampo.png', 'assets/icon_configuracoes.png',
         'assets/icon_estrelas.png', 'assets/icon_conquistas.png', 'assets/icon_pausa.png',
         'assets/icon_sfxon.png', 'assets/icon_sfxoff.png',
         'assets/icon_musicon.png', 'assets/icon_musicoff.png', 'assets/icon_resetardados.png',
         'assets/icon_classe.png', 'assets/icon_local.png', 'assets/icon_pontos.png', 'assets/icon_dominio.png',
-        'assets/icone_seta.png', 'assets/icon_ia.png'
+        'assets/icone_seta.png', 'assets/icon_ia.png', 'assets/icon_rever.png', 'assets/icon_valetech.png'
     ];
 
     let carregados = 0;
@@ -202,7 +201,7 @@ const estagiosCampanha = {
         overlayCor: "rgba(0, 180, 255, 0.05)",
         clima: "ions",
         efeitoTitulo: "VÁCUO DE ACELERAÇÃO",
-        efeitoResumo: "Bônus: +15% Dano Básico | Penalidade: -15% Escudos",
+        efeitoResumo: "+15% Dano Básico | -15% Escudos",
         falaDerrota: "Cálculos impecáveis! Você dominou a deflexão magnética. Siga para a Usina de Indução, mas cuidado: Faraday inverteu a polaridade do campo lá!"
     },
     2: {
@@ -217,7 +216,7 @@ const estagiosCampanha = {
         overlayCor: "rgba(46, 204, 113, 0.05)",
         clima: "fluxo",
         efeitoTitulo: "CORRENTES DE FOUCAULT",
-        efeitoResumo: "Bônus: +1 EN/turno | Penalidade: Descanso cura só 6 PV",
+        efeitoResumo: "+1 EN/turno | Descanso cura só 6 PV",
         falaDerrota: "Você rompeu minha Espira Defensiva! O caminho para a Forja Ferro-Magnética de Ampère está aberto. A densidade do campo lá dentro é sufocante!"
     },
     3: {
@@ -225,14 +224,14 @@ const estagiosCampanha = {
         nomeCurto: "Forja",
         bg: "assets/bg_forja.png",
         subtitulo: "Fundição de Núcleo Pesado",
-        lore: "Uma câmara industrial aquecida onde solenoides gigantescos e núcleos de ferro fundido multiplicam as linhas de força.",
+        lore: "Câmara industrial aquecida onde solenoides gigantescos e núcleos de ferro fundido multiplicam as linhas de força.",
         campoB: 5,
         sentido: "entrando",
         corTema: "#ff5252",
         overlayCor: "rgba(255, 60, 60, 0.05)",
         clima: "forja",
         efeitoTitulo: "CALOR DE CURIE & FERRO",
-        efeitoResumo: "Bônus: +15% Escudos | Penalidade: -4 PV ao usar ULT",
+        efeitoResumo: "+15% Escudos | -4 PV ao usar ULT",
         falaDerrota: "Agh... Nem mesmo meu núcleo de ferro conteve seu avanço! Suba até o Observatório Boreal; Wilhelm guarda a rota para o reator central."
     },
     4: {
@@ -247,7 +246,7 @@ const estagiosCampanha = {
         overlayCor: "rgba(24, 255, 255, 0.05)",
         clima: "aurora",
         efeitoTitulo: "FRIO SUPERCONDUTOR (0 Ω)",
-        efeitoResumo: "Bônus: -1 EN Custo | Penalidade: -1 EN/turno e -4 PV ao errar",
+        efeitoResumo: "-1 EN Custo | -1 EN e -4 PV ao errar",
         falaDerrota: "Suas leituras de campo foram precisas sob a nevasca! Você chegou ao fim da jornada: Ohm aguarda você no Núcleo de Alta Tensão."
     },
     5: {
@@ -262,7 +261,7 @@ const estagiosCampanha = {
         overlayCor: "rgba(224, 64, 251, 0.05)",
         clima: "plasma",
         efeitoTitulo: "TEMPESTADE DE PLASMA",
-        efeitoResumo: "Bônus: +20% Dano ULT | Penalidade: -6 PV ao errar previsão",
+        efeitoResumo: "+20% Dano ULT | -6 PV ao errar previsão",
         falaDerrota: "Inacreditável... Você controlou a resistência máxima sem queimar o circuito! A Arena reconhece você como o verdadeiro Mestre do Fluxo!"
     }
 };
@@ -291,13 +290,11 @@ const dialogosCampanha = {
     ]
 };
 
-const telaTitulo = document.getElementById('tela-titulo');
 const telaInicio = document.getElementById('tela-inicio');
 const telaSelecao = document.getElementById('tela-selecao');
 const telaJogo = document.getElementById('tela-jogo');
 const telaFimJogo = document.getElementById('tela-fim-jogo');
 
-const btnComecarTitulo = document.getElementById('btn-comecar-titulo');
 const btnIniciar = document.getElementById('btn-iniciar');
 const btnVoltarInicio = document.getElementById('btn-voltar-inicio');
 const btnJogarNovamente = document.getElementById('btn-jogar-novamente');
@@ -313,16 +310,6 @@ const btnToggleBgm = document.getElementById('btn-toggle-bgm');
 const painelAcoes = document.getElementById('painel-acoes');
 const inputsDinamicos = document.getElementById('inputs-dinamicos');
 const btnConfirmar = document.getElementById('btn-confirmar-parametros');
-
-if (btnComecarTitulo) {
-    btnComecarTitulo.addEventListener('click', (e) => {
-        e.stopPropagation();
-        audioManager.tocarClique();
-        if (telaTitulo) telaTitulo.classList.add('hidden');
-        if (telaInicio) telaInicio.classList.remove('hidden');
-        if (audioManager.musicaAtivada) audioManager.iniciarBGM();
-    });
-}
 
 if (btnConfig) {
     btnConfig.addEventListener('click', () => {
@@ -494,7 +481,7 @@ function atualizarPainelLateralVS(lado, guardiao, animar = false) {
         imgEl.classList.remove('anim-selecao-p1', 'anim-selecao-cpu');
         if (placeholderEl) placeholderEl.classList.remove('hidden');
         nomeEl.innerText = "AGUARDANDO...";
-        classeEl.innerText = isP1 ? "Escolha seu Guardião" : "Escolha o Oponente";
+        classeEl.innerText = isP1 ? "Escolha o Guardião" : "Escolha o Oponente";
         return;
     }
 
@@ -515,7 +502,7 @@ function atualizarPainelLateralVS(lado, guardiao, animar = false) {
         void imgEl.offsetWidth;
         imgEl.classList.add(classeAnim);
 
-        const idsComVozSelecao = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+        const idsComVozSelecao = ['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'];
         if (isP1 && idsComVozSelecao.includes(guardiao.id) && audioManager.tocarDublagem) {
             audioManager.tocarDublagem(`${guardiao.id}_selecao`);
         }
@@ -779,7 +766,7 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
         }
 
         if (isBoss) {
-            const idsComVozInicio = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+            const idsComVozInicio = ['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'];
             if (idsComVozInicio.includes(boss.id) && audioManager.tocarDublagem) {
                 audioManager.tocarDublagem(`${boss.id}_iniciofase`);
             }
@@ -2487,7 +2474,8 @@ if (btnConfirmar) {
             }
 
             const enAtual = parseInt(document.getElementById('en-jogador').innerText, 10);
-            document.getElementById('en-jogador').innerText = Math.max(0, enAtual - 3);
+            const custoEsc = estagioCenarioAtual === 4 ? 2 : 3;
+            document.getElementById('en-jogador').innerText = Math.max(0, enAtual - custoEsc);
             protecaoJogador = 0.55;
 
             const focoAtual = parseInt(document.getElementById('foco-jogador').innerText, 10) || 0;
@@ -2497,11 +2485,11 @@ if (btnConfirmar) {
             painelFeedback.classList.add('painel-flutuante-esquerdo', 'sucesso');
 
             document.getElementById('feedback-titulo').innerText = "Barreira de Lenz!";
-            document.getElementById('feedback-causa').innerText = "Faraday posicionou sua espira defensiva, bloqueando 65% do dano e induzindo +1 de Foco!";
-            document.getElementById('feedback-dano').innerHTML = `<img src="assets/dfs.png" class="icone-hud" alt="Def"> Proteção: 65%`;
-            document.getElementById('feedback-foco').innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="ULT"> Ult: +1 (2 EN)`;
+            document.getElementById('feedback-causa').innerText = "Faraday posicionou sua espira defensiva, bloqueando 55% do dano e induzindo +1 de Foco!";
+            document.getElementById('feedback-dano').innerHTML = `<img src="assets/dfs.png" class="icone-hud" alt="Def"> Proteção: 55%`;
+            document.getElementById('feedback-foco').innerHTML = `<img src="assets/ult.png" class="icone-hud" alt="ULT"> Ult: +1 (${custoEsc} EN)`;
 
-            adicionarLog(`Faraday ativou a Barreira de Lenz (65% de mitigação e +1 ULT).`, 'jogador');
+            adicionarLog(`Faraday ativou a Barreira de Lenz (55% de mitigação e +1 ULT).`, 'jogador');
             painelFeedback.classList.remove('hidden');
             atualizarHUD();
 
@@ -2746,14 +2734,11 @@ function verificarFimDeJogo() {
                 if (btnProx) btnProx.classList.add('hidden');
 
                 if (modoCampanhaAtivo) {
-                    const isFaseAmpere = (faseAtualCampanha === 3 || (inimigoAtual && inimigoAtual.id === 'ampere'));
-                    const FalanteFim = isFaseAmpere ? inimigoAtual : jogadorAtual;
+                    const FalanteFim = jogadorAtual;
                     const nomeExibido = FalanteFim ? FalanteFim.nome.toUpperCase() : "GUARDIÃO";
                     const retratoExibido = FalanteFim ? FalanteFim.retrato : "";
-                    const tituloBalao = isFaseAmpere ? `${nomeExibido} (VITORIOSA):` : `${nomeExibido} (CIRCUITO APAGADO):`;
-                    const falaQueda = isFaseAmpere
-                        ? "Ha! Eu sabia que o meu imã faria você perecer."
-                        : "Meu circuito entrou em colapso diante da sobrecarga... Preciso recalibrar meus parâmetros e tentar novamente!";
+                    const tituloBalao = `${nomeExibido} (CIRCUITO APAGADO):`;
+                    const falaQueda = "Meu circuito entrou em colapso diante da sobrecarga... Preciso recalibrar meus parâmetros e tentar novamente!";
 
                     if (mensagemFim) {
                         const biomaDerrota = estagiosCampanha[faseAtualCampanha] || estagiosCampanha[1];
@@ -2779,13 +2764,6 @@ function verificarFimDeJogo() {
                                 </div>
                             </div>
                         `;
-                        if (audioManager.tocarDublagem && inimigoAtual) {
-                            if (inimigoAtual.id === 'ampere') {
-                                audioManager.tocarDublagem('ampere_vitoriafase');
-                            } else if (['lorentz', 'wilhelm'].includes(inimigoAtual.id)) {
-                                audioManager.tocarDublagem(`${inimigoAtual.id}_vitoriafase`);
-                            }
-                        }
                         iniciarTypewriterFim(falaQueda);
                     }
                 } else if (mensagemFim) {
@@ -2913,8 +2891,8 @@ function verificarFimDeJogo() {
                                     </div>
                                 </div>
                             `;
-                            if ((faseAtualCampanha === 3 || (inimigoAtual && inimigoAtual.id === 'ampere')) && audioManager.tocarDublagem) {
-                                audioManager.tocarDublagem('ampere_derrotafase');
+                            if (audioManager.tocarDublagem && inimigoAtual && ['lorentz', 'faraday', 'ampere', 'wilhelm'].includes(inimigoAtual.id)) {
+                                audioManager.tocarDublagem(`${inimigoAtual.id}_vitoriafase`);
                             }
                             iniciarTypewriterFim(falaPosLuta);
                         }
@@ -3061,7 +3039,7 @@ function executarAtaque(previsaoJogador) {
         if (telaJogo) {
             telaJogo.classList.add('shake-ativo');
             agendarTimerBatalha(() => telaJogo.classList.remove('shake-ativo'), 500);
-            if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(jogadorAtual.id) && audioManager.tocarDublagem) {
+            if (['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'].includes(jogadorAtual.id) && audioManager.tocarDublagem) {
             audioManager.tocarDublagem(`${jogadorAtual.id}_ult`);
         }
         }
@@ -3393,7 +3371,7 @@ function jogadaDaIA() {
         audioManager.tocarUltimato();
         document.getElementById('foco-inimigo').innerText = "0";
         document.getElementById('en-inimigo').innerText = Math.max(0, enI - 4);
-        if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
+        if (['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
             audioManager.tocarDublagem(`${inimigoAtual.id}_ult`);
         }
         if (telaJogo) {
@@ -3701,44 +3679,6 @@ function aplicarEfeitoCuraVisual(isJogador) {
             spriteBody.className = `sprite-grande ${classeIdle} ${classePos}`;
         }, 1200);
     }
-}
-
-function desenharCampoMagneticoArena(contexto) {
-    if (!contexto || !canvas) return;
-    contexto.save();
-    const tempo = obterTempoArena() / 600;
-    const entrando = arenaAtual.sentido === 'entrando';
-    const corVetores = entrando ? 'rgba(77, 166, 255, 0.18)' : 'rgba(241, 196, 15, 0.18)';
-
-    const espacamentoX = 160;
-    const espacamentoY = 120;
-
-    contexto.strokeStyle = corVetores;
-    contexto.fillStyle = corVetores;
-    contexto.lineWidth = 2;
-
-    for (let gx = 80; gx < canvas.width; gx += espacamentoX) {
-        for (let gy = 70; gy < canvas.height - 90; gy += espacamentoY) {
-            const flutuarY = gy + Math.sin(tempo + gx * 0.01) * 4;
-            if (entrando) {
-                const tam = 5;
-                contexto.beginPath();
-                contexto.moveTo(gx - tam, flutuarY - tam);
-                contexto.lineTo(gx + tam, flutuarY + tam);
-                contexto.moveTo(gx + tam, flutuarY - tam);
-                contexto.lineTo(gx - tam, flutuarY + tam);
-                contexto.stroke();
-            } else {
-                contexto.beginPath();
-                contexto.arc(gx, flutuarY, 3, 0, Math.PI * 2);
-                contexto.fill();
-                contexto.beginPath();
-                contexto.arc(gx, flutuarY, 7 + Math.sin(tempo * 2) * 1.5, 0, Math.PI * 2);
-                contexto.stroke();
-            }
-        }
-    }
-    contexto.restore();
 }
 
 let particulasAmbiente = [];
@@ -4579,8 +4519,6 @@ const modalPausa = document.getElementById('modal-pausa');
 const tituloModalPausa = document.getElementById('titulo-modal-pausa');
 const btnRetomar = document.getElementById('btn-retomar');
 const btnModalRecomecar = document.getElementById('btn-modal-recomecar');
-const btnModalConfig = document.getElementById('btn-modal-config');
-const btnVoltarPausaConfig = document.getElementById('btn-voltar-pausa-config');
 const menuPausaOpcoes = document.getElementById('menu-pausa-opcoes');
 const pausaConfigOpcoes = document.getElementById('pausa-config-opcoes');
 const confirmacaoSair = document.getElementById('confirmacao-sair');
@@ -4611,26 +4549,6 @@ if (btnRetomar) {
         audioManager.tocarClique();
         definirEstadoPausa(false);
         if (modalPausa) modalPausa.classList.add('hidden');
-    });
-}
-
-if (btnModalConfig) {
-    btnModalConfig.addEventListener('click', () => {
-        audioManager.tocarClique();
-        atualizarBotoesAudioUI();
-        if (tituloModalPausa) tituloModalPausa.innerText = "CONFIGURAÇÕES";
-        if (menuPausaOpcoes) menuPausaOpcoes.classList.add('hidden');
-        if (confirmacaoSair) confirmacaoSair.classList.add('hidden');
-        if (pausaConfigOpcoes) pausaConfigOpcoes.classList.remove('hidden');
-    });
-}
-
-if (btnVoltarPausaConfig) {
-    btnVoltarPausaConfig.addEventListener('click', () => {
-        audioManager.tocarClique();
-        if (tituloModalPausa) tituloModalPausa.innerText = "JOGO PAUSADO";
-        if (pausaConfigOpcoes) pausaConfigOpcoes.classList.add('hidden');
-        if (menuPausaOpcoes) menuPausaOpcoes.classList.remove('hidden');
     });
 }
 
@@ -4996,7 +4914,7 @@ const codexDados = {
                             <div>
                                 <h5 style="color: #ff5252;">3. FORJA FERRO-MAGNÉTICA</h5>
                                 <span class="codex-sub-cenario">Guardiã Responsável: AMPÈRE (Fundição de Núcleo Pesado)</span>
-                                <p>Uma câmara industrial aquecida onde solenoides gigantescos e núcleos de ferro fundido multiplicam as linhas de força.</p>
+                                <p>Câmara industrial aquecida onde solenoides gigantescos e núcleos de ferro fundido multiplicam as linhas de força.</p>
                             </div>
                             <span class="codex-tag-fisica-cenario" style="border-color: #ff5252; color: #ff5252;">Campo Local: B = 5 T (⊗ Entrando na Arena)</span>
                         </div>
@@ -5068,7 +4986,7 @@ const codexDados = {
             </div>
             <div class="codex-secao">
                 <h4>HABILIDADES</h4>
-                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Estratégia de Faraday (Básica):</strong> Ataca modulando Área A e Ângulo θ (gerando dano e até 35% de escudo induzido) ou ergue a Barreira de Lenz (65% de mitigação e +1 ULT).</p>
+                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Estratégia de Faraday (Básica):</strong> Ataca modulando Área A e Ângulo θ (gerando dano e até 35% de escudo induzido) ou ergue a Barreira de Lenz (55% de mitigação e +1 ULT).</p>
                 <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Gerador Manual (ULT):</strong> Gira a espira com velocidade ω e área A para disparar uma descarga massiva e erguer 30% de escudo.</p>
             </div>
         `
@@ -5161,7 +5079,7 @@ const metaFichasCodex = {
     ampere:  { pv: "100 PV", setor: "3. Forja Ferro-Magnética" },
     wilhelm: { pv: "95 PV",  setor: "4. Observatório Boreal" },
     ohm:     { pv: "95 PV",  setor: "5. Núcleo de Alta Tensão" },
-    fernandes: { pv: "110 PV", setor: "6. Terra da Luz" }
+    fernandes: { pv: "110 PV", setor: "6. Arena Valetech" }
 };
 
 function abrirCodex() {
@@ -5295,6 +5213,15 @@ const listaConquistas = [
     { id: 'mestre_fluxo', titulo: 'Mestre Supremo do Fluxo', desc: 'Zerou a Campanha e estabilizou o Pulso de Œrsted!', boss: 'ohm' }
 ];
 
+const btnFecharConquistas = document.getElementById('btn-fechar-conquistas');
+const modalConquistas = document.getElementById('modal-conquistas');
+if (btnFecharConquistas) {
+    btnFecharConquistas.addEventListener('click', () => {
+        audioManager.tocarClique();
+        if (modalConquistas) modalConquistas.classList.add('hidden');
+    });
+}
+
 function renderizarConquistas() {
     const container = document.getElementById('lista-conquistas-container');
     if (!container) return;
@@ -5312,28 +5239,9 @@ function renderizarConquistas() {
                 <span class="titulo-conquista-card">${c.titulo.toUpperCase()}</span>
                 <span class="desc-conquista-card">${c.desc}</span>
             </div>
-            <img src="${foiDesbloqueada ? 'assets/trofeu.png' : 'assets/cadeado.png'}" class="badge-status-conquista" alt="${foiDesbloqueada ? 'Concluído' : 'Bloqueado'}">
+            <img src="${foiDesbloqueada ? 'assets/icon_conquistas.png' : 'assets/cadeado.png'}" class="badge-status-conquista" alt="${foiDesbloqueada ? 'Concluído' : 'Bloqueado'}">
         `;
         container.appendChild(card);
-    });
-}
-
-const btnAbrirConquistas = document.getElementById('btn-abrir-conquistas');
-const btnFecharConquistas = document.getElementById('btn-fechar-conquistas');
-const modalConquistas = document.getElementById('modal-conquistas');
-
-if (btnAbrirConquistas) {
-    btnAbrirConquistas.addEventListener('click', () => {
-        audioManager.tocarClique();
-        renderizarConquistas();
-        if (modalConquistas) modalConquistas.classList.remove('hidden');
-    });
-}
-
-if (btnFecharConquistas) {
-    btnFecharConquistas.addEventListener('click', () => {
-        audioManager.tocarClique();
-        if (modalConquistas) modalConquistas.classList.add('hidden');
     });
 }
 
@@ -5442,15 +5350,6 @@ if (btnConfirmResetSim) {
 document.addEventListener('keydown', (e) => {
     // Ignora se estiver digitando em algum campo de texto
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && e.key !== 'Enter') {
-        return;
-    }
-
-    // 1. TELA DE TÍTULO: Enter ou Espaço inicia
-    if (telaTitulo && !telaTitulo.classList.contains('hidden')) {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            btnComecarTitulo?.click();
-        }
         return;
     }
 
@@ -5724,98 +5623,6 @@ document.addEventListener('keydown', (e) => {
     instalarBotaoComecarSelecao();
 
     // ---------------------------------------------------------
-    // 2. DASHBOARD TÁTICO DA CAMPANHA (CONQUISTAS INTEGRADAS À ESQUERDA)
-    // ---------------------------------------------------------
-    function montarDashboardCampanhaIntegrado() {
-        const containerCampanha = document.querySelector('#tela-campanha .mapa-campanha-arcade');
-        const gridMapa = document.getElementById('grid-fases-campanha');
-        const painelPreview = document.getElementById('painel-preview-fase');
-        const btnConq = document.getElementById('btn-abrir-conquistas');
-        const modalConq = document.getElementById('modal-conquistas');
-
-        if (!containerCampanha || !gridMapa || !painelPreview) return;
-
-        // Oculta o botão antigo de Conquistas e o modal flutuante, pois agora o painel faz parte da tela!
-        if (btnConq) btnConq.classList.add('hidden');
-        if (modalConq) modalConq.classList.add('hidden');
-
-        if (!document.getElementById('painel-conquistas-integrado')) {
-            containerCampanha.classList.add('dashboard-campanha-grid');
-
-            // Cria a Coluna Esquerda: Painel Permanente de Conquistas
-            const colEsquerda = document.createElement('div');
-            colEsquerda.id = 'painel-conquistas-integrado';
-            colEsquerda.className = 'painel-conquistas-campanha-integrado';
-            colEsquerda.innerHTML = `
-                <div class="topo-conquistas-integrado">
-                    <span class="titulo-conquistas-integrado">
-                        <img src="assets/icon_conquistas.png" alt="Troféu"> CONQUISTAS
-                    </span>
-                    <span id="contador-conq-campanha" class="contador-conquistas-integrado">0 / 6</span>
-                </div>
-                <div id="lista-conquistas-campanha-fixa" class="lista-conquistas-lateral"></div>
-            `;
-
-            // Cria a Coluna Direita: Mapa + Dossiê Unificado da Fase
-            const colDireita = document.createElement('div');
-            colDireita.className = 'coluna-direita-mapa-campanha';
-
-            containerCampanha.insertBefore(colEsquerda, gridMapa);
-            colDireita.appendChild(gridMapa);
-            colDireita.appendChild(painelPreview);
-            containerCampanha.appendChild(colDireita);
-        }
-
-        atualizarPainelConquistasIntegrado();
-    }
-
-    function atualizarPainelConquistasIntegrado() {
-        const listaFixa = document.getElementById('lista-conquistas-campanha-fixa');
-        const contadorEl = document.getElementById('contador-conq-campanha');
-        if (!listaFixa || typeof listaConquistas === 'undefined') return;
-
-        listaFixa.innerHTML = '';
-        let qtdDesbloqueadas = 0;
-
-        listaConquistas.forEach(c => {
-            const foiDesbloqueada = !!conquistasSalvas[c.id];
-            if (foiDesbloqueada) qtdDesbloqueadas++;
-            const dadosBoss = guardioesData.find(g => g.id === c.boss) || { retrato: `assets/${c.boss}.png` };
-
-            const card = document.createElement('div');
-            card.className = `card-conquista-item ${foiDesbloqueada ? 'desbloqueada' : 'bloqueada'}`;
-            card.innerHTML = `
-                <img src="${dadosBoss.retrato}" class="avatar-conquista-boss" alt="${c.boss}">
-                <div class="info-conquista-detalhes">
-                    <span class="titulo-conquista-card">${c.titulo.toUpperCase()}</span>
-                    <span class="desc-conquista-card">${c.desc}</span>
-                </div>
-                <img src="${foiDesbloqueada ? 'assets/trofeu.png' : 'assets/cadeado.png'}" class="badge-status-conquista" alt="Status">
-            `;
-            listaFixa.appendChild(card);
-        });
-
-        if (contadorEl) {
-            contadorEl.innerText = `${qtdDesbloqueadas} / ${listaConquistas.length}`;
-        }
-    }
-
-    // Atualiza o painel integrado sempre que abrir a tela de campanha ou desbloquear uma conquista
-    const abrirModoCampanhaBase = abrirModoCampanha;
-    window.abrirModoCampanha = function() {
-        abrirModoCampanhaBase();
-        montarDashboardCampanhaIntegrado();
-    };
-
-    const desbloquearConquistaBase = desbloquearConquista;
-    window.desbloquearConquista = function(id, titulo, descricao) {
-        desbloquearConquistaBase(id, titulo, descricao);
-        atualizarPainelConquistasIntegrado();
-    };
-
-    montarDashboardCampanhaIntegrado();
-
-    // ---------------------------------------------------------
     // 3. INTEGRAÇÃO DOS UPGRADES RPG E TELEMETRIA NA BATALHA
     // ---------------------------------------------------------
     let estatisticasPartida = {
@@ -5995,7 +5802,7 @@ document.addEventListener('keydown', (e) => {
             <div class="codex-grid-guia">
                 <div class="codex-card-guia">
                     <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> MODOS DE JOGO</h4>
-                    <p><strong>Duelo Livre:</strong> Escolha seu Guardião, o rival e qualquer uma das 5 Arenas.</p>
+                    <p><strong>Duelo Livre:</strong> Escolha o Guardião, o rival e qualquer uma das 5 Arenas.</p>
                     <p><strong>Campanha:</strong> 5 fases com história, estrelas (★), conquistas e PV persistente (+20 PV ao avançar).</p>
                 </div>
 
@@ -6190,7 +5997,7 @@ document.addEventListener('keydown', (e) => {
                         class="btn-instalar-modulo-rpg ${jaInstalado ? 'ativo' : ''}"
                         ${(!podeInstalar && !jaInstalado) ? 'disabled' : ''}
                         onclick="instalarModuloRpgCodex('${idLimpo}', '${mod.id}')">
-                        ${jaInstalado ? '✓ INSTALADO' : (podeInstalar ? 'INSTALAR (1 PC)' : 'REQUER +PC')}
+                        ${jaInstalado ? 'INSTALADO' : (podeInstalar ? 'INSTALAR (1 PC)' : 'REQUER +PC')}
                     </button>
                 </div>
             `;
@@ -6219,7 +6026,6 @@ document.addEventListener('keydown', (e) => {
         }
     };
 
-    // 5. Limpa Domínio e Upgrades RPG quando o jogador reseta o progresso nas Configurações
     const btnResetSim = document.getElementById('btn-confirm-reset-sim');
     if (btnResetSim) {
         btnResetSim.addEventListener('click', () => {
@@ -6228,7 +6034,6 @@ document.addEventListener('keydown', (e) => {
             dominioSalvo = {};
             upgradesSalvos = {};
             renderizarSelecao();
-            atualizarPainelConquistasIntegrado();
         });
     }
 })();
@@ -6374,6 +6179,7 @@ document.addEventListener('keydown', (e) => {
             .replace(/Você focou em recuperar suas forças e estabilizar o circuito!/i, 'Circuito estabilizado: PV e EN recuperados.')
             .replace(/Previsão incorreta! O Ultimato perdeu estabilidade e causou (\d+) de dano reduzido\./i, 'Previsão incorreta: Ultimato instável ($1 de dano).')
             .trim();
+            
 
         // Se ainda passar de 95 caracteres, corta na primeira frase ou resume com reticências
         if (t.length > 95) {
@@ -7913,7 +7719,7 @@ window.modoPvpAtivo = false;
     atualizarPainelLateralVS = function(lado, guardiao, animar = false) {
         atualizarLateralOrig(lado, guardiao, animar);
         if (window.modoPvpAtivo && lado === 'cpu' && guardiao && animar) {
-            const idsVoz = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
+            const idsVoz = ['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'];
             if (idsVoz.includes(guardiao.id) && audioManager.tocarDublagem) {
                 audioManager.tocarDublagem(`${guardiao.id}_selecao`);
             }
@@ -8253,7 +8059,7 @@ window.modoPvpAtivo = false;
                 telaJogo.classList.add('shake-ativo');
                 agendarTimerBatalha(() => telaJogo.classList.remove('shake-ativo'), 500);
             }
-            if (['ampere', 'wilhelm', 'ohm', 'lorentz'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
+            if (['ampere', 'wilhelm', 'ohm', 'lorentz', 'faraday'].includes(inimigoAtual.id) && audioManager.tocarDublagem) {
                 audioManager.tocarDublagem(`${inimigoAtual.id}_ult`);
             }
 
@@ -8563,7 +8369,6 @@ window.modoPvpAtivo = false;
     const menuBotoes = telaInicioEl.querySelector('.menu-botoes-moderno');
     const barraProgresso = telaInicioEl.querySelector('.barra-progresso-menu');
     const btnContraIA = document.getElementById('btn-iniciar');
-    const btnPvpLocal = document.getElementById('btn-pvp-local');
     const btnCampanhaEl = document.getElementById('btn-campanha');
     const btnCodexEl = document.getElementById('btn-codex');
     const btnConfigEl = document.getElementById('btn-config');
@@ -8579,27 +8384,9 @@ window.modoPvpAtivo = false;
     `;
     telaInicioEl.prepend(fxFundo);
 
-    // 3. Agrupa DUELO LOCAL | CONTRA IA em um único botão dividido no topo
-    const grupoSplit = document.createElement('div');
-    grupoSplit.className = 'grupo-duelo-split';
-
-    if (btnPvpLocal) {
-        const tituloPvp = btnPvpLocal.querySelector('.titulo-modulo');
-        if (tituloPvp) tituloPvp.innerText = 'DUELO LOCAL';
-        grupoSplit.appendChild(btnPvpLocal);
-    }
-
-    if (btnContraIA) {
-        const tituloIa = btnContraIA.querySelector('.titulo-modulo');
-        if (tituloIa) tituloIa.innerText = 'CONTRA IA';
-        const iconeIa = btnContraIA.querySelector('.img-icone-modulo');
-        if (iconeIa) iconeIa.src = 'assets/icon_ia.png';
-        grupoSplit.appendChild(btnContraIA);
-    }
-
-    // Ordem exata: DUELO LOCAL | CONTRA IA -> CAMPANHA -> MANUAL -> CONFIGURAÇÕES
+    // 3. Ordem no Menu Inicial: DUELO LIVRE -> CAMPANHA -> MANUAL -> CONFIGURAÇÕES
     menuBotoes.innerHTML = '';
-    menuBotoes.appendChild(grupoSplit);
+    if (btnContraIA) menuBotoes.appendChild(btnContraIA);
     if (btnCampanhaEl) menuBotoes.appendChild(btnCampanhaEl);
     if (btnCodexEl) menuBotoes.appendChild(btnCodexEl);
     if (btnConfigEl) menuBotoes.appendChild(btnConfigEl);
@@ -8643,7 +8430,7 @@ window.modoPvpAtivo = false;
 
         const temFernandes = typeof fernandesEstaDesbloqueado === 'function' && fernandesEstaDesbloqueado();
         elencoEl.innerHTML = `
-            ${temFernandes ? '<img src="assets/fernandes_body.png" alt="Fernandes" class="vitrine-heroi hero-fernandes">' : ''}
+            <img src="assets/fernandes_body.png" alt="Fernandes" class="vitrine-heroi hero-fernandes">
             <img src="assets/wilhelm_body.png" alt="Wilhelm" class="vitrine-heroi hero-wilhelm">
             <img src="assets/ohm_body.png" alt="Ohm" class="vitrine-heroi hero-ohm">
             <img src="assets/faraday_body.png" alt="Faraday" class="vitrine-heroi hero-faraday">
@@ -8660,4 +8447,947 @@ window.modoPvpAtivo = false;
         atualizarContOrig();
         renderizarElencoVitrine();
     };
+})();
+
+// =========================================================
+// POLIMENTO: ESC GLOBAL, BOTÕES DE SISTEMA & COMO JOGAR
+// =========================================================
+(function aplicarAjustesNavegacaoEConfig() {
+    // 1. Atalho ESC para Voltar nas telas e abrir Configurações na tela inicial
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+
+        // Fecha modais abertos primeiro, se houver algum visível
+        const modalCreditos = document.getElementById('modal-creditos');
+        if (modalCreditos && !modalCreditos.classList.contains('hidden')) {
+            e.preventDefault();
+            document.getElementById('btn-fechar-creditos')?.click();
+            return;
+        }
+        const modalReset = document.getElementById('modal-confirm-reset');
+        if (modalReset && !modalReset.classList.contains('hidden')) {
+            e.preventDefault();
+            document.getElementById('btn-confirm-reset-nao')?.click();
+            return;
+        }
+        const modalConq = document.getElementById('modal-conquistas');
+        if (modalConq && !modalConq.classList.contains('hidden')) {
+            e.preventDefault();
+            document.getElementById('btn-fechar-conquistas')?.click();
+            return;
+        }
+
+        const estaVisivel = (id) => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+        };
+
+        if (estaVisivel('tela-selecao')) {
+            e.preventDefault();
+            document.getElementById('btn-voltar-inicio')?.click();
+        } else if (estaVisivel('tela-campanha')) {
+            e.preventDefault();
+            document.getElementById('btn-voltar-campanha')?.click();
+        } else if (estaVisivel('tela-codex')) {
+            e.preventDefault();
+            document.getElementById('btn-voltar-codex')?.click();
+        } else if (estaVisivel('tela-config')) {
+            e.preventDefault();
+            document.getElementById('btn-voltar-config')?.click();
+        } else if (estaVisivel('tela-inicio')) {
+            e.preventDefault();
+            document.getElementById('btn-config')?.click();
+        }
+    });
+
+    // 2. Agrupa REVER TUTORIAL (vermelho + icon_rever.png) e RESETAR lado a lado
+    const btnRever = document.getElementById('btn-rever-tutorial');
+    const btnReset = document.getElementById('btn-reset-progresso');
+    if (btnRever && btnReset && btnReset.parentNode && !document.querySelector('.linha-botoes-sistema')) {
+        btnRever.className = 'btn-retro btn-perigo btn-config-icone';
+        btnRever.innerHTML = `<img src="assets/icon_rever.png" class="icone-btn-config" alt="Rever"><span>REVER TUTORIAL</span>`;
+
+        const spanReset = btnReset.querySelector('span');
+        if (spanReset) spanReset.innerText = 'RESETAR DADOS';
+
+        const linha = document.createElement('div');
+        linha.className = 'linha-botoes-sistema';
+        btnReset.parentNode.insertBefore(linha, btnRever);
+        linha.appendChild(btnRever);
+        linha.appendChild(btnReset);
+    }
+
+    // 3. Atualiza o texto da aba "COMO JOGAR" no Manual
+    if (typeof codexDados !== 'undefined' && codexDados.regras) {
+        codexDados.regras.conteudo = `
+            <div class="codex-grid-guia">
+                <div class="codex-card-guia">
+                    <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> MODOS DE JOGO</h4>
+                    <p><strong>Duelo Local (1v1):</strong> Dois jogadores no mesmo dispositivo em turnos alternados e balanceados.</p>
+                    <p><strong>Contra IA:</strong> Duelo livre escolhendo Guardiões e qualquer uma das 5 Arenas.</p>
+                    <p><strong>Campanha:</strong> 5 fases com história, estrelas (★), conquistas e desbloqueio secreto.</p>
+                </div>
+
+                <div class="codex-card-guia amarelo">
+                    <h4><img src="assets/pv.png" class="icone-hud" alt="Recursos"> RECURSOS & HOLOGRAMA</h4>
+                    <p><img src="assets/pv.png" class="icone-hud" alt="PV"> <strong>PV:</strong> Zere a vida do adversário para vencer.</p>
+                    <p><img src="assets/en.png" class="icone-hud" alt="EN"> <strong>EN:</strong> Começa em 10 e recupera +4 por turno.</p>
+                    <p><img src="assets/ult.png" class="icone-hud" alt="ULT"> <strong>ULT:</strong> 3 previsões corretas liberam o golpe especial.</p>
+                    <p><strong>Holograma ao Vivo:</strong> Ajuste os sliders e veja a física reagir no Canvas em tempo real.</p>
+                </div>
+
+                <div class="codex-card-guia verde">
+                    <h4><img src="assets/icon_dominio.png" class="icone-hud" alt="RPG"> DOMÍNIO & APRIMORAMENTO</h4>
+                    <p>Acerte previsões físicas para evoluir seu <strong>Domínio</strong> com cada Guardião.</p>
+                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos (PC)</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial (ativos no Contra IA e Campanha).</p>
+                </div>
+            </div>
+
+            <div class="codex-secao" style="margin-top: 12px; margin-bottom: 0;">
+                <h4><img src="assets/icon_pontos.png" class="icone-hud" alt="Fluxo"> FLUXO DO COMBATE & ATALHOS</h4>
+                <p><strong>1. Ação</strong> (<span class="kbd-atalho">1</span> Básica, <span class="kbd-atalho">2</span> ULT ou <span class="kbd-atalho">3</span> Descansar) → <strong>2. Calibragem</strong> observando a Telemetria e o Holograma (<span class="kbd-atalho">ENTER</span> confirma) → <strong>3. Previsão Física</strong> (<span class="kbd-atalho">1</span> ou <span class="kbd-atalho">2</span>). Use <span class="kbd-atalho">ESC</span> para pausar, voltar ou abrir Configurações.</p>
+            </div>
+        `;
+    }
+})();
+
+// =========================================================
+// MODO VALETECH, DUELO LIVRE UNIFICADO & RELÂMPAGOS ROXOS
+// =========================================================
+window.modoValeTechAtivo = false;
+
+(function inicializarModoValeTechEDueloUnificado() {
+    // 1. Registra o cenário exclusivo bg_valetech.png (Estágio 6)
+    estagiosCampanha[6] = {
+        setor: "6. ARENA VALETECH",
+        nomeCurto: "ValeTech",
+        bg: "assets/bg_valetech.png",
+        subtitulo: "Edição de Evento",
+        lore: "Arena exclusiva do ValeTech com aceleração de fluxo e relâmpagos de alta tensão.",
+        campoB: 4,
+        sentido: "entrando",
+        corTema: "#a855f7",
+        overlayCor: "rgba(168, 85, 247, 0.04)",
+        clima: "valetech",
+        efeitoTitulo: "SOBRECARGA VALETECH",
+        efeitoResumo: "Bônus: +5 EN/turno & ULT em 2 acertos | 65 PV"
+    };
+
+    const imgValeTech = new Image();
+    imgValeTech.src = "assets/bg_valetech.png";
+    imagensCenarios[6] = imgValeTech;
+
+    // 2. Relâmpagos roxos animados no cenário do ValeTech
+    let raiosValeTech = [];
+    let proxRaioVt = 45;
+
+    function gerarRaioValeTech() {
+        const xIni = 110 + Math.random() * 740;
+        const pontos = [{ x: xIni, y: 0 }];
+        let cx = xIni;
+        const passos = 6 + Math.floor(Math.random() * 4);
+        const altTotal = 260 + Math.random() * 210;
+
+        for (let s = 1; s <= passos; s++) {
+            cx += (Math.random() - 0.5) * 85;
+            pontos.push({ x: cx, y: (altTotal * s) / passos });
+        }
+
+        const ramificacoes = [];
+        const qtdRam = 1 + Math.floor(Math.random() * 2);
+        for (let r = 0; r < qtdRam; r++) {
+            const idxBase = 2 + Math.floor(Math.random() * Math.max(1, pontos.length - 3));
+            const origem = pontos[idxBase];
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            const ramo = [{ x: origem.x, y: origem.y }];
+            let rx = origem.x;
+            let ry = origem.y;
+            for (let k = 1; k <= 3; k++) {
+                rx += dir * (18 + Math.random() * 28);
+                ry += 26 + Math.random() * 26;
+                ramo.push({ x: rx, y: ry });
+            }
+            ramificacoes.push(ramo);
+        }
+
+        raiosValeTech.push({
+            pontos,
+            ramificacoes,
+            vida: 1.0,
+            decaimento: 0.055 + Math.random() * 0.025,
+            cor: Math.random() > 0.35 ? '#c084fc' : '#e040fb'
+        });
+    }
+
+    const desenharAtmosferaOrig = desenharAtmosferaBioma;
+    desenharAtmosferaBioma = function(contexto) {
+        desenharAtmosferaOrig(contexto);
+        if (estagioCenarioAtual !== 6 || !contexto || !canvas) return;
+
+        if (!jogoPausado) {
+            proxRaioVt--;
+            if (proxRaioVt <= 0) {
+                gerarRaioValeTech();
+                proxRaioVt = 55 + Math.floor(Math.random() * 90);
+            }
+        }
+
+        contexto.save();
+        for (let i = raiosValeTech.length - 1; i >= 0; i--) {
+            const raio = raiosValeTech[i];
+
+            // Clarão roxo suave no céu durante o relâmpago
+            contexto.fillStyle = `rgba(168, 85, 247, ${(raio.vida * 0.11).toFixed(3)})`;
+            contexto.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Traçado do raio principal (aura roxa + núcleo branco)
+            contexto.globalAlpha = Math.max(0, raio.vida);
+            contexto.lineCap = 'round';
+            contexto.lineJoin = 'miter';
+
+            const tracar = (pts) => {
+                contexto.beginPath();
+                pts.forEach((p, idx) => {
+                    if (idx === 0) contexto.moveTo(p.x, p.y);
+                    else contexto.lineTo(p.x, p.y);
+                });
+            };
+
+            tracar(raio.pontos);
+            contexto.strokeStyle = raio.cor;
+            contexto.lineWidth = 5.5;
+            contexto.shadowBlur = 22;
+            contexto.shadowColor = '#a855f7';
+            contexto.stroke();
+
+            tracar(raio.pontos);
+            contexto.strokeStyle = '#f5f3ff';
+            contexto.lineWidth = 2;
+            contexto.shadowBlur = 10;
+            contexto.shadowColor = '#ffffff';
+            contexto.stroke();
+
+            // Ramificações secundárias
+            raio.ramificacoes.forEach(ramo => {
+                tracar(ramo);
+                contexto.strokeStyle = raio.cor;
+                contexto.lineWidth = 2.2;
+                contexto.shadowBlur = 14;
+                contexto.shadowColor = '#a855f7';
+                contexto.stroke();
+            });
+
+            if (!jogoPausado) {
+                raio.vida -= raio.decaimento;
+                if (raio.vida <= 0) raiosValeTech.splice(i, 1);
+            }
+        }
+        contexto.restore();
+    };
+
+    // 3. Libera todos os 6 Guardiões durante o Modo ValeTech
+    const fernandesDesbOrig = fernandesEstaDesbloqueado;
+    fernandesEstaDesbloqueado = function() {
+        if (window.modoValeTechAtivo) return true;
+        return fernandesDesbOrig();
+    };
+    
+    // 4. Efeito comemorativo roxo ao clicar no botão ValeTech
+    function dispararEfeitoComemorativoValeTech(btnEl) {
+        const rect = btnEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const onda = document.createElement('div');
+        onda.className = 'onda-comemorativa-valetech';
+        onda.style.left = `${cx}px`;
+        onda.style.top = `${cy}px`;
+        document.body.appendChild(onda);
+        setTimeout(() => onda.remove(), 680);
+
+        const cores = ['#a855f7', '#c084fc', '#e9d5ff', '#f1c40f', '#00e5ff'];
+        for (let i = 0; i < 24; i++) {
+            const part = document.createElement('span');
+            part.className = 'particula-comemorativa-valetech';
+            const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+            const dist = 60 + Math.random() * 140;
+            part.style.left = `${cx}px`;
+            part.style.top = `${cy}px`;
+            part.style.color = cores[i % cores.length];
+            part.style.backgroundColor = cores[i % cores.length];
+            part.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+            part.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist - 18)}px`);
+            document.body.appendChild(part);
+            setTimeout(() => part.remove(), 750);
+        }
+    }
+
+    const menuBotoes = document.querySelector('#tela-inicio .menu-botoes-moderno');
+    if (menuBotoes) {
+        const btnDuelo = document.getElementById('btn-iniciar');
+
+        if (btnDuelo) {
+            const tit = btnDuelo.querySelector('.titulo-modulo');
+            if (tit) tit.innerText = 'DUELO LIVRE';
+            const ico = btnDuelo.querySelector('.img-icone-modulo');
+            if (ico) ico.src = 'assets/icon_duelo.png';
+        }
+        document.getElementById('btn-pvp-local')?.remove();
+
+        if (!document.getElementById('btn-modo-valetech')) {
+            const btnVt = document.createElement('button');
+            btnVt.id = 'btn-modo-valetech';
+            btnVt.type = 'button';
+            btnVt.className = 'btn-retro btn-modulo-menu modulo-valetech';
+            btnVt.innerHTML = `
+                <span class="icone-modulo"><img src="assets/icon_valetech.png" class="img-icone-modulo" alt="ValeTech"></span>
+                <span class="titulo-modulo">MODO VALETECH</span>
+                <span class="badge-valetech-evento">EVENTO</span>
+                <span class="seta-modulo"><img src="assets/icone_seta.png" class="icone-seta-ui" alt=">"></span>
+            `;
+            menuBotoes.prepend(btnVt);
+
+            btnVt.addEventListener('click', () => {
+                audioManager.tocarClique();
+                if (audioManager.tocarCura) audioManager.tocarCura();
+                dispararEfeitoComemorativoValeTech(btnVt);
+
+                window.modoValeTechAtivo = true;
+                window.modoPvpAtivo = false;
+                modoCampanhaAtivo = false;
+
+                setTimeout(() => {
+                    renderizarSelecao();
+                    if (telaInicio) telaInicio.classList.add('hidden');
+                    if (telaSelecao) telaSelecao.classList.remove('hidden');
+                }, 340);
+            });
+        }
+    }
+
+    ['btn-iniciar', 'btn-campanha'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('click', () => {
+                window.modoValeTechAtivo = false;
+                window.modoPvpAtivo = false;
+            }, true);
+        }
+    });
+
+    if (btnVoltarInicio) {
+        btnVoltarInicio.addEventListener('click', () => {
+            window.modoValeTechAtivo = false;
+            window.modoPvpAtivo = false;
+            if (telaSelecao) telaSelecao.classList.remove('modo-valetech');
+        }, true);
+    }
+
+    // 6. Sala de Combate: seletor CONTRA IA | 1v1 LOCAL no Duelo Livre E no ValeTech (sem destruir a grade de mapas)
+    const renderizarSelecaoVtOrig = renderizarSelecao;
+    renderizarSelecao = function() {
+        renderizarSelecaoVtOrig();
+        if (window.modoValeTechAtivo) {
+            mapaSelecionadoLivre = 6;
+            atualizarInterfaceCardsEMapas();
+        }
+    };
+
+    const atualizarCardsVtOrig = atualizarInterfaceCardsEMapas;
+    atualizarInterfaceCardsEMapas = function() {
+        if (window.modoValeTechAtivo) {
+            mapaSelecionadoLivre = 6;
+        }
+        atualizarCardsVtOrig();
+
+        if (!telaSelecao) return;
+        telaSelecao.classList.toggle('modo-valetech', !!window.modoValeTechAtivo);
+
+        const tituloSel = document.getElementById('titulo-tela-selecao');
+        if (tituloSel) {
+            if (window.modoValeTechAtivo) {
+                tituloSel.innerText = 'ARENA VALETECH';
+            } else if (modoCampanhaAtivo) {
+                tituloSel.innerText = `CAMPANHA • FASE 0${faseAtualCampanha}`;
+            } else {
+                tituloSel.innerText = 'DUELO LIVRE';
+            }
+        }
+
+        // Atualiza textos dos painéis vazios ao alternar Contra IA <-> 1v1 Local
+        if (!guardiaoSelecionadoP1) {
+            const c1 = document.getElementById('vs-classe-p1');
+            if (c1) c1.innerText = window.modoPvpAtivo ? 'Guardião 1' : 'Escolha o Guardião';
+        }
+        if (!guardiaoSelecionadoCPU) {
+            const c2 = document.getElementById('vs-classe-cpu');
+            if (c2) c2.innerText = window.modoPvpAtivo ? 'Guardião 2' : 'Escolha o Oponente';
+        }
+
+        // Seletor CONTRA IA | 1v1 LOCAL disponível no Duelo Livre e no ValeTech (oculto na Campanha)
+        const instrucaoEl = document.getElementById('instrucao-selecao');
+        let barSub = document.getElementById('seletor-submodo-valetech');
+        if (modoCampanhaAtivo) {
+            if (barSub) barSub.remove();
+        } else if (instrucaoEl) {
+            if (!barSub) {
+                barSub = document.createElement('div');
+                barSub.id = 'seletor-submodo-valetech';
+                instrucaoEl.insertAdjacentElement('afterend', barSub);
+            }
+            barSub.className = `seletor-submodo-selecao ${window.modoValeTechAtivo ? 'tema-vt' : ''}`;
+            barSub.innerHTML = `
+                <span>MODO:</span>
+                <button type="button" class="btn-submodo-sel ${!window.modoPvpAtivo ? 'ativo' : ''}" data-pvp="0">
+                    <img src="assets/icon_ia.png" alt="IA"> CONTRA IA
+                </button>
+                <button type="button" class="btn-submodo-sel ${window.modoPvpAtivo ? 'ativo' : ''}" data-pvp="1">
+                    <img src="assets/icon_duelo.png" alt="1v1"> 1v1 LOCAL
+                </button>
+            `;
+            barSub.querySelectorAll('.btn-submodo-sel').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    audioManager.tocarClique();
+                    window.modoPvpAtivo = btn.dataset.pvp === '1';
+                    atualizarInterfaceCardsEMapas();
+                });
+            });
+        }
+
+        // Alterna a caixa de mapas entre Grade Normal (5 arenas) e Cenário Exclusivo ValeTech (sem apagar o DOM!)
+        const secaoMapas = document.getElementById('secao-mapas-selecao');
+        if (secaoMapas) {
+            const tituloMapas = secaoMapas.querySelector('.titulo-secao-mapas');
+            const listaMapas = document.getElementById('lista-mapas-selecao');
+            const infoMapa = document.getElementById('info-mapa-selecao-ativa');
+            let boxVt = document.getElementById('arena-exclusiva-valetech-box');
+
+            if (window.modoValeTechAtivo) {
+                secaoMapas.classList.remove('aguardando-lutadores');
+                secaoMapas.classList.add('pronto-para-mapa');
+                secaoMapas.style.borderColor = '#a855f7';
+                if (tituloMapas) {
+                    tituloMapas.innerText = 'CENÁRIO EXCLUSIVO';
+                    tituloMapas.style.color = '#d8b4fe';
+                }
+                if (listaMapas) listaMapas.classList.add('hidden');
+                if (infoMapa) infoMapa.classList.add('hidden');
+
+                if (!boxVt) {
+                    boxVt = document.createElement('div');
+                    boxVt.id = 'arena-exclusiva-valetech-box';
+                    boxVt.className = 'arena-exclusiva-valetech-box';
+                    boxVt.innerHTML = `
+                        <div class="thumb-exclusiva-vt">
+                            <img src="assets/bg_valetech.png" alt="Arena ValeTech">
+                            <span class="tag-fixo-vt">FIXA</span>
+                        </div>
+                        <div class="info-exclusiva-vt">
+                            <h4>ARENA VALETECH • B = 4 T (⊗)</h4>
+                            <p><strong>65 PV</strong> • <strong>+5 EN/turno</strong> • <strong>ULT em 2 acertos</strong></p>
+                        </div>
+                    `;
+                    secaoMapas.appendChild(boxVt);
+                }
+                boxVt.classList.remove('hidden');
+            } else {
+                secaoMapas.style.borderColor = '';
+                if (tituloMapas) tituloMapas.style.color = '';
+                if (listaMapas) listaMapas.classList.remove('hidden');
+                if (infoMapa) infoMapa.classList.remove('hidden');
+                if (boxVt) boxVt.classList.add('hidden');
+            }
+        }
+    };
+
+    // 7. Regras do Modo ValeTech na Batalha (65 PV, +5 EN/turno, ULT em 2 acertos)
+    const iniciarBatalhaVtOrig = iniciarBatalha;
+    iniciarBatalha = function(guardiaoEscolhido) {
+        raiosValeTech = [];
+        proxRaioVt = 40;
+        if (window.modoValeTechAtivo) {
+            mapaSelecionadoLivre = 6;
+        }
+        iniciarBatalhaVtOrig(guardiaoEscolhido);
+
+        if (telaJogo) {
+            telaJogo.classList.toggle('modo-valetech-batalha', !!window.modoValeTechAtivo);
+        }
+
+        if (!window.modoValeTechAtivo) return;
+
+        maxPvJogador = 65;
+        maxPvInimigo = 65;
+        document.getElementById('pv-jogador').innerText = '65';
+        document.getElementById('pv-inimigo').innerText = '65';
+        document.getElementById('foco-jogador').innerText = '0';
+        document.getElementById('foco-inimigo').innerText = '0';
+
+        const logContainer = document.getElementById('log-batalha');
+        if (logContainer) logContainer.innerHTML = '';
+        adicionarLog(`VALETECH: ${jogadorAtual.nome} vs ${inimigoAtual.nome}!`, 'neutro');
+        adicionarLog(`65 PV • +5 EN/turno • ULTIMATO em 2 acertos!`, 'neutro');
+        atualizarHUD();
+    };
+
+    function sincronizarCargasUltValeTech() {
+        if (!window.modoValeTechAtivo) return;
+        const fj = document.getElementById('foco-jogador');
+        const fi = document.getElementById('foco-inimigo');
+        if (fj && parseInt(fj.innerText, 10) === 2) fj.innerText = '3';
+        if (fi && parseInt(fi.innerText, 10) === 2) fi.innerText = '3';
+    }
+
+    const atualizarHudVtOrig = atualizarHUD;
+    atualizarHUD = function() {
+        sincronizarCargasUltValeTech();
+        const elPvJ = document.getElementById('pv-jogador');
+        const elPvI = document.getElementById('pv-inimigo');
+        if (elPvJ && parseInt(elPvJ.innerText, 10) > maxPvJogador) elPvJ.innerText = String(maxPvJogador);
+        if (elPvI && parseInt(elPvI.innerText, 10) > maxPvInimigo) elPvI.innerText = String(maxPvInimigo);
+        atualizarHudVtOrig();
+    };
+
+    const atualizarMenuVtOrig = atualizarMenuComandosPokemon;
+    atualizarMenuComandosPokemon = function() {
+        atualizarMenuVtOrig();
+        if (!window.modoValeTechAtivo) return;
+        const ultAtual = parseInt(document.getElementById(turnoDoJogador ? 'foco-jogador' : 'foco-inimigo')?.innerText || '0', 10);
+        const subUlt = document.getElementById('sub-cmd-ult');
+        if (subUlt) {
+            subUlt.innerText = ultAtual >= 2 ? 'PRONTO PARA DISPARAR!' : `Carga: ${ultAtual} / 2`;
+        }
+    };
+
+    const passarTurnoVtOrig = passarTurno;
+    passarTurno = function() {
+        const eraTurnoJogador = turnoDoJogador;
+        passarTurnoVtOrig();
+        if (!window.modoValeTechAtivo) return;
+
+        if (eraTurnoJogador) {
+            const enI = parseInt(document.getElementById('en-inimigo')?.innerText || '0', 10);
+            const extra = window.modoPvpAtivo ? 1 : 3;
+            document.getElementById('en-inimigo').innerText = String(Math.min(10, enI + extra));
+        } else {
+            const enJ = parseInt(document.getElementById('en-jogador')?.innerText || '0', 10);
+            document.getElementById('en-jogador').innerText = String(Math.min(10, enJ + 1));
+        }
+        atualizarHUD();
+    };
+
+    // 8. Cartão de Resultado conciso da Edição ValeTech
+    const verificarFimVtOrig = verificarFimDeJogo;
+    verificarFimDeJogo = function() {
+        const terminou = verificarFimVtOrig();
+        if (terminou && window.modoValeTechAtivo) {
+            agendarTimerBatalha(() => {
+                if (telaFimJogo) telaFimJogo.classList.add('modo-valetech-fim');
+                const pvJ = parseInt(document.getElementById('pv-jogador')?.innerText || '0', 10);
+                const p1Venceu = pvJ > 0;
+                const vencedor = p1Venceu ? jogadorAtual : inimigoAtual;
+                const perdedor = p1Venceu ? inimigoAtual : jogadorAtual;
+                const nomeVenc = vencedor ? vencedor.nome.toUpperCase() : 'GUARDIÃO';
+                const nomePerd = perdedor ? perdedor.nome.toUpperCase() : 'OPONENTE';
+                const formatoTxt = window.modoPvpAtivo ? '1v1 LOCAL' : 'CONTRA IA';
+
+                const tituloFim = document.getElementById('titulo-fim');
+                if (tituloFim && window.modoPvpAtivo) {
+                    tituloFim.innerText = p1Venceu ? 'JOGADOR 1 VENCEU!' : 'JOGADOR 2 VENCEU!';
+                    tituloFim.style.color = '#d8b4fe';
+                    tituloFim.style.textShadow = '3px 3px 0px #000, 0 0 18px rgba(168, 85, 247, 0.75)';
+                }
+
+                const msgFim = document.getElementById('mensagem-fim');
+                if (msgFim && vencedor) {
+                    msgFim.innerHTML = `
+                        <div class="card-fim-valetech">
+                            <div class="box-sprite-fim-vt">
+                                <img src="assets/${vencedor.id}_body${p1Venceu || window.modoPvpAtivo ? '_atk' : ''}.png" alt="${nomeVenc}">
+                            </div>
+                            <div class="info-fim-vt">
+                                <div class="topo-tags-fim-vt">
+                                    <span class="tag-edicao-vt">EVENTO</span>
+                                    <span class="tag-arena-vt">${formatoTxt} • ${numeroTurno} TURNO(S)</span>
+                                </div>
+                                <h4>${p1Venceu
+                                    ? `${nomeVenc} DOMINOU A ARENA!`
+                                    : (window.modoPvpAtivo ? `${nomeVenc} (P2) VENCEU!` : `${nomeVenc} VENCEU O DUELO`)}</h4>
+                                <p>${p1Venceu || window.modoPvpAtivo
+                                    ? `Vitória sobre ${nomePerd} na Arena ValeTech.`
+                                    : `Recalibre e tente a revanche na Arena ValeTech!`}</p>
+                                <span class="rodape-selo-vt">EVENTO</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 2260);
+        }
+        return terminou;
+    };
+
+    const sairMenuVtOrig = sairParaMenu;
+    sairParaMenu = function() {
+        window.modoValeTechAtivo = false;
+        if (telaSelecao) telaSelecao.classList.remove('modo-valetech');
+        if (telaJogo) telaJogo.classList.remove('modo-valetech-batalha');
+        if (telaFimJogo) telaFimJogo.classList.remove('modo-valetech-fim');
+        sairMenuVtOrig();
+    };
+
+    // 9. Mantém o "Como Jogar" do Manual sincronizado com o Duelo Livre unificado + ValeTech
+    if (typeof codexDados !== 'undefined' && codexDados.regras) {
+        codexDados.regras.conteudo = `
+            <div class="codex-grid-guia">
+                <div class="codex-card-guia">
+                    <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> MODOS DE JOGO</h4>
+                    <p><strong>Modo ValeTech:</strong> Partida rápida (65 PV, ULT em 2 acertos) na arena exclusiva do evento.</p>
+                    <p><strong>Duelo Livre:</strong> Jogue <strong>Contra IA</strong> ou <strong>1v1 Local</strong> em qualquer uma das 5 Arenas.</p>
+                    <p><strong>Campanha:</strong> 5 fases com história, estrelas (★), conquistas e Guardião secreto.</p>
+                </div>
+
+                <div class="codex-card-guia amarelo">
+                    <h4><img src="assets/pv.png" class="icone-hud" alt="Recursos"> RECURSOS & HOLOGRAMA</h4>
+                    <p><img src="assets/pv.png" class="icone-hud" alt="PV"> <strong>PV:</strong> Zere a vida do adversário para vencer.</p>
+                    <p><img src="assets/en.png" class="icone-hud" alt="EN"> <strong>EN:</strong> Começa em 10 e recupera +4 por turno.</p>
+                    <p><img src="assets/ult.png" class="icone-hud" alt="ULT"> <strong>ULT:</strong> 3 previsões certas liberam o golpe especial.</p>
+                    <p><strong>Holograma:</strong> Ajuste os controles e veja a física ao vivo no Canvas.</p>
+                </div>
+
+                <div class="codex-card-guia verde">
+                    <h4><img src="assets/icon_dominio.png" class="icone-hud" alt="RPG"> DOMÍNIO & APRIMORAMENTO</h4>
+                    <p>Acerte previsões para evoluir seu <strong>Domínio</strong> com cada Guardião.</p>
+                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>PC</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial.</p>
+                </div>
+            </div>
+
+            <div class="codex-secao" style="margin-top: 12px; margin-bottom: 0;">
+                <h4><img src="assets/icon_pontos.png" class="icone-hud" alt="Fluxo"> COMBATE & ATALHOS</h4>
+                <p><strong>1. Ação</strong> (<span class="kbd-atalho">1</span> Básica, <span class="kbd-atalho">2</span> ULT, <span class="kbd-atalho">3</span> Descansar) → <strong>2. Calibragem</strong> (<span class="kbd-atalho">ENTER</span>) → <strong>3. Previsão</strong> (<span class="kbd-atalho">1</span> ou <span class="kbd-atalho">2</span>). Use <span class="kbd-atalho">ESC</span> para pausar, voltar ou abrir Configurações.</p>
+            </div>
+        `;
+    }
+})();
+
+// =========================================================
+// CAMPANHA CENTRALIZADA & ACESSO ÀS CONQUISTAS PELO MENU
+// =========================================================
+(function modernizarCampanhaEConquistasNoMenu() {
+    // 1. Torna o bloco CONQUISTAS da Tela Inicial clicável para abrir o modal
+    const contConqMenu = document.getElementById('menu-contador-conquistas');
+    const itemConqMenu = contConqMenu ? contConqMenu.closest('.item-progresso-menu') : null;
+    const modalConqEl = document.getElementById('modal-conquistas');
+
+    if (itemConqMenu && !itemConqMenu.dataset.conquistasClick) {
+        itemConqMenu.dataset.conquistasClick = '1';
+        itemConqMenu.classList.add('btn-conquistas-menu');
+        itemConqMenu.title = 'Ver todas as Conquistas';
+
+        itemConqMenu.addEventListener('click', () => {
+            audioManager.tocarClique();
+            if (typeof renderizarConquistas === 'function') renderizarConquistas();
+            if (modalConqEl) modalConqEl.classList.remove('hidden');
+        });
+    }
+
+    // Permite fechar o modal de conquistas clicando fora da caixa
+    if (modalConqEl) {
+        modalConqEl.addEventListener('click', (e) => {
+            if (e.target === modalConqEl) {
+                audioManager.tocarClique();
+                modalConqEl.classList.add('hidden');
+            }
+        });
+    }
+
+    // 2. Reorganiza o topo da Campanha com título + contador de estrelas
+    const telaCampanhaEl = document.getElementById('tela-campanha');
+    if (telaCampanhaEl && !telaCampanhaEl.querySelector('.cabecalho-campanha-moderno')) {
+        const subtituloEl = telaCampanhaEl.querySelector('.subtitulo');
+        if (subtituloEl) {
+            const topo = document.createElement('div');
+            topo.className = 'cabecalho-campanha-moderno';
+            topo.innerHTML = `
+                <div class="cabecalho-campanha-esq">
+                    <span class="badge-campanha-topo">5 SETORES</span>
+                </div>
+                <div class="pill-estrelas-campanha-topo">
+                    <img src="assets/icon_estrelas.png" alt="Estrelas">
+                    <span id="campanha-contador-estrelas">0 / 15</span>
+                </div>
+            `;
+            telaCampanhaEl.insertBefore(topo, subtituloEl);
+            topo.querySelector('.cabecalho-campanha-esq').prepend(subtituloEl);
+        }
+    }
+
+    function atualizarTopoECorMapaCampanha() {
+        // Atualiza o contador de estrelas no topo da Campanha
+        const elEstrelasCamp = document.getElementById('campanha-contador-estrelas');
+        if (elEstrelasCamp && typeof progressoCampanhaSalvo !== 'undefined') {
+            let total = 0;
+            for (let f = 1; f <= 5; f++) {
+                total += (progressoCampanhaSalvo.estrelas[f] || 0);
+            }
+            elEstrelasCamp.innerText = `${total} / 15`;
+        }
+
+        // Sincroniza a cor neon da borda superior do mapa com o setor selecionado
+        const gridMapa = document.getElementById('grid-fases-campanha');
+        const bioma = (typeof estagiosCampanha !== 'undefined')
+            ? (estagiosCampanha[faseSelecionadaNoMapa] || estagiosCampanha[1])
+            : null;
+        if (gridMapa && bioma) {
+            gridMapa.style.setProperty('--cor-setor-preview', bioma.corTema);
+        }
+    }
+
+    // Atualiza ao abrir a Campanha e ao trocar de fase no mapa
+    if (typeof window.abrirModoCampanha === 'function') {
+        const abrirCampOrig = window.abrirModoCampanha;
+        window.abrirModoCampanha = function() {
+            abrirCampOrig();
+            atualizarTopoECorMapaCampanha();
+        };
+    }
+
+    if (typeof atualizarPreviewFaseCampanha === 'function') {
+        const prevOrig = atualizarPreviewFaseCampanha;
+        atualizarPreviewFaseCampanha = function() {
+            prevOrig();
+            atualizarTopoECorMapaCampanha();
+        };
+    }
+
+    atualizarTopoECorMapaCampanha();
+})();
+
+// =========================================================
+// POLIMENTO FINAL: ESTRELAS CLICÁVEL, FARADAY NO MAPA & VT
+// =========================================================
+(function aplicarAjustesFinaisMenuCampanhaEValeTech() {
+    // 1. Torna o bloco "ESTRELAS" da tela inicial clicável (mesmo padrão de Conquistas)
+    const contEstrelasMenu = document.getElementById('menu-contador-estrelas');
+    const itemEstrelasMenu = contEstrelasMenu ? contEstrelasMenu.closest('.item-progresso-menu') : null;
+    if (itemEstrelasMenu && !itemEstrelasMenu.dataset.estrelasClick) {
+        itemEstrelasMenu.dataset.estrelasClick = '1';
+        itemEstrelasMenu.classList.add('btn-conquistas-menu');
+        itemEstrelasMenu.title = 'Ir para o Modo Campanha';
+        itemEstrelasMenu.addEventListener('click', () => {
+            document.getElementById('btn-campanha')?.click();
+        });
+    }
+
+    // 2. Ajusta a posição da Faraday (Fase 2) um pouco mais à esquerda no mapa da Campanha
+    if (typeof coordenadasPedestaisMapa !== 'undefined' && coordenadasPedestaisMapa[2]) {
+        coordenadasPedestaisMapa[2].left = '33.4%';
+    }
+
+    // 3. Remove as badges "5 SETORES" e "EVENTO" caso já existam no DOM
+    document.querySelector('.badge-campanha-topo')?.remove();
+    document.querySelector('.badge-valetech-evento')?.remove();
+
+    // 4. Atualiza a descrição da Arena ValeTech (todos os personagens liberados + modo frenético)
+    function atualizarTextoArenaValeTech() {
+        const boxVt = document.getElementById('arena-exclusiva-valetech-box');
+        if (!boxVt) return;
+        const infoVt = boxVt.querySelector('.info-exclusiva-vt');
+        if (!infoVt) return;
+
+        infoVt.innerHTML = `
+            <h4>ARENA VALETECH • MODO FRENÉTICO</h4>
+            <p class="sub-destaque-vt"><strong>Todos os 6 Guardiões liberados!</strong> Duelos acelerados para o evento • Campo B = 4 T (⊗).</p>
+            <p><strong>65 PV</strong> • <strong>+5 EN/turno</strong> • <strong>ULT em 2 acertos</strong></p>
+        `;
+    }
+
+    const atualizarCardsFinalOrig = atualizarInterfaceCardsEMapas;
+    atualizarInterfaceCardsEMapas = function() {
+        atualizarCardsFinalOrig();
+        if (window.modoValeTechAtivo) {
+            atualizarTextoArenaValeTech();
+        }
+    };
+})();
+
+// =========================================================
+// PASSO 1: PULAR FEEDBACK COM CLIQUE/TECLA & TELA CHEIA
+// =========================================================
+(function inicializarRitmoAgilEFullscreen() {
+    // ---------------------------------------------------------
+    // A. AVANÇO RÁPIDO DO PAINEL DE FEEDBACK
+    // ---------------------------------------------------------
+    const painelFb = document.getElementById('painel-feedback');
+    let feedbackAtivo = null;
+
+    function garantirElementosFeedback() {
+        if (!painelFb) return null;
+
+        let barraWrap = painelFb.querySelector('.barra-tempo-feedback');
+        if (!barraWrap) {
+            barraWrap = document.createElement('div');
+            barraWrap.className = 'barra-tempo-feedback';
+            barraWrap.innerHTML = '<div class="barra-tempo-feedback-fill"></div>';
+            painelFb.appendChild(barraWrap);
+        }
+
+        return barraWrap.querySelector('.barra-tempo-feedback-fill');
+    }
+
+    function limparEstadoFeedback() {
+        feedbackAtivo = null;
+        if (painelFb) painelFb.classList.remove('feedback-pulavel');
+    }
+
+    function pularFeedbackAtual() {
+        if (!feedbackAtivo || !feedbackAtivo.liberado || jogoPausado) return;
+        if (!painelFb || painelFb.classList.contains('hidden')) return;
+
+        const { idTimer, executarOriginal } = feedbackAtivo;
+        limparEstadoFeedback();
+        cancelarTimerBatalha(idTimer);
+        if (typeof audioManager !== 'undefined') audioManager.tocarClique();
+        executarOriginal();
+    }
+
+    // Intercepta apenas os timers de encerramento do painel de feedback
+    const agendarOrig = agendarTimerBatalha;
+    agendarTimerBatalha = function(callback, delayMs) {
+        const codigo = typeof callback === 'function' ? callback.toString() : '';
+        const ehFeedbackTurno = codigo.includes('painelFeedback') && codigo.includes('passarTurno');
+
+        if (!ehFeedbackTurno) {
+            return agendarOrig(callback, delayMs);
+        }
+
+        // No Modo ValeTech o avanço automático também fica mais frenético
+        const duracaoFinal = window.modoValeTechAtivo
+            ? (delayMs >= 4000 ? 2700 : 2200)
+            : delayMs;
+
+        limparEstadoFeedback();
+
+        // Reinicia a barrinha de tempo visual na base da caixa de feedback
+        const fillEl = garantirElementosFeedback();
+        if (fillEl) {
+            fillEl.style.animation = 'none';
+            fillEl.style.setProperty('--dur-feedback', `${duracaoFinal}ms`);
+            void fillEl.offsetWidth;
+            fillEl.style.animation = '';
+        }
+
+        let jaExecutou = false;
+        const executarSeguro = () => {
+            if (jaExecutou) return;
+            jaExecutou = true;
+            limparEstadoFeedback();
+            callback();
+        };
+
+        const idTimer = agendarOrig(executarSeguro, duracaoFinal);
+        const registro = { idTimer, executarOriginal: executarSeguro, liberado: false };
+        feedbackAtivo = registro;
+
+        // Libera o clique/atalho após 850ms para não cortar as animações de impacto
+        agendarOrig(() => {
+            if (feedbackAtivo === registro && !jaExecutou) {
+                registro.liberado = true;
+                if (painelFb) painelFb.classList.add('feedback-pulavel');
+            }
+        }, 850);
+
+        return idTimer;
+    };
+
+    const limparTimersOrig = limparTimersBatalha;
+    limparTimersBatalha = function() {
+        limparEstadoFeedback();
+        limparTimersOrig();
+    };
+
+    if (painelFb) {
+        painelFb.addEventListener('click', pularFeedbackAtual);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!feedbackAtivo || !feedbackAtivo.liberado || jogoPausado) return;
+        if (!telaJogo || telaJogo.classList.contains('hidden')) return;
+        if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            pularFeedbackAtual();
+        }
+    });
+
+    // ---------------------------------------------------------
+    // B. BOTÃO DE TELA CHEIA (FULLSCREEN) NO MENU E NA ARENA
+    // ---------------------------------------------------------
+    const docEl = document.documentElement;
+    const suportaFS = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+    if (!suportaFS) return;
+
+    const SVG_ENTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`;
+    const SVG_SAIR   = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>`;
+
+    function estaEmFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function alternarFullscreen() {
+        if (typeof audioManager !== 'undefined') audioManager.tocarClique();
+        try {
+            if (!estaEmFullscreen()) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen();
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        } catch (err) {
+            console.warn('Fullscreen indisponível:', err);
+        }
+    }
+
+    const botoesFS = [];
+
+    // Botão no canto superior direito do Menu Inicial
+    const telaInicioEl = document.getElementById('tela-inicio');
+    if (telaInicioEl && !document.getElementById('btn-fullscreen-menu')) {
+        const btnMenu = document.createElement('button');
+        btnMenu.id = 'btn-fullscreen-menu';
+        btnMenu.type = 'button';
+        btnMenu.className = 'btn-fullscreen-menu';
+        btnMenu.addEventListener('click', alternarFullscreen);
+        telaInicioEl.appendChild(btnMenu);
+        botoesFS.push({ el: btnMenu, tipo: 'menu' });
+    }
+
+    // Botão na barra superior da Arena (ao lado de PAUSA)
+    const controlesTopo = document.querySelector('#tela-jogo .controles-topo');
+    const btnPausaEl = document.getElementById('btn-pausa');
+    if (controlesTopo && !document.getElementById('btn-fullscreen-arena')) {
+        const btnArena = document.createElement('button');
+        btnArena.id = 'btn-fullscreen-arena';
+        btnArena.type = 'button';
+        btnArena.className = 'btn-icone-topo btn-fullscreen-arena';
+        btnArena.addEventListener('click', alternarFullscreen);
+        if (btnPausaEl) controlesTopo.insertBefore(btnArena, btnPausaEl);
+        else controlesTopo.appendChild(btnArena);
+        botoesFS.push({ el: btnArena, tipo: 'arena' });
+    }
+
+    function atualizarEstadoBotoesFS() {
+        const ativo = estaEmFullscreen();
+        botoesFS.forEach(({ el }) => {
+            el.innerHTML = ativo ? SVG_SAIR : SVG_ENTRAR;
+            el.title = ativo ? 'Sair da Tela Cheia' : 'Tela Cheia';
+        });
+        if (typeof atualizarEscalaGabineteArcade === 'function') {
+            atualizarEscalaGabineteArcade();
+            setTimeout(atualizarEscalaGabineteArcade, 160);
+        }
+    }
+
+    document.addEventListener('fullscreenchange', atualizarEstadoBotoesFS);
+    document.addEventListener('webkitfullscreenchange', atualizarEstadoBotoesFS);
+    atualizarEstadoBotoesFS();
 })();

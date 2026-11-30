@@ -4,6 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#05080c">
+    <meta name="description" content="Duelo tático em pixel art de Eletromagnetismo. Calibre parâmetros físicos em tempo real, faça previsões e domine a Arena!">
+
+    <!-- Open Graph (WhatsApp, Instagram, Discord, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Guardiões do Fluxo • Arena de Eletromagnetismo">
+    <meta property="og:description" content="Teste seus conhecimentos de Eletromagnetismo em duelos 16-bit contra a IA, 1v1 Local ou no Modo ValeTech!">
+    <meta property="og:url" content="https://pedrogaldinosz.github.io/guardioes-do-fluxo/">
+    <meta property="og:image" content="https://pedrogaldinosz.github.io/guardioes-do-fluxo/assets/bg_valetech.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Guardiões do Fluxo • Arena de Eletromagnetismo">
+    <meta name="twitter:description" content="Duelos táticos em pixel art de Eletromagnetismo. Jogue direto no navegador!">
+    <meta name="twitter:image" content="https://pedrogaldinosz.github.io/guardioes-do-fluxo/assets/bg_valetech.png">
     <title>Guardiões do Fluxo</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <link rel="stylesheet" href="style.css">
@@ -129,7 +146,6 @@
                 <div class="config-card-corpo">
                     <button id="btn-toggle-sfx" class="btn-retro btn-config-icone">
                         <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
-                        <span>SFX: ATIVADO</span>
                     </button>
                 </div>
             </div>
@@ -156,7 +172,6 @@
                 </div>
                 <p class="config-card-desc">Conheça a criação, orientação acadêmica e o elenco de dublagem.</p>
                 <button id="btn-abrir-creditos" class="btn-retro btn-config-icone btn-creditos-destaque" type="button">
-                    <img src="assets/icon_conquistas.png" class="icone-btn-config" alt="Créditos">
                     <span>VER CRÉDITOS</span>
                 </button>
             </div>
@@ -188,7 +203,7 @@
 
             <div class="bloco-creditos-equipe">
                 <div class="item-credito-principal">
-                    <span class="cargo-credito">CRIADOR & DESENVOLVEDOR</span>
+                    <span class="cargo-credito">DESENVOLVEDOR</span>
                     <strong>Pedro Cauã Galdino Lima</strong>
                 </div>
                 <div class="item-credito-principal">
@@ -205,6 +220,13 @@
                         <div>
                             <span class="nome-personagem-dub">LORENTZ</span>
                             <span class="nome-dublador">Marcus Soares</span>
+                        </div>
+                    </div>
+                    <div class="card-dublador">
+                        <img src="assets/faraday.png" alt="Faraday">
+                        <div>
+                            <span class="nome-personagem-dub">FARADAY</span>
+                            <span class="nome-dublador">Sophia Galdino</span>
                         </div>
                     </div>
                     <div class="card-dublador">
@@ -231,6 +253,24 @@
                 </div>
             </div>
 
+            <div class="bloco-creditos-recursos">
+                <h3 class="titulo-secao-creditos">RECURSOS & ÁUDIO</h3>
+                <div class="grid-recursos-creditos">
+                    <div class="item-credito-recurso">
+                        <span class="cargo-credito">ÍCONES DE INTERFACE</span>
+                        <strong>Google Icons</strong>
+                    </div>
+                    <div class="item-credito-recurso">
+                        <span class="cargo-credito">TRILHA SONORA (BGM)</span>
+                        <strong>YouTube Studio Audio</strong>
+                    </div>
+                    <div class="item-credito-recurso">
+                        <span class="cargo-credito">EFEITOS SONOROS (SFX)</span>
+                        <strong>Web Audio API</strong>
+                    </div>
+                </div>
+            </div>
+
             <button id="btn-fechar-creditos" class="btn-retro btn-pequeno" type="button">FECHAR</button>
         </div>
     </div>
@@ -252,7 +292,6 @@
     <!-- 4. TELA DE MODO CAMPANHA -->
     <div id="tela-campanha" class="tela hidden">
         <h2 class="subtitulo">CAMPANHA: JORNADA DO FLUXO</h2>
-        <p class="creditos-criador" style="font-size: 0.85rem; margin-bottom: 10px;">SELEÇÃO DE ESTÁGIO DE DUELO</p>
         
         <div class="mapa-campanha-arcade">
             <div class="grid-fases-mapa" id="grid-fases-campanha"></div>
@@ -265,7 +304,6 @@
 
         <div class="menu-botoes-campanha" style="display: flex; gap: 10px; margin-top: 10px; justify-content: center;">
             <button id="btn-iniciar-fase-selecionada" class="btn-retro btn-campanha-opcao">JOGAR</button>
-            <button id="btn-abrir-conquistas" class="btn-retro btn-campanha-opcao">CONQUISTAS</button>
             <button id="btn-voltar-campanha" class="btn-retro btn-secundario btn-campanha-opcao">VOLTAR</button>
         </div>
     </div>
@@ -385,7 +423,7 @@
                     <span class="label-btn-pausa">PAUSA</span>
                 </button>
             </div>
-        </div> <!-- <-- ESSA </div> FECHA A BARRA DO TOPO! SE FALTAR ELA, TUDO SOBE PRO TOPO -->
+        </div>
 
         <div class="hud-topo hud-jogador hud-flutuante-esquerdo">
             <div class="hud-cabecalho-pers">
@@ -472,10 +510,6 @@
             </div>
         </div>
 
-        <!-- Mantido oculto por compatibilidade -->
-        <button id="btn-acao" class="hidden">PREPARE-SE</button>
-        <button id="btn-descansar" class="hidden">DESCANSAR</button>
-
         <div class="hud-topo hud-inimigo enemy-stats hud-flutuante-direito">
             <div class="hud-cabecalho-pers enemy-cabecalho">
                 <div class="info-titulo-pers">
@@ -548,7 +582,7 @@
         <h1 id="titulo-fim">FIM DE JOGO</h1>
         <p id="mensagem-fim">O destino da energia foi decidido.</p>
         <div id="menu-botoes-fim" class="menu-botoes-fim-container">
-            <button id="btn-proxima-fase" class="btn-retro hidden" style="border-color: #2ecc71; color: #2ecc71;">PRÓXIMA FASE ▶</button>
+            <button id="btn-proxima-fase" class="btn-retro hidden" >PRÓXIMA FASE</button>
             <button id="btn-jogar-novamente" class="btn-retro">JOGAR NOVAMENTE</button>
             <button id="btn-voltar-menu-fim" class="btn-retro btn-secundario" onclick="voltarParaMenuDoFim()">MENU PRINCIPAL</button>
         </div>
@@ -575,14 +609,12 @@
                         <h3>EFEITOS (SFX)</h3>
                         <button id="btn-pausa-sfx" class="btn-retro btn-config-icone">
                             <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
-                            <span>SFX: ATIVADO</span>
                         </button>
                     </div>
                     <div class="config-card-item">
                         <h3>MÚSICA (BGM)</h3>
                         <button id="btn-pausa-bgm" class="btn-retro btn-config-icone">
                             <img src="assets/icon_musicon.png" class="icone-btn-config" alt="BGM">
-                            <span>BGM: ATIVADO</span>
                         </button>
                     </div>
                 </div>

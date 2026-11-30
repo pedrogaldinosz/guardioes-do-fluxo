@@ -417,92 +417,6 @@ body::before {
     text-overflow: ellipsis;
 }
 
-/* ========================================================= */
-/* 4. TELA DE TÍTULO (ATTRACT MODE ARCADE)                   */
-/* ========================================================= */
-
-.moldura-titulo-arcade {
-    width: 100%;
-    height: 100%;
-    padding: 4px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-}
-
-.topo-marquee-arcade {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px dashed rgba(77, 166, 255, 0.35);
-    padding-bottom: 10px;
-}
-
-.badge-sistema-arcade {
-    font-size: 0.48rem;
-    color: #4da6ff;
-    background: rgba(16, 34, 53, 0.85);
-    border: 1px solid #4da6ff;
-    padding: 5px 10px;
-    box-shadow: 2px 2px 0px #000;
-}
-
-.cabecalho-logo-titulo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-}
-
-.subtag-titulo-topo {
-    font-size: 0.52rem;
-    color: #00e5ff;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 0px #000;
-}
-
-@keyframes brilhoTituloNeon {
-    0%, 100% { text-shadow: 4px 4px 0px #000, 0 0 18px rgba(241, 196, 15, 0.65), 0 0 35px rgba(241, 196, 15, 0.3); transform: scale(1); }
-    50% { text-shadow: 4px 4px 0px #000, 0 0 28px rgba(241, 196, 15, 0.95), 0 0 50px rgba(0, 229, 255, 0.55); transform: scale(1.02); }
-}
-
-.titulo-neon-arcade {
-    font-size: 2.3rem;
-    line-height: 1.35;
-    letter-spacing: 2px;
-    animation: brilhoTituloNeon 3s ease-in-out infinite;
-    margin: 4px 0;
-}
-
-.moldura-titulo-arcade .creditos-criador {
-    margin: 0;
-    color: #95a5a6;
-    font-size: 1.2rem;
-}
-
-.palco-herois-titulo {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 14px 0 10px 0;
-    width: 100%;
-}
-
-.aura-palco-titulo {
-    position: absolute;
-    width: 480px;
-    height: 140px;
-    background: radial-gradient(ellipse at center, rgba(77, 166, 255, 0.32) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-}
-
 @keyframes flutuarHeroiTitulo {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-9px); }
@@ -981,16 +895,6 @@ body::before {
 /* Configurações e Sliders de Volume */
 .manual-secao h3 { font-size: 0.68rem; color: #ecf0f1; margin-bottom: 4px; }
 
-.config-lista-botoes {
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 380px;
-}
-
 .config-card-item {
     width: 100%;
     text-align: center;
@@ -1015,28 +919,6 @@ body::before {
     object-fit: contain;
     flex-shrink: 0;
     filter: drop-shadow(1px 1px 0px #000);
-}
-
-.box-slider-volume {
-    width: 100%;
-    background: #090e14;
-    border: 1px solid #2c3e50;
-    padding: 6px 10px;
-    margin-top: 4px;
-    border-radius: 3px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.85);
-}
-
-.topo-slider-volume {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: 'VT323', monospace;
-    font-size: 1.12rem;
-    color: #bdc3c7;
 }
 
 .valor-pct-volume { font-size: 0.46rem; color: #f1c40f; }
@@ -1426,31 +1308,6 @@ body::before {
     letter-spacing: 1px;
 }
 
-/* Cenários na aba Anomalia */
-.codex-grid-cenarios { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
-
-.codex-card-cenario {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 16px;
-    background: #0d160c;
-    border: 2px solid #283d1c;
-    padding: 12px;
-    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85), 4px 4px 0px #000;
-    border-radius: 4px;
-}
-
-.codex-img-cenario-wrapper {
-    width: 320px;
-    height: 175px;
-    flex-shrink: 0;
-    border: 3px solid #4da6ff;
-    background: #000;
-    overflow: hidden;
-    box-shadow: 3px 3px 0px #000;
-}
-
 .codex-img-cenario-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .codex-info-cenario { flex: 1; display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
 .codex-info-cenario h5 { font-size: 0.62rem; color: #f1c40f; margin-bottom: 4px; line-height: 1.35; }
@@ -1517,50 +1374,6 @@ body::before {
     height: 558px;
     margin: 0 auto;
 }
-
-/* Coluna Direita: Painel Fixo de Conquistas */
-.painel-conquistas-campanha-integrado {
-    width: 315px;
-    height: 100%;
-    flex-shrink: 0;
-    background: rgba(8, 13, 20, 0.96);
-    border: 3px solid #f1c40f;
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 6px 6px 0px #000, 0 0 16px rgba(241, 196, 15, 0.25);
-    border-radius: 4px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.topo-conquistas-integrado {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px dashed rgba(241, 196, 15, 0.45);
-    padding-bottom: 6px;
-}
-
-.titulo-conquistas-integrado { font-size: 0.45rem; color: #f1c40f; display: inline-flex; align-items: center; gap: 5px; }
-.titulo-conquistas-integrado img { width: 15px; height: 15px; object-fit: contain; }
-.contador-conquistas-integrado { font-size: 0.42rem; color: #00e5ff; background: #102235; border: 1px solid #4da6ff; padding: 3px 6px; border-radius: 3px; }
-
-.lista-conquistas-lateral {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 5px;
-    overflow-y: auto;
-    padding-right: 2px;
-}
-
-.lista-conquistas-lateral .card-conquista-item { padding: 6px 8px; gap: 8px; background: #0d151e; border: 1.5px solid #22384f; }
-.lista-conquistas-lateral .card-conquista-item.desbloqueada { border-color: #f1c40f; background: linear-gradient(90deg, rgba(241, 196, 15, 0.14) 0%, #0f1b12 100%); box-shadow: 0 0 10px rgba(241, 196, 15, 0.2); }
-.lista-conquistas-lateral .avatar-conquista-boss { width: 36px; height: 36px; }
-.lista-conquistas-lateral .titulo-conquista-card { font-size: 0.4rem; line-height: 1.25; }
-.lista-conquistas-lateral .desc-conquista-card { font-size: 1.0rem; line-height: 1.02; }
-.lista-conquistas-lateral .badge-status-conquista { width: 20px; height: 20px; }
 
 /* Coluna Esquerda: Mapa Interativo + Dossiê Unificado */
 .coluna-direita-mapa-campanha {
@@ -1807,48 +1620,6 @@ body::before {
     font-size: 0.64rem;
 }
 
-/* ========================================================= */
-/* 8. CUTSCENES E TOAST DE CONQUISTAS                        */
-/* ========================================================= */
-
-.tela-cutscene-chat { justify-content: space-between; padding: 24px 28px; }
-.cabecalho-cutscene { font-size: 0.7rem; color: #f1c40f; text-align: center; border-bottom: 2px dashed #283d1c; padding-bottom: 10px; width: 100%; }
-
-.chat-cutscene-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 22px;
-    width: 100%;
-    max-width: 1120px;
-    flex: 1;
-    margin: 10px auto;
-}
-
-.mensagem-cutscene { display: flex; flex-direction: row; align-items: center; gap: 18px; width: 100%; transition: opacity 0.25s ease; }
-.mensagem-cutscene.aguardando { opacity: 0.3; filter: grayscale(0.8); }
-.cutscene-speaker { display: flex; flex-direction: column; align-items: center; width: 110px; flex-shrink: 0; }
-.cutscene-speaker img { width: 86px; height: 86px; border: 3px solid #4da6ff; background: #000; object-fit: contain; box-shadow: 3px 3px 0px #000; }
-.cutscene-speaker.direita img { border-color: #e74c3c; }
-.cutscene-speaker span { font-size: 0.52rem; color: #fff; margin-top: 6px; text-align: center; }
-
-.caixa-texto-dialogo {
-    flex: 1;
-    min-width: 0;
-    background: #0d140c;
-    border: 2px solid #283d1c;
-    padding: 14px 18px;
-    min-height: 115px;
-    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.85), 4px 4px 0px #000;
-}
-
-.caixa-texto-dialogo.balao-boss { border-color: #e74c3c; background: #1a0f10; }
-.caixa-texto-dialogo.balao-player { border-color: #4da6ff; background: #0e1722; }
-.caixa-texto-dialogo h4 { font-size: 0.62rem; margin-bottom: 8px; }
-.balao-boss h4 { color: #f1948a; }
-.balao-player h4 { color: #5dade2; }
-.caixa-texto-dialogo p { font-family: 'VT323', monospace; font-size: 1.4rem; color: #ecf0f1; line-height: 1.3; white-space: pre-wrap; word-break: break-word; margin: 0; }
-
 .toast-conquista {
     position: fixed;
     top: 20px;
@@ -1932,16 +1703,6 @@ body::before {
 .box-sprite-vs { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; min-height: 250px; }
 .placeholder-interrogacao { font-size: 3rem; color: #2c3e50; text-shadow: 3px 3px 0px #000; }
 
-@keyframes flutuarInterrogacaoVS {
-    0%, 100% { transform: translateY(0) scale(1); color: #2c3e50; }
-    50% { transform: translateY(-8px) scale(1.08); color: #4da6ff; text-shadow: 3px 3px 0px #000, 0 0 15px rgba(77, 166, 255, 0.6); }
-}
-
-@keyframes flutuarInterrogacaoCPU {
-    0%, 100% { transform: translateY(0) scale(1); color: #3a1c1f; }
-    50% { transform: translateY(-8px) scale(1.08); color: #e74c3c; text-shadow: 3px 3px 0px #000, 0 0 15px rgba(231, 76, 60, 0.65); }
-}
-
 .lado-p1.vazio .placeholder-interrogacao { animation: flutuarInterrogacaoVS 2s ease-in-out infinite; }
 .lado-cpu.vazio .placeholder-interrogacao { animation: flutuarInterrogacaoCPU 2s ease-in-out infinite; }
 
@@ -1965,7 +1726,6 @@ body::before {
 
 .info-lutador-vs { width: 100%; background: #080b0f; border-top: 2px solid #2c3e50; padding: 8px 6px 4px 6px; text-align: center; }
 .info-lutador-vs h3 { font-size: 0.65rem; color: #f1c40f; margin-bottom: 4px; }
-@keyframes pulsarAguardandoTexto { 0%, 100% { opacity: 1; letter-spacing: 0.5px; } 50% { opacity: 0.35; letter-spacing: 1.5px; } }
 .preview-lutador-vs.vazio .info-lutador-vs h3 { animation: pulsarAguardandoTexto 1.5s ease-in-out infinite; color: #7f8c8d; }
 .tela-selecao-arcade:not(.modo-escolha-cpu):not(.modo-escolha-mapa) .lado-p1.vazio .info-lutador-vs h3,
 .lado-p1:not(.vazio) .info-lutador-vs h3 { color: #4da6ff; }
@@ -2642,29 +2402,6 @@ input[type="range"], select, option { width: 100%; accent-color: #f1c40f; backgr
 
 #titulo-fim { font-size: 1.5rem; text-shadow: 3px 3px 0px #000; }
 #mensagem-fim { font-family: 'VT323', monospace; font-size: 1.45rem; color: #ecf0f1; text-align: center; width: 100%; max-width: 760px; display: flex; justify-content: center; align-items: center; }
-
-.resumo-vitoria-campanha { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-.estrelas-fim-cutscene { display: flex; justify-content: center; gap: 12px; }
-
-.palco-cutscene-fim {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    width: 680px;
-    max-width: 100%;
-    background: #0d131a;
-    border: 3px solid #4da6ff;
-    padding: 16px 20px;
-    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9), 6px 6px 0px #000;
-    border-radius: 4px;
-}
-
-.palco-cutscene-fim .cutscene-speaker { width: 96px; }
-.palco-cutscene-fim .cutscene-speaker img { width: 80px; height: 80px; border: 3px solid #f1c40f; }
-.palco-cutscene-fim .cutscene-speaker span { font-size: 0.5rem; color: #f1c40f; margin-top: 8px; }
-.palco-cutscene-fim .caixa-texto-dialogo { min-height: 104px; display: flex; flex-direction: column; justify-content: center; text-align: left; background: #080c10; border: 2px solid #2c3e50; padding: 12px 16px; }
-.palco-cutscene-fim .caixa-texto-dialogo h4 { font-size: 0.58rem; color: #f1c40f; margin-bottom: 8px; }
-.palco-cutscene-fim .caixa-texto-dialogo p { font-size: 1.35rem; line-height: 1.25; }
 
 .card-epilogo-zeramento {
     width: 760px;
@@ -5556,89 +5293,6 @@ input[type="range"], select, option { width: 100%; accent-color: #f1c40f; backgr
     padding: 10px 16px;
 }
 
-/* Botão Duplo Unificado: DUELO LOCAL | CONTRA IA */
-.grupo-duelo-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    border-radius: 7px;
-    overflow: hidden;
-    border: 2px solid #2b4560;
-    background: #0a1018;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 5px 0 #000,
-        0 8px 18px rgba(0, 0, 0, 0.6);
-    position: relative;
-}
-
-/* Divisor neon no meio dos dois botões */
-.grupo-duelo-split::after {
-    content: "";
-    position: absolute;
-    top: 10px;
-    bottom: 10px;
-    left: 50%;
-    width: 2px;
-    transform: translateX(-50%);
-    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    pointer-events: none;
-    z-index: 4;
-}
-
-.grupo-duelo-split .btn-retro.btn-modulo-menu {
-    min-height: 66px;
-    padding: 10px 12px;
-    gap: 10px;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    grid-column: auto !important;
-    justify-content: flex-start;
-    transform: none;
-}
-
-.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp {
-    border-left: 5px solid #ff5252 !important;
-    background: linear-gradient(135deg, #241117 0%, #0d0b12 100%);
-    color: #ff5252;
-}
-
-.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp:hover:not(:disabled) {
-    background: linear-gradient(135deg, #3c1620 0%, #190d14 100%);
-    color: #ff7675;
-    transform: none;
-    box-shadow: inset 0 0 22px rgba(255, 82, 82, 0.32) !important;
-}
-
-.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo {
-    border-right: 5px solid #00e5ff !important;
-    background: linear-gradient(225deg, #10253a 0%, #0b111a 100%);
-    color: #00e5ff;
-}
-
-.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo:hover:not(:disabled) {
-    background: linear-gradient(225deg, #153c5e 0%, #0e1d2e 100%);
-    color: #00e5ff;
-    transform: none;
-    box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.32) !important;
-}
-
-.grupo-duelo-split .icone-modulo {
-    width: 36px;
-    height: 36px;
-}
-
-.grupo-duelo-split .titulo-modulo {
-    font-size: 0.54rem;
-    line-height: 1.35;
-}
-
-.grupo-duelo-split .seta-modulo,
-.grupo-duelo-split .badge-pvp-menu {
-    display: none;
-}
-
 /* Barra de Estrelas / Conquistas alinhada à coluna esquerda */
 .coluna-menu-esquerda .barra-progresso-menu {
     max-width: 100%;
@@ -5986,4 +5640,1357 @@ input[type="range"], select, option { width: 100%; accent-color: #f1c40f; backgr
     color: #ffffff;
     text-shadow: 1px 1px 0px #000;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 0 #000, 0 0 16px rgba(220, 228, 236, 0.4);
+}
+
+/* ========================================================= */
+/* 32. CONFIGURAÇÕES ALINHADAS, VOLTAR MANUAL & HOVER SPLIT  */
+/* ========================================================= */
+
+/* 1. Botão VOLTAR do Manual no mesmo cinza neon dos outros */
+#btn-voltar-codex {
+    background: linear-gradient(180deg, #1c222b 0%, #10141a 100%);
+    border-color: #4b5968;
+    color: #b8c4d0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #000, 0 0 10px rgba(149, 165, 166, 0.18);
+}
+
+#btn-voltar-codex:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2a3340 0%, #192029 100%);
+    border-color: #dce4ec;
+    color: #ffffff;
+    text-shadow: 1px 1px 0px #000;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 0 #000, 0 0 16px rgba(220, 228, 236, 0.4);
+}
+
+/* 2. Alinha o texto descritivo no topo dos cards de Configurações (abaixo do título) */
+.config-card-moderno {
+    justify-content: flex-start;
+}
+
+.config-card-moderno .config-card-desc {
+    margin-bottom: auto;
+}
+
+/* 3. Botões REVER TUTORIAL e RESETAR lado a lado, mesma altura e menor largura */
+.linha-botoes-sistema {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+.linha-botoes-sistema .btn-retro {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 8px;
+    gap: 7px;
+    font-size: 0.46rem;
+    white-space: nowrap;
+}
+
+.linha-botoes-sistema .icone-btn-config {
+    width: 17px;
+    height: 17px;
+}
+
+/* Mantém o botão VER CRÉDITOS na mesma altura (46px) para simetria */
+.card-creditos #btn-abrir-creditos {
+    height: 46px;
+    padding: 0 14px;
+}
+
+/* 4. Inversão de Hover: DUELO LOCAL (Azul/Ciano) | CONTRA IA (Vermelho) */
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-pvp:hover:not(:disabled) {
+    background: linear-gradient(135deg, #153c5e 0%, #0e1d2e 100%);
+    border-left-color: #00e5ff !important;
+    color: #00e5ff;
+    box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.35) !important;
+}
+
+.grupo-duelo-split .btn-retro.btn-modulo-menu.modulo-duelo:hover:not(:disabled) {
+    background: linear-gradient(225deg, #3c1620 0%, #190d14 100%);
+    border-right-color: #ff5252 !important;
+    color: #ff5252;
+    box-shadow: inset 0 0 22px rgba(255, 82, 82, 0.35) !important;
+}
+
+/* ========================================================= */
+/* 33. DUELO LIVRE UNIFICADO, FONTES & MODO VALETECH         */
+/* ========================================================= */
+
+/* 1. Corrige textos em destaque (<strong>) para não herdarem a fonte gigante */
+.info-exclusiva-vt p strong,
+.info-fim-vt p strong,
+.info-fim-duelo-livre p strong,
+.codex-card-guia p strong,
+.codex-secao p strong,
+.tutorial-texto strong,
+.config-card-desc strong {
+    font-family: 'VT323', monospace !important;
+    font-size: inherit !important;
+    font-weight: normal;
+}
+
+.info-exclusiva-vt p strong {
+    color: #f1c40f;
+}
+
+/* Mantém os 5 botões do menu bem distribuídos na coluna esquerda */
+.coluna-menu-esquerda .btn-retro.btn-modulo-menu {
+    min-height: 58px;
+}
+
+/* 2. Botão MODO VALETECH em destaque no topo do Menu Inicial */
+.btn-retro.btn-modulo-menu.modulo-valetech {
+    width: 100%;
+    min-height: 62px;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #271042 0%, #120821 100%);
+    border: 2px solid #9333ea;
+    border-left: 5px solid #c084fc;
+    color: #c084fc;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 5px 0 #000,
+        0 0 18px rgba(168, 85, 247, 0.38);
+    position: relative;
+    overflow: hidden;
+    animation: pulsarCardValeTech 2.6s ease-in-out infinite;
+}
+
+@keyframes pulsarCardValeTech {
+    0%, 100% {
+        border-color: #9333ea;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 5px 0 #000, 0 0 16px rgba(168, 85, 247, 0.35);
+    }
+    50% {
+        border-color: #d8b4fe;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 5px 0 #000, 0 0 26px rgba(192, 132, 252, 0.65);
+    }
+}
+
+.btn-retro.btn-modulo-menu.modulo-valetech::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.22), transparent);
+    transform: rotate(22deg);
+    animation: brilhoVarreduraValeTech 3.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes brilhoVarreduraValeTech {
+    0%, 55% { left: -60%; }
+    100% { left: 140%; }
+}
+
+.btn-retro.btn-modulo-menu.modulo-valetech:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3b1663 0%, #1b0c33 100%);
+    border-color: #e9d5ff;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 7px 0 #000,
+        0 0 28px rgba(192, 132, 252, 0.78);
+}
+
+/* 3. Efeito Comemorativo Roxo ao clicar no botão ValeTech */
+.onda-comemorativa-valetech {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid #c084fc;
+    box-shadow: 0 0 24px #a855f7, inset 0 0 16px #e9d5ff;
+    transform: translate(-50%, -50%) scale(0.2);
+    pointer-events: none;
+    z-index: 99998;
+    animation: expandirOndaValeTech 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes expandirOndaValeTech {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(14); }
+}
+
+.particula-comemorativa-valetech {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 99999;
+    box-shadow: 0 0 10px currentColor;
+    animation: voarParticulaValeTech 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes voarParticulaValeTech {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    70% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); }
+}
+
+/* 4. Seletor Unificado CONTRA IA | 1v1 LOCAL na Tela de Seleção */
+.seletor-submodo-selecao {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(8, 14, 24, 0.92);
+    border: 1.5px solid #2b4560;
+    padding: 4px 8px;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 #000;
+}
+
+.seletor-submodo-selecao > span {
+    font-size: 0.38rem;
+    color: #7fb3d5;
+    padding: 0 4px 0 6px;
+}
+
+.btn-submodo-sel {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.38rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #95a5a6;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.btn-submodo-sel img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.btn-submodo-sel:hover {
+    color: #ffffff;
+}
+
+.btn-submodo-sel.ativo {
+    background: linear-gradient(180deg, #1b4f72 0%, #0e2a42 100%);
+    border-color: #00e5ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}
+
+/* Tema roxo do seletor quando está no Modo ValeTech */
+.seletor-submodo-selecao.tema-vt {
+    background: rgba(18, 8, 33, 0.92);
+    border-color: #6b21a8;
+}
+
+.seletor-submodo-selecao.tema-vt > span {
+    color: #c084fc;
+}
+
+.seletor-submodo-selecao.tema-vt .btn-submodo-sel {
+    color: #a78bfa;
+}
+
+.seletor-submodo-selecao.tema-vt .btn-submodo-sel.ativo {
+    background: linear-gradient(180deg, #9333ea 0%, #6b21a8 100%);
+    border-color: #e9d5ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.65);
+}
+
+/* 5. Sala de Combate ValeTech (Moldura + Botão COMEÇAR Roxo) */
+#tela-selecao.modo-valetech:not(.hidden) {
+    border-color: #a855f7;
+    box-shadow:
+        inset 0 0 0 3px #1e0b36,
+        inset 0 0 38px rgba(168, 85, 247, 0.25),
+        12px 12px 0px #000,
+        0 0 34px rgba(168, 85, 247, 0.5);
+}
+
+#tela-selecao.modo-valetech #titulo-tela-selecao {
+    color: #d8b4fe;
+    text-shadow: 2px 2px 0px #000, 0 0 14px rgba(168, 85, 247, 0.75);
+}
+
+#tela-selecao.modo-valetech #btn-comecar-combate-selecao:not(:disabled) {
+    background: linear-gradient(180deg, #3b1663 0%, #1d0b33 100%);
+    border-color: #9333ea;
+    border-bottom-color: #c084fc;
+    color: #e9d5ff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 4px 0 #000,
+        0 0 16px rgba(168, 85, 247, 0.45);
+}
+
+#tela-selecao.modo-valetech #btn-comecar-combate-selecao:hover:not(:disabled) {
+    background: linear-gradient(180deg, #581c87 0%, #2e1065 100%);
+    border-color: #e9d5ff;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 0 #000,
+        0 0 24px rgba(192, 132, 252, 0.82);
+}
+
+/* Card único travado do Cenário Exclusivo bg_valetech.png */
+.arena-exclusiva-valetech-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #1b0b30 0%, #0b0614 100%);
+    border: 2px solid #9333ea;
+    border-radius: 6px;
+    padding: 8px 12px;
+    box-shadow: inset 0 0 16px rgba(168, 85, 247, 0.2), 0 3px 0 #000;
+}
+
+.thumb-exclusiva-vt {
+    position: relative;
+    width: 165px;
+    height: 76px;
+    border-radius: 4px;
+    border: 2px solid #c084fc;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #000;
+}
+
+.thumb-exclusiva-vt img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.tag-fixo-vt {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    font-size: 0.34rem;
+    padding: 2px 5px;
+    background: rgba(14, 6, 26, 0.92);
+    border: 1px solid #c084fc;
+    color: #e9d5ff;
+    border-radius: 3px;
+}
+
+.info-exclusiva-vt {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left;
+}
+
+.info-exclusiva-vt h4 {
+    font-size: 0.5rem;
+    color: #d8b4fe;
+    margin: 0;
+}
+
+.info-exclusiva-vt p {
+    font-family: 'VT323', monospace;
+    font-size: 1.24rem;
+    color: #ede9fe;
+    line-height: 1.15;
+    margin: 0;
+}
+
+/* 6. Batalha ValeTech: 2 slots de ULT */
+#tela-jogo.modo-valetech-batalha #ult-j-3,
+#tela-jogo.modo-valetech-batalha #ult-i-3 {
+    display: none;
+}
+
+/* 7. Cartão de Resultado "Edição ValeTech" na Tela de Fim de Jogo */
+#tela-fim-jogo.modo-valetech-fim:not(.hidden) {
+    border-color: #a855f7;
+    box-shadow:
+        inset 0 0 0 3px #1e0b36,
+        inset 0 0 35px rgba(168, 85, 247, 0.22),
+        12px 12px 0px #000,
+        0 0 32px rgba(168, 85, 247, 0.5);
+}
+
+.card-fim-valetech {
+    width: 1040px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 16px 24px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #210e3b 0%, #0c0617 100%);
+    border: 2px solid #9333ea;
+    border-left: 6px solid #c084fc;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 8px 24px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(168, 85, 247, 0.35);
+    text-align: left;
+}
+
+.box-sprite-fim-vt {
+    width: 136px;
+    height: 154px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 2px solid #c084fc;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.32) 0%, #090412 78%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+}
+
+.box-sprite-fim-vt img {
+    max-width: 100%;
+    max-height: 138px;
+    object-fit: contain;
+    animation: idleEsq 2.5s ease-in-out infinite;
+}
+
+.info-fim-vt {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.topo-tags-fim-vt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tag-edicao-vt {
+    font-size: 0.44rem;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: #3b1663;
+    border: 1px solid #d8b4fe;
+    color: #f3e8ff;
+    letter-spacing: 0.7px;
+}
+
+.tag-arena-vt {
+    font-size: 0.42rem;
+    color: #c084fc;
+}
+
+.info-fim-vt h4 {
+    font-size: 0.78rem;
+    color: #f1c40f;
+    text-shadow: 2px 2px 0 #000;
+    margin: 0;
+}
+
+.info-fim-vt p {
+    font-family: 'VT323', monospace;
+    font-size: 1.32rem;
+    color: #ede9fe;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.rodape-selo-vt {
+    font-size: 0.38rem;
+    color: #a78bfa;
+    letter-spacing: 0.8px;
+    border-top: 1px dashed rgba(192, 132, 252, 0.35);
+    padding-top: 6px;
+}
+
+/* ========================================================= */
+/* 34. CAMPANHA MODERNA CENTRALIZADA & CONQUISTAS NO MENU    */
+/* ========================================================= */
+
+/* 1. Botão interativo de Conquistas na barra da Tela Inicial */
+.item-progresso-menu.btn-conquistas-menu {
+    cursor: pointer;
+    padding: 5px 10px;
+    margin: -5px -10px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: all 0.16s ease;
+}
+
+.item-progresso-menu.btn-conquistas-menu:hover {
+    background: rgba(241, 196, 15, 0.12);
+    border-color: rgba(241, 196, 15, 0.55);
+    box-shadow: 0 0 12px rgba(241, 196, 15, 0.25);
+}
+
+.item-progresso-menu.btn-conquistas-menu:hover .label-prog-menu {
+    color: #ffffff;
+}
+
+/* 2. Modal de Conquistas Moderno (Grade 2x3, Zero Scroll) */
+#modal-conquistas .caixa-conquistas {
+    width: 900px;
+    max-width: 94vw;
+    height: auto;
+    max-height: 640px;
+    padding: 24px 28px;
+    gap: 14px;
+    background: linear-gradient(180deg, #101824 0%, #080d14 100%);
+    border: 2px solid #2b4560;
+    border-top: 4px solid #f1c40f;
+    border-radius: 8px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 14px 36px rgba(0, 0, 0, 0.88),
+        0 0 28px rgba(241, 196, 15, 0.22);
+    transform: scale(var(--escala-arcade));
+    transform-origin: center center;
+}
+
+#modal-conquistas .subtitulo {
+    font-size: 0.96rem;
+    margin: 0 !important;
+}
+
+#modal-conquistas .creditos-criador {
+    font-size: 1.15rem !important;
+    margin: 0 !important;
+    color: #95a5a6;
+}
+
+#lista-conquistas-container.grid-conquistas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px;
+    background: #060a10;
+    border: 1.5px solid #1e3148;
+    border-radius: 6px;
+    overflow-y: auto;
+}
+
+#lista-conquistas-container .card-conquista-item {
+    background: linear-gradient(135deg, #0f1722 0%, #080d14 100%);
+    border: 1.5px solid #22384f;
+    border-radius: 6px;
+    padding: 10px 12px;
+    gap: 12px;
+}
+
+#lista-conquistas-container .card-conquista-item.desbloqueada {
+    border-color: #f1c40f;
+    background: linear-gradient(135deg, rgba(241, 196, 15, 0.14) 0%, #0d1a12 100%);
+    box-shadow: 0 0 14px rgba(241, 196, 15, 0.2);
+}
+
+#lista-conquistas-container .avatar-conquista-boss {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+}
+
+#lista-conquistas-container .titulo-conquista-card {
+    font-size: 0.5rem;
+    line-height: 1.3;
+}
+
+#lista-conquistas-container .desc-conquista-card {
+    font-size: 1.12rem;
+    line-height: 1.12;
+}
+
+#lista-conquistas-container .badge-status-conquista {
+    width: 28px;
+    height: 28px;
+}
+
+#btn-fechar-conquistas {
+    background: linear-gradient(180deg, #1c222b 0%, #10141a 100%);
+    border-color: #4b5968;
+    color: #b8c4d0;
+    margin-top: 2px !important;
+}
+
+#btn-fechar-conquistas:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2a3340 0%, #192029 100%);
+    border-color: #dce4ec;
+    color: #ffffff;
+}
+
+/* 3. Campanha Moderna: Sem lateral, Mapa Ampliado e Centralizado */
+#tela-campanha {
+    padding: 16px 32px;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+/* Remove o painel lateral antigo da Campanha */
+#painel-conquistas-integrado {
+    display: none !important;
+}
+
+/* Cabeçalho compacto alinhado à largura do mapa (1110px) */
+.cabecalho-campanha-moderno {
+    width: 1110px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1.5px dashed rgba(77, 166, 255, 0.28);
+}
+
+.cabecalho-campanha-esq {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cabecalho-campanha-esq .subtitulo {
+    font-size: 0.9rem;
+    margin: 0;
+    text-align: left;
+}
+
+.pill-estrelas-campanha-topo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #070d14;
+    border: 1.5px solid rgba(241, 196, 15, 0.45);
+    padding: 5px 12px;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.pill-estrelas-campanha-topo img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.pill-estrelas-campanha-topo span {
+    font-size: 0.5rem;
+    color: #f1c40f;
+}
+
+#tela-campanha > .creditos-criador {
+    display: none;
+}
+
+#tela-campanha .mapa-campanha-arcade {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 1110px;
+    max-width: 100%;
+    height: auto;
+    gap: 10px;
+    margin: 0 auto;
+}
+
+#tela-campanha .coluna-direita-mapa-campanha {
+    width: 100%;
+    height: auto;
+    gap: 10px;
+}
+
+/* Mapa Ampliado (1110x464 mantém a mesma proporção dos pedestais!) */
+#tela-campanha #grid-fases-campanha {
+    width: 1110px;
+    max-width: 100%;
+    height: 464px;
+    border: 2px solid #2b4560;
+    border-top: 3px solid var(--cor-setor-preview, #4da6ff);
+    border-radius: 8px;
+    box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.82),
+        0 10px 28px rgba(0, 0, 0, 0.8),
+        0 0 22px color-mix(in srgb, var(--cor-setor-preview, #4da6ff) 24%, transparent);
+    transition: border-top-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Pedestais levemente maiores e mais nítidos no mapa ampliado */
+#tela-campanha .node-pedestal-mapa .avatar-container-node,
+#tela-campanha .node-pedestal-mapa .avatar-node-fase {
+    width: 68px;
+    height: 68px;
+}
+
+#tela-campanha .anel-energia-pedestal {
+    width: 106px;
+    height: 48px;
+}
+
+#tela-campanha .placa-info-pedestal {
+    padding: 4px 10px;
+    border-radius: 5px;
+    backdrop-filter: blur(4px);
+}
+
+#tela-campanha .detalhe-estrelas-mapa-inferior {
+    background: rgba(6, 10, 16, 0.88);
+    border: 1px solid rgba(241, 196, 15, 0.45);
+    border-radius: 999px;
+    padding: 4px 16px;
+    backdrop-filter: blur(4px);
+}
+
+/* Dossiê do Setor alinhado exatamente com os 1110px do mapa */
+#tela-campanha #painel-preview-fase {
+    width: 1110px;
+    max-width: 100%;
+    height: 122px;
+    background: linear-gradient(135deg, rgba(14, 22, 34, 0.96) 0%, rgba(7, 11, 17, 0.98) 100%);
+    border: 1.5px solid #22384f;
+    border-left: 5px solid var(--cor-setor-preview, #4da6ff);
+    border-radius: 8px;
+    padding: 9px 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.72);
+}
+
+#tela-campanha .lore-bioma-mapa {
+    font-size: 1.18rem;
+}
+
+/* Rodapé de botões da Campanha */
+#tela-campanha .menu-botoes-campanha {
+    margin-top: 2px;
+    gap: 16px;
+}
+
+#tela-campanha .btn-campanha-opcao {
+    width: 210px;
+    height: 44px;
+    border-radius: 6px;
+}
+
+/* ========================================================= */
+/* 35. SEÇÃO DE RECURSOS & ÁUDIO NO MODAL DE CRÉDITOS        */
+/* ========================================================= */
+
+.bloco-creditos-recursos {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.grid-recursos-creditos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.item-credito-recurso {
+    background: #0a1018;
+    border: 1.5px solid #22384f;
+    border-left: 4px solid #c084fc;
+    padding: 9px 12px;
+    border-radius: 4px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-credito-recurso .cargo-credito {
+    color: #c084fc;
+}
+
+.item-credito-recurso strong {
+    font-family: 'VT323', monospace !important;
+    font-size: 1.26rem;
+    color: #ecf0f1;
+    font-weight: normal;
+    line-height: 1.1;
+}
+
+/* ========================================================= */
+/* 36. ANIMAÇÃO MODERNA DE SCANNER ("?" E "AGUARDANDO")      */
+/* ========================================================= */
+
+/* Variáveis de estado: Standby (padrão) vs Slot Ativo */
+#tela-selecao .preview-lutador-vs.vazio {
+    --cor-slot: #3b5570;
+    --cor-slot-brilho: rgba(77, 166, 255, 0.22);
+    --vel-anel-ext: 24s;
+    --vel-anel-int: 14s;
+}
+
+#tela-selecao.modo-valetech .preview-lutador-vs.vazio {
+    --cor-slot: #7e22ce;
+    --cor-slot-brilho: rgba(168, 85, 247, 0.28);
+}
+
+/* Slot Ativo — Vez do Jogador 1 (Ciano) */
+#tela-selecao:not(.modo-escolha-cpu):not(.modo-escolha-mapa) .preview-lutador-vs.lado-p1.vazio {
+    --cor-slot: #00e5ff;
+    --cor-slot-brilho: rgba(0, 229, 255, 0.5);
+    --vel-anel-ext: 12s;
+    --vel-anel-int: 6s;
+}
+
+/* Slot Ativo — Vez do Oponente / Jogador 2 (Vermelho) */
+#tela-selecao.modo-escolha-cpu .preview-lutador-vs.lado-cpu.vazio {
+    --cor-slot: #ff5252;
+    --cor-slot-brilho: rgba(255, 82, 82, 0.52);
+    --vel-anel-ext: 12s;
+    --vel-anel-int: 6s;
+}
+
+/* Varredura holográfica vertical dentro da área vazia */
+#tela-selecao .preview-lutador-vs.vazio .box-sprite-vs {
+    overflow: hidden;
+}
+
+#tela-selecao .preview-lutador-vs.vazio .box-sprite-vs::before {
+    content: "";
+    position: absolute;
+    left: 10%;
+    width: 80%;
+    height: 46px;
+    top: -50px;
+    background: linear-gradient(180deg, transparent, var(--cor-slot-brilho), transparent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#tela-selecao:not(.modo-escolha-cpu):not(.modo-escolha-mapa) .preview-lutador-vs.lado-p1.vazio .box-sprite-vs::before,
+#tela-selecao.modo-escolha-cpu .preview-lutador-vs.lado-cpu.vazio .box-sprite-vs::before {
+    opacity: 0.45;
+    animation: scanVerticalSlotVS 3.4s ease-in-out infinite;
+}
+
+@keyframes scanVerticalSlotVS {
+    0%   { top: -48px; opacity: 0; }
+    18%  { opacity: 0.45; }
+    82%  { opacity: 0.45; }
+    100% { top: 105%; opacity: 0; }
+}
+
+/* Emblema Circular do "?" (sem pulo, com anéis holográficos) */
+#tela-selecao .preview-lutador-vs.vazio .placeholder-interrogacao {
+    position: relative;
+    z-index: 2;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 3px;
+    font-size: 2.15rem;
+    color: var(--cor-slot);
+    background: radial-gradient(circle, var(--cor-slot-brilho) 0%, transparent 68%);
+    border-radius: 50%;
+    text-shadow: 0 0 14px var(--cor-slot-brilho);
+    animation: respirarEmblemaVS 2.8s ease-in-out infinite;
+}
+
+/* Anel externo tracejado girando */
+#tela-selecao .preview-lutador-vs.vazio .placeholder-interrogacao::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px dashed var(--cor-slot);
+    opacity: 0.55;
+    animation: girarAnelSlotVS var(--vel-anel-ext) linear infinite;
+}
+
+/* Arco interno duplo girando no sentido inverso */
+#tela-selecao .preview-lutador-vs.vazio .placeholder-interrogacao::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--cor-slot);
+    border-bottom-color: var(--cor-slot);
+    opacity: 0.85;
+    box-shadow: 0 0 12px var(--cor-slot-brilho);
+    animation: girarAnelSlotVS var(--vel-anel-int) linear infinite reverse;
+}
+
+@keyframes girarAnelSlotVS {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes respirarEmblemaVS {
+    0%, 100% { opacity: 0.78; transform: scale(0.98); }
+    50%      { opacity: 1;    transform: scale(1.02); }
+}
+
+/* Rodapé "AGUARDANDO..." — Shimmer limpo + barra de scanner no topo */
+#tela-selecao .preview-lutador-vs.vazio .info-lutador-vs {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(77, 166, 255, 0.22);
+}
+
+#tela-selecao .preview-lutador-vs.vazio .info-lutador-vs::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -55%;
+    width: 55%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cor-slot), #ffffff, var(--cor-slot), transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+#tela-selecao:not(.modo-escolha-cpu):not(.modo-escolha-mapa) .preview-lutador-vs.lado-p1.vazio .info-lutador-vs::before,
+#tela-selecao.modo-escolha-cpu .preview-lutador-vs.lado-cpu.vazio .info-lutador-vs::before {
+    opacity: 0.95;
+    animation: deslizarFeixeInfoVS 2.2s ease-in-out infinite;
+}
+
+@keyframes deslizarFeixeInfoVS {
+    0%   { left: -55%; }
+    100% { left: 105%; }
+}
+
+/* Shimmer suave no texto AGUARDANDO... (sem tremer o letter-spacing) */
+#tela-selecao .preview-lutador-vs.vazio .info-lutador-vs h3 {
+    letter-spacing: 0.8px;
+    text-shadow: none;
+    background: linear-gradient(
+        90deg,
+        var(--cor-slot) 0%,
+        var(--cor-slot) 35%,
+        #ffffff 50%,
+        var(--cor-slot) 65%,
+        var(--cor-slot) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shimmerAguardandoVS 2.6s linear infinite;
+}
+
+@keyframes shimmerAguardandoVS {
+    0%   { background-position: 120% 0; }
+    100% { background-position: -100% 0; }
+}
+
+/* Deixa o subtítulo ("Escolha seu Guardião") mais sutil enquanto vazio */
+#tela-selecao .preview-lutador-vs.vazio .info-lutador-vs p {
+    color: #7f8c8d;
+    opacity: 0.9;
+}
+
+/* ========================================================= */
+/* 37. POLIMENTO FINAL: TÍTULOS, MENU, CAMPANHA & VALETECH   */
+/* ========================================================= */
+
+/* 1. Remove a sombra preta dos títulos e aplica a animação neon no Preloader e Início */
+@keyframes brilhoTituloNeon {
+    0%, 100% {
+        text-shadow: 0 0 14px rgba(241, 196, 15, 0.55), 0 0 28px rgba(241, 196, 15, 0.25);
+        transform: scale(1);
+    }
+    50% {
+        text-shadow: 0 0 24px rgba(241, 196, 15, 0.92), 0 0 42px rgba(0, 229, 255, 0.55);
+        transform: scale(1.02);
+    }
+}
+
+.titulo-jogo,
+#tela-preloader .titulo-jogo,
+#tela-inicio .titulo-jogo {
+    text-shadow: 0 0 14px rgba(241, 196, 15, 0.55), 0 0 28px rgba(241, 196, 15, 0.25);
+    animation: brilhoTituloNeon 3s ease-in-out infinite;
+}
+
+/* 2. Aproxima o título "GUARDIÕES DO FLUXO" do ícone à esquerda na tela inicial */
+.coluna-menu-esquerda .cabecalho-menu-inicio {
+    justify-content: flex-start;
+    gap: 16px;
+}
+
+.coluna-menu-esquerda .textos-header-inicio {
+    flex: 0 1 auto;
+    width: auto;
+    align-items: center;
+    margin-left: 2px;
+}
+
+/* 3. Remove as tags "5 SETORES" (Campanha) e "EVENTO" (ValeTech) */
+.badge-campanha-topo,
+.badge-valetech-evento {
+    display: none !important;
+}
+
+/* 4. Alinhamento exato das caixas na Tela de Seleção do Modo ValeTech */
+#tela-selecao.modo-valetech .centro-selecao-vs {
+    height: 392px;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+#tela-selecao.modo-valetech .secao-mapas-box {
+    flex: 1;
+    justify-content: space-between;
+    padding: 12px 14px;
+    gap: 10px;
+}
+
+#tela-selecao.modo-valetech .arena-exclusiva-valetech-box {
+    flex: 1;
+    width: 100%;
+    padding: 12px 16px;
+    gap: 16px;
+    align-items: center;
+}
+
+#tela-selecao.modo-valetech .thumb-exclusiva-vt {
+    width: 215px;
+    height: 120px;
+}
+
+#tela-selecao.modo-valetech .info-exclusiva-vt {
+    gap: 6px;
+}
+
+#tela-selecao.modo-valetech .info-exclusiva-vt h4 {
+    font-size: 0.52rem;
+    color: #d8b4fe;
+    line-height: 1.35;
+}
+
+#tela-selecao.modo-valetech .info-exclusiva-vt p {
+    font-size: 1.2rem;
+    line-height: 1.18;
+    color: #ede9fe;
+}
+
+.sub-destaque-vt {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    color: #c4b5fd;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.sub-destaque-vt strong {
+    font-family: 'VT323', monospace !important;
+    font-size: inherit !important;
+    font-weight: normal;
+    color: #00e5ff;
+}
+
+/* ========================================================= */
+/* 38. ALINHAMENTO UNIFICADO NA TELA DE SELEÇÃO              */
+/* ========================================================= */
+
+#tela-selecao .centro-selecao-vs {
+    height: 392px;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#tela-selecao #lista-guardioes {
+    min-height: 162px;
+    align-items: stretch;
+}
+
+#tela-selecao .card-guardiao {
+    height: 100%;
+    min-height: 162px;
+}
+
+#tela-selecao .secao-mapas-box {
+    flex: 1;
+    justify-content: space-between;
+    padding: 10px 14px;
+    gap: 8px;
+}
+
+#tela-selecao .grid-mapas-selecao {
+    align-items: stretch;
+}
+
+#tela-selecao .card-mapa-selecao {
+    height: 100%;
+    justify-content: space-between;
+}
+
+#tela-selecao .thumb-mapa-wrapper {
+    height: 74px;
+}
+
+#tela-selecao .info-mapa-selecao-ativa {
+    min-height: 34px;
+}
+
+/* ========================================================= */
+/* 39. VITRINE: LORENTZ NO FUNDO E FERNANDES EM DESTAQUE     */
+/* ========================================================= */
+
+/* Lorentz gigante no destaque cinematográfico ao fundo */
+.vitrine-heroi.hero-lorentz {
+    left: 50%;
+    bottom: 120px;
+    height: 495px;
+    z-index: 2;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.42));
+    animation: respirarVitrine 3.6s ease-in-out 1.4s infinite;
+}
+
+/* Fernandes na frente, no centro inferior */
+.vitrine-heroi.hero-fernandes {
+    left: 50%;
+    bottom: 26px;
+    height: 365px;
+    z-index: 7;
+    opacity: 1;
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.58));
+    animation: respirarVitrine 2.8s ease-in-out infinite;
+}
+
+/* ========================================================= */
+/* 40. AVANÇO RÁPIDO DE FEEDBACK & BOTÃO TELA CHEIA          */
+/* ========================================================= */
+
+/* 1. Caixa de Feedback clicável com barra de tempo e aviso */
+#painel-feedback.feedback-pulavel {
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+#painel-feedback.feedback-pulavel:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.55),
+        0 8px 18px rgba(0, 0, 0, 0.85),
+        0 0 16px rgba(255, 255, 255, 0.16);
+}
+
+.barra-tempo-feedback {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.barra-tempo-feedback-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #00e5ff, #f1c40f);
+    animation: drenarTempoFeedback var(--dur-feedback, 4500ms) linear forwards;
+}
+
+#painel-feedback.erro .barra-tempo-feedback-fill {
+    background: linear-gradient(90deg, #ff5252, #f1c40f);
+}
+
+@keyframes drenarTempoFeedback {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+/* 2. Botão Tela Cheia no Menu Inicial (topo direito) */
+.btn-fullscreen-menu {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(20, 34, 53, 0.9) 0%, rgba(10, 17, 27, 0.92) 100%);
+    border: 1.5px solid #2b527a;
+    color: #8cc8ff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.42rem;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #000;
+    transition: all 0.16s ease;
+}
+
+.btn-fullscreen-menu:hover {
+    border-color: #00e5ff;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #000, 0 0 14px rgba(0, 229, 255, 0.45);
+}
+
+.btn-fullscreen-menu svg,
+.btn-fullscreen-arena svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* Botão Tela Cheia na Barra Superior da Arena (ao lado de PAUSA) */
+.btn-icone-topo.btn-fullscreen-arena {
+    color: #5cc4ff;
+    padding: 0 9px;
+}
+
+.btn-icone-topo.btn-fullscreen-arena:hover {
+    color: #ffffff;
+}
+
+.tela-batalha.turno-inimigo-ativo .btn-icone-topo.btn-fullscreen-arena {
+    color: #ff7675;
+}
+
+.tela-batalha.turno-inimigo-ativo .btn-icone-topo.btn-fullscreen-arena:hover {
+    color: #ffffff;
+}
+
+/* ========================================================= */
+/* 41. FULLSCREEN SÓ ÍCONE & SLIDERS TOUCH PARA CELULAR      */
+/* ========================================================= */
+
+.hint-pular-feedback {
+    display: none !important;
+}
+
+.btn-fullscreen-menu {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+}
+
+.btn-fullscreen-menu svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Controles otimizados para o dedo em telas touch */
+@media (pointer: coarse) {
+    input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 10px;
+        margin: 8px 0;
+        padding: 0;
+        background: #060b12;
+        border: 1.5px solid #4da6ff;
+        border-radius: 999px;
+        touch-action: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f1c40f;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 0 12px rgba(241, 196, 15, 0.75), 0 2px 4px #000;
+        cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f1c40f;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 0 12px rgba(241, 196, 15, 0.75), 0 2px 4px #000;
+        cursor: pointer;
+    }
+
+    /* Sliders de áudio em ciano */
+    .input-slider-volume::-webkit-slider-thumb {
+        background: #00e5ff;
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.75), 0 2px 4px #000;
+    }
+
+    .input-slider-volume::-moz-range-thumb {
+        background: #00e5ff;
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.75), 0 2px 4px #000;
+    }
+
+    /* Selects mais confortáveis no toque */
+    select {
+        padding: 6px 8px;
+        font-size: 1.15rem;
+    }
+}
+
+/* ========================================================= */
+/* 42. BOTÃO DE PAUSA SÓ ÍCONE (AZUL -> BRANCO NO HOVER)     */
+/* ========================================================= */
+
+#btn-pausa .label-btn-pausa {
+    display: none;
+}
+
+#btn-pausa,
+.btn-icone-topo.btn-fullscreen-arena {
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    gap: 0;
+}
+
+/* Ícone de pausa azul (#5cc4ff) no turno do jogador */
+#btn-pausa img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) saturate(100%) invert(68%) sepia(61%) saturate(1425%) hue-rotate(175deg) brightness(102%) contrast(101%);
+    transition: filter 0.16s ease;
+}
+
+/* Ícone branco puro no hover */
+#btn-pausa:hover img {
+    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+}
+
+/* Turno do oponente / P2: acompanha o tema vermelho e fica branco no hover */
+.tela-batalha.turno-inimigo-ativo #btn-pausa img {
+    filter: brightness(0) saturate(100%) invert(61%) sepia(56%) saturate(2680%) hue-rotate(324deg) brightness(102%) contrast(102%);
+}
+
+.tela-batalha.turno-inimigo-ativo #btn-pausa:hover img {
+    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+}
+
+/* Centraliza os 5 cards de dublagem (3 em cima + 2 centralizados embaixo) */
+.grid-dublagem-creditos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.grid-dublagem-creditos .card-dublador {
+    flex: 0 1 calc(33.333% - 8px);
+    min-width: 220px;
 }
