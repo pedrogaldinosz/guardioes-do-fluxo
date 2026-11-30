@@ -13,7 +13,7 @@
     <div class="crt-overlay"></div>
     <div id="splash-turno" class="hidden"></div>
 
-    <!-- 0. TELA DE PRELOADER (BOOT DE SISTEMA ARCADE 16-BITS) -->
+    <!-- 0. TELA DE PRELOADER (LIMPA E UNIFICADA) -->
     <div id="tela-preloader" class="tela">
         <div class="preloader-box">
             <div class="emblema-reator-preloader">
@@ -22,33 +22,26 @@
                 <img src="assets/iconejogo.png" alt="Logo" class="icone-preloader-centro">
             </div>
 
-            <span class="subtag-preloader">SISTEMA DE CALIBRAÇÃO DE ŒRSTED • ROM CHECK</span>
-            <h1 class="titulo-jogo titulo-preloader">CARREGANDO ARENA</h1>
+            <h1 class="titulo-jogo titulo-preloader">GUARDIÕES DO FLUXO</h1>
 
             <div class="barra-preloader-moldura">
                 <div id="barra-preloader-fill" class="barra-preloader-fill"></div>
-                <span id="preloader-pct" class="preloader-pct-txt">0%</span>
             </div>
 
             <div class="console-preloader">
                 <span class="led-preloader"></span>
-                <p id="preloader-status-arquivo">Inicializando capacitores de fluxo...</p>
+                <p id="preloader-status-arquivo">Carregando arena...</p>
+                <span id="preloader-pct" class="preloader-pct-txt">0%</span>
             </div>
         </div>
     </div>
 
-    <!-- 1. TELA DE TÍTULO (ATTRACT MODE ARCADE 16-BITS) -->
+    <!-- 1. TELA DE TÍTULO (FOCO NOS HERÓIS E NO LOGO) -->
     <div id="tela-titulo" class="tela hidden">
         <div class="moldura-titulo-arcade">
-            <div class="topo-marquee-arcade">
-                <span class="badge-sistema-arcade">ALPHA VER.</span>
-                <span class="badge-sistema-arcade">SOLO [1P]</span>
-            </div>
-
             <div class="cabecalho-logo-titulo">
-                <span class="subtag-titulo-topo">DUELOS DE ELETROMAGNETISMO</span>
+                <span class="subtag-titulo-topo">ARENA DE ELETROMAGNETISMO</span>
                 <h1 class="titulo-jogo titulo-neon-arcade">GUARDIÕES<br>DO FLUXO</h1>
-                <p class="creditos-criador">Criado por Pedro Galdino</p>
             </div>
             
             <div class="palco-herois-titulo">
@@ -78,26 +71,26 @@
                 <img src="assets/iconejogo.png" alt="Ícone Guardiões do Fluxo" class="icone-jogo-inicio">
             </div>
             <div class="textos-header-inicio">
-                <h1 class="titulo-jogo titulo-neon-arcade">GUARDIÕES<br>DO FLUXO</h1>
+                <h1 class="titulo-jogo titulo-preloader">GUARDIÕES DO FLUXO</h1>
             </div>
         </div>
-
+        
         <div class="menu-botoes menu-botoes-moderno">
             <button id="btn-iniciar" class="btn-retro btn-modulo-menu modulo-duelo">
                 <span class="icone-modulo"><img src="assets/icon_duelo.png" class="img-icone-modulo" alt="Duelo"></span>
-                <span class="titulo-modulo">JOGAR [DUELO]</span>
+                <span class="titulo-modulo">DUELO LIVRE</span>
                 <span class="seta-modulo">▶</span>
             </button>
 
             <button id="btn-campanha" class="btn-retro btn-modulo-menu modulo-campanha">
                 <span class="icone-modulo"><img src="assets/icon_modocampanha.png" class="img-icone-modulo" alt="Campanha"></span>
-                <span class="titulo-modulo">MODO CAMPANHA</span>
+                <span class="titulo-modulo">CAMPANHA</span>
                 <span class="seta-modulo">▶</span>
             </button>
 
             <button id="btn-codex" class="btn-retro btn-modulo-menu modulo-codex">
                 <span class="icone-modulo"><img src="assets/icon_manualdecampo.png" class="img-icone-modulo" alt="Manual"></span>
-                <span class="titulo-modulo">MANUAL DE CAMPO</span>
+                <span class="titulo-modulo">MANUAL</span>
                 <span class="seta-modulo">▶</span>
             </button>
 
@@ -108,17 +101,16 @@
             </button>
         </div>
 
-        <!-- BARRA DE STATUS ABAIXO DOS BOTÕES -->
         <div class="barra-progresso-menu">
             <div class="item-progresso-menu">
                 <img src="assets/icon_estrelas.png" class="icone-prog-menu" alt="Estrelas">
-                <span class="label-prog-menu">ESTRELAS:</span>
+                <span class="label-prog-menu">ESTRELAS</span>
                 <span id="menu-contador-estrelas" class="valor-prog-menu">0 / 15</span>
             </div>
             <div class="divisor-prog-menu"></div>
             <div class="item-progresso-menu">
                 <img src="assets/icon_conquistas.png" class="icone-prog-menu" alt="Conquistas">
-                <span class="label-prog-menu">CONQUISTAS:</span>
+                <span class="label-prog-menu">CONQUISTAS</span>
                 <span id="menu-contador-conquistas" class="valor-prog-menu">0 / 6</span>
             </div>
         </div>
@@ -148,31 +140,125 @@
 
    <!-- TELA DE CONFIGURAÇÕES -->
     <div id="tela-config" class="tela hidden">
-        <h2 class="subtitulo">CONFIGURAÇÕES</h2>
-        <div class="manual-container config-lista-botoes">
-            <div class="manual-secao config-card-item">
-                <h3>EFEITOS SONOROS (SFX)</h3>
-                <button id="btn-toggle-sfx" class="btn-retro btn-config-icone">
-                    <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
-                    <span>SFX: ATIVADO</span>
+        <div class="cabecalho-config">
+            <h2 class="subtitulo">CONFIGURAÇÕES</h2>
+            <p class="creditos-criador">AJUSTES DE ÁUDIO, SISTEMA & CRÉDITOS</p>
+        </div>
+
+        <div class="grid-config-painel">
+            <!-- CARD 1: SFX -->
+            <div class="config-card-moderno card-sfx">
+                <div class="config-card-topo">
+                    <span class="tag-config-cat">ÁUDIO</span>
+                    <h3>EFEITOS SONOROS (SFX)</h3>
+                </div>
+                <div class="config-card-corpo">
+                    <button id="btn-toggle-sfx" class="btn-retro btn-config-icone">
+                        <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
+                        <span>SFX: ATIVADO</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD 2: BGM -->
+            <div class="config-card-moderno card-bgm">
+                <div class="config-card-topo">
+                    <span class="tag-config-cat">ÁUDIO</span>
+                    <h3>MÚSICA DE FUNDO (BGM)</h3>
+                </div>
+                <div class="config-card-corpo">
+                    <button id="btn-toggle-bgm" class="btn-retro btn-config-icone">
+                        <img src="assets/icon_musicon.png" class="icone-btn-config" alt="BGM">
+                        <span>BGM: ATIVADO</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD 3: CRÉDITOS -->
+            <div class="config-card-moderno card-creditos">
+                <div class="config-card-topo">
+                    <span class="tag-config-cat amarelo">EQUIPE</span>
+                    <h3>CRÉDITOS DE PRODUÇÃO</h3>
+                </div>
+                <p class="config-card-desc">Conheça a criação, orientação acadêmica e o elenco de dublagem.</p>
+                <button id="btn-abrir-creditos" class="btn-retro btn-config-icone btn-creditos-destaque" type="button">
+                    <img src="assets/icon_conquistas.png" class="icone-btn-config" alt="Créditos">
+                    <span>VER CRÉDITOS</span>
                 </button>
             </div>
-            <div class="manual-secao config-card-item">
-                <h3>MÚSICA DE FUNDO (BGM)</h3>
-                <button id="btn-toggle-bgm" class="btn-retro btn-config-icone">
-                    <img src="assets/icon_musicon.png" class="icone-btn-config" alt="BGM">
-                    <span>BGM: ATIVADO</span>
-                </button>
-            </div>
-            <div class="manual-secao config-card-item">
-                <h3>DADOS DO JOGO</h3>
-                <button id="btn-reset-progresso" class="btn-retro btn-perigo btn-config-icone">
+
+            <!-- CARD 4: DADOS DO JOGO -->
+            <div class="config-card-moderno card-perigo">
+                <div class="config-card-topo">
+                    <span class="tag-config-cat vermelho">SISTEMA</span>
+                    <h3>DADOS DO JOGO</h3>
+                </div>
+                <p class="config-card-desc">Apaga progresso da Campanha, estrelas, conquistas e módulos RPG.</p>
+                <button id="btn-reset-progresso" class="btn-retro btn-perigo btn-config-icone" type="button">
                     <img src="assets/icon_resetardados.png" class="icone-btn-config" alt="Resetar">
                     <span>RESETAR PROGRESSO</span>
                 </button>
             </div>
         </div>
-        <button id="btn-voltar-config" class="btn-retro btn-pequeno">VOLTAR</button>
+
+        <button id="btn-voltar-config" class="btn-retro btn-secundario btn-pequeno">VOLTAR</button>
+    </div>
+
+    <!-- MODAL DE CRÉDITOS -->
+    <div id="modal-creditos" class="modal-overlay hidden">
+        <div class="modal-conteudo modal-creditos-box">
+            <div class="topo-modal-creditos">
+                <h2>CRÉDITOS DO PROJETO</h2>
+                <p class="sub-modal-creditos">GUARDIÕES DO FLUXO • ARENA DE ELETROMAGNETISMO</p>
+            </div>
+
+            <div class="bloco-creditos-equipe">
+                <div class="item-credito-principal">
+                    <span class="cargo-credito">CRIADOR & DESENVOLVEDOR</span>
+                    <strong>Pedro Cauã Galdino Lima</strong>
+                </div>
+                <div class="item-credito-principal">
+                    <span class="cargo-credito">ORIENTADOR</span>
+                    <strong>Luiz Paulo Fernandes Lima</strong>
+                </div>
+            </div>
+
+            <div class="bloco-creditos-dublagem">
+                <h3 class="titulo-secao-creditos">ELENCO DE DUBLAGEM</h3>
+                <div class="grid-dublagem-creditos">
+                    <div class="card-dublador">
+                        <img src="assets/lorentz.png" alt="Lorentz">
+                        <div>
+                            <span class="nome-personagem-dub">LORENTZ</span>
+                            <span class="nome-dublador">Marcus Soares</span>
+                        </div>
+                    </div>
+                    <div class="card-dublador">
+                        <img src="assets/ampere.png" alt="Ampère">
+                        <div>
+                            <span class="nome-personagem-dub">AMPÈRE</span>
+                            <span class="nome-dublador">Ana Matos</span>
+                        </div>
+                    </div>
+                    <div class="card-dublador">
+                        <img src="assets/wilhelm.png" alt="Wilhelm">
+                        <div>
+                            <span class="nome-personagem-dub">WILHELM</span>
+                            <span class="nome-dublador">Thay Santos</span>
+                        </div>
+                    </div>
+                    <div class="card-dublador">
+                        <img src="assets/ohm.png" alt="Ohm">
+                        <div>
+                            <span class="nome-personagem-dub">OHM</span>
+                            <span class="nome-dublador">Pedro Galdino</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-fechar-creditos" class="btn-retro btn-pequeno" type="button">FECHAR</button>
+        </div>
     </div>
 
     <!-- MODAL DE CONFIRMAÇÃO DE RESET -->
@@ -224,39 +310,35 @@
         </div>
     </div>
 
-    <!-- TELA DE CUTSCENE / DIÁLOGO PRÉ-BATALHA (ESTILO CHAT ARCADE) -->
-    <div id="modal-cutscene" class="tela tela-cutscene-chat hidden">
-        <div class="cabecalho-cutscene">
-            <span id="cutscene-estagio-tag">ESTÁGIO 1 - ARENA DE LORENTZ</span>
+   <!-- TELA DE CUTSCENE / DIÁLOGO PRÉ-BATALHA (VISUAL NOVEL ARCADE) -->
+    <div id="modal-cutscene" class="tela tela-cutscene-vn hidden">
+        <div id="cutscene-bg-arena" class="cutscene-bg-arena"></div>
+        <div class="cutscene-overlay-escuro"></div>
+
+        <div class="cabecalho-cutscene-vn">
+            <span class="badge-cutscene-modo">CAMPANHA</span>
+            <span id="cutscene-estagio-tag">ESTÁGIO 1 - CICLOTRON</span>
         </div>
 
-        <div class="chat-cutscene-container">
-            <!-- BLOCO SUPERIOR: OPONENTE (CHEFE) -->
-            <div id="cutscene-linha-boss" class="mensagem-cutscene boss-msg">
-                <div class="cutscene-speaker direita">
-                    <img id="cutscene-img-boss" src="" alt="Chefe">
-                    <span id="cutscene-nome-boss">CHEFE</span>
-                </div>
-                <div class="caixa-texto-dialogo balao-boss">
-                    <h4 id="cutscene-speaker-boss">CHEFE</h4>
-                    <p id="cutscene-texto-boss"></p>
-                </div>
+        <div class="palco-sprites-vn">
+            <div id="cutscene-lado-player" class="ator-vn lado-esq">
+                <img id="cutscene-img-jogador" src="" alt="Jogador" class="sprite-vn">
             </div>
-
-            <!-- BLOCO INFERIOR: JOGADOR -->
-            <div id="cutscene-linha-player" class="mensagem-cutscene player-msg aguardando">
-                <div class="cutscene-speaker esquerda">
-                    <img id="cutscene-img-jogador" src="" alt="Jogador">
-                    <span id="cutscene-nome-jogador">JOGADOR</span>
-                </div>
-                <div class="caixa-texto-dialogo balao-player">
-                    <h4 id="cutscene-speaker-player">JOGADOR</h4>
-                    <p id="cutscene-texto-player">...</p>
-                </div>
+            <div id="cutscene-lado-boss" class="ator-vn lado-dir">
+                <img id="cutscene-img-boss" src="" alt="Chefe" class="sprite-vn espelhado">
             </div>
         </div>
 
-        <button id="btn-avancar-dialogo" class="btn-retro btn-pequeno" style="align-self: flex-end; margin-top: 4px;">AVANÇAR ▶</button>
+        <div id="cutscene-caixa-dialogo" class="caixa-dialogo-vn falando-boss">
+            <div class="topo-dialogo-vn">
+                <span id="cutscene-speaker-ativo" class="tag-falante-vn">CHEFE</span>
+                <span id="cutscene-progresso-fala" class="progresso-fala-vn">1 / 2</span>
+            </div>
+            <div class="corpo-dialogo-vn">
+                <p id="cutscene-texto-ativo"></p>
+                <button id="btn-avancar-dialogo" class="btn-retro btn-avancar-vn" type="button">AVANÇAR ▶</button>
+            </div>
+        </div>
     </div>
 
     <!-- TOAST DE CONQUISTA DESBLOQUEADA -->
@@ -500,41 +582,45 @@
 
     <!-- MODAL DE PAUSA -->
     <div id="modal-pausa" class="modal-overlay hidden">
-        <div class="modal-conteudo">
-            <h2 id="titulo-modal-pausa">JOGO PAUSADO</h2>
-            
-            <!-- OPÇÕES PRINCIPAIS DA PAUSA -->
-            <div id="menu-pausa-opcoes" class="menu-botoes">
-                <button id="btn-retomar" class="btn-retro">RETOMAR</button>
-                <button id="btn-modal-recomecar" class="btn-retro">RECOMEÇAR</button>
-                <button id="btn-modal-config" class="btn-retro">CONFIGURAÇÕES</button>
-                <button id="btn-modal-sair" class="btn-retro btn-secundario">MENU</button>
+        <div class="modal-conteudo modal-pausa-moderno">
+            <div class="topo-modal-pausa">
+                <h2 id="titulo-modal-pausa">JOGO PAUSADO</h2>
+                <p id="pausa-contexto-duelo" class="pausa-contexto-duelo">DUELO EM ANDAMENTO</p>
             </div>
 
-            <!-- SUBMENU DE CONFIGURAÇÕES NA PAUSA -->
-            <div id="pausa-config-opcoes" class="menu-botoes hidden">
-                <div class="config-card-item">
-                    <h3>EFEITOS SONOROS (SFX)</h3>
-                    <button id="btn-pausa-sfx" class="btn-retro btn-config-icone">
-                        <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
-                        <span>SFX: ATIVADO</span>
-                    </button>
+            <!-- GRADE 2 COLUNAS: AÇÕES + ÁUDIO RÁPIDO -->
+            <div id="menu-pausa-opcoes" class="grid-pausa-moderno">
+                <div class="coluna-pausa-acoes">
+                    <button id="btn-retomar" class="btn-retro btn-pausa-retomar">RETOMAR</button>
+                    <button id="btn-modal-recomecar" class="btn-retro">RECOMEÇAR</button>
+                    <button id="btn-modal-sair" class="btn-retro btn-secundario">SAIR PARA O MENU</button>
                 </div>
-                <div class="config-card-item" style="margin-top: 4px;">
-                    <h3>MÚSICA DE FUNDO (BGM)</h3>
-                    <button id="btn-pausa-bgm" class="btn-retro btn-config-icone">
-                        <img src="assets/icon_musicon.png" class="icone-btn-config" alt="BGM">
-                        <span>BGM: ATIVADO</span>
-                    </button>
+
+                <div id="pausa-config-opcoes" class="coluna-pausa-audio">
+                    <div class="config-card-item">
+                        <h3>EFEITOS (SFX)</h3>
+                        <button id="btn-pausa-sfx" class="btn-retro btn-config-icone">
+                            <img src="assets/icon_sfxon.png" class="icone-btn-config" alt="SFX">
+                            <span>SFX: ATIVADO</span>
+                        </button>
+                    </div>
+                    <div class="config-card-item">
+                        <h3>MÚSICA (BGM)</h3>
+                        <button id="btn-pausa-bgm" class="btn-retro btn-config-icone">
+                            <img src="assets/icon_musicon.png" class="icone-btn-config" alt="BGM">
+                            <span>BGM: ATIVADO</span>
+                        </button>
+                    </div>
                 </div>
-                <button id="btn-voltar-pausa-config" class="btn-retro btn-secundario" style="margin-top: 8px;">VOLTAR</button>
             </div>
 
             <!-- CONFIRMAÇÃO DE SAÍDA -->
             <div id="confirmacao-sair" class="menu-botoes hidden">
-                <p style="font-size: 1.15rem; color: #e74c3c; font-family: 'VT323', monospace;">Deseja sair? O progresso da partida será perdido.</p>
-                <button id="btn-confirma-sair-sim" class="btn-retro btn-perigo">SIM, SAIR</button>
-                <button id="btn-confirma-sair-nao" class="btn-retro">CANCELAR</button>
+                <p class="texto-aviso-modal">Deseja sair? O progresso da partida será perdido.</p>
+                <div class="botoes-confirm-modal">
+                    <button id="btn-confirma-sair-sim" class="btn-retro btn-perigo">SAIR</button>
+                    <button id="btn-confirma-sair-nao" class="btn-retro">CANCELAR</button>
+                </div>
             </div>
         </div>
     </div>

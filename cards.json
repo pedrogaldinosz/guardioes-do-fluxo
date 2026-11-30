@@ -24,7 +24,7 @@
     "id": "wilhelm",
     "nome": "Wilhelm",
     "classe": "Polarizador (Controle)",
-    "pv": 85,
+    "pv": 95,
     "retrato": "assets/wilhelm.png"
   },
   {
@@ -38,7 +38,7 @@
     "id": "fernandes",
     "nome": "Fernandes",
     "classe": "Estrategista (Defesa)",
-    "pv": 120,
+    "pv": 110,
     "retrato": "assets/fernandes.png"
   }
 ]

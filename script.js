@@ -103,7 +103,7 @@ function mostrarApenasTela(idTelaAlvo) {
         setTimeout(() => {
             if (barraFill) barraFill.style.width = '100%';
             if (txtPct) txtPct.innerText = '100%';
-            if (txtArquivo) txtArquivo.innerText = "Capacitores em 100% — Pulso de Œrsted estabilizado!";
+            if (txtArquivo) txtArquivo.innerText = "Arena pronta!";
 
             setTimeout(() => {
                 telaPreloader.classList.add('preloader-fade-out');
@@ -122,7 +122,7 @@ function mostrarApenasTela(idTelaAlvo) {
         if (txtPct) txtPct.innerText = `${pct}%`;
         if (txtArquivo) {
             const nomeCurto = caminho.split('/').pop();
-            txtArquivo.innerText = `Carregando módulo: ${nomeCurto} (${carregados}/${total})`;
+            txtArquivo.innerText = `Carregando (${carregados}/${total})...`;
         }
 
         if (carregados >= total) {
@@ -198,7 +198,7 @@ const estagiosCampanha = {
         campoB: 3,
         sentido: "entrando",
         corTema: "#00e5ff",
-        overlayCor: "rgba(0, 180, 255, 0.10)",
+        overlayCor: "rgba(0, 180, 255, 0.05)",
         clima: "ions",
         efeitoTitulo: "VÁCUO DE ACELERAÇÃO",
         efeitoResumo: "Bônus: +15% Dano Básico | Penalidade: -15% Escudos",
@@ -212,8 +212,8 @@ const estagiosCampanha = {
         lore: "Enormes turbinas giram no coração energético da cidade. Aqui o campo magnético emerge do solo com força ampliada.",
         campoB: 4,
         sentido: "saindo",
-        corTema: "#f1c40f",
-        overlayCor: "rgba(241, 196, 15, 0.10)",
+        corTema: "#2ecc71",
+        overlayCor: "rgba(46, 204, 113, 0.05)",
         clima: "fluxo",
         efeitoTitulo: "CORRENTES DE FOUCAULT",
         efeitoResumo: "Bônus: +1 EN/turno | Penalidade: Descanso cura só 6 PV",
@@ -228,7 +228,7 @@ const estagiosCampanha = {
         campoB: 5,
         sentido: "entrando",
         corTema: "#ff5252",
-        overlayCor: "rgba(255, 60, 60, 0.12)",
+        overlayCor: "rgba(255, 60, 60, 0.05)",
         clima: "forja",
         efeitoTitulo: "CALOR DE CURIE & FERRO",
         efeitoResumo: "Bônus: +15% Escudos | Penalidade: -4 PV ao usar ULT",
@@ -242,8 +242,8 @@ const estagiosCampanha = {
         lore: "No topo gelado da cidade, o frio criogênico cria supercondutividade nas bobinas, mas congela circuitos instáveis.",
         campoB: 3,
         sentido: "saindo",
-        corTema: "#18ffff",
-        overlayCor: "rgba(24, 255, 255, 0.14)",
+        corTema: "#f1c40f",
+        overlayCor: "rgba(24, 255, 255, 0.05)",
         clima: "aurora",
         efeitoTitulo: "FRIO SUPERCONDUTOR (0 Ω)",
         efeitoResumo: "Bônus: -1 EN Custo | Penalidade: -1 EN/turno e -4 PV ao errar",
@@ -258,7 +258,7 @@ const estagiosCampanha = {
         campoB: 6,
         sentido: "entrando",
         corTema: "#e040fb",
-        overlayCor: "rgba(224, 64, 251, 0.14)",
+        overlayCor: "rgba(224, 64, 251, 0.05)",
         clima: "plasma",
         efeitoTitulo: "TEMPESTADE DE PLASMA",
         efeitoResumo: "Bônus: +20% Dano ULT | Penalidade: -6 PV ao errar previsão",
@@ -343,18 +343,24 @@ const btnPausaBgm = document.getElementById('btn-pausa-bgm');
 
 function atualizarBotoesAudioUI() {
     const iconeSfx = audioManager.somAtivado ? "assets/icon_sfxon.png" : "assets/icon_sfxoff.png";
-    const textoSfx = audioManager.somAtivado ? "SFX: ATIVADO" : "SFX: DESATIVADO";
-    const htmlSfx = `<img src="${iconeSfx}" class="icone-btn-config" alt="SFX"><span>${textoSfx}</span>`;
+    const htmlSfx = `<img src="${iconeSfx}" class="icone-btn-config" alt="SFX">`;
 
     const iconeBgm = audioManager.musicaAtivada ? "assets/icon_musicon.png" : "assets/icon_musicoff.png";
-    const textoBgm = audioManager.musicaAtivada ? "BGM: ATIVADO" : "BGM: DESATIVADO";
-    const htmlBgm = `<img src="${iconeBgm}" class="icone-btn-config" alt="BGM"><span>${textoBgm}</span>`;
+    const htmlBgm = `<img src="${iconeBgm}" class="icone-btn-config" alt="BGM">`;
 
-    if (btnToggleSfx) btnToggleSfx.innerHTML = htmlSfx;
-    if (btnPausaSfx) btnPausaSfx.innerHTML = htmlSfx;
+    [btnToggleSfx, btnPausaSfx].forEach(btn => {
+        if (!btn) return;
+        btn.innerHTML = htmlSfx;
+        btn.title = audioManager.somAtivado ? "Silenciar SFX" : "Ativar SFX";
+        btn.classList.toggle('mutado', !audioManager.somAtivado);
+    });
 
-    if (btnToggleBgm) btnToggleBgm.innerHTML = htmlBgm;
-    if (btnPausaBgm) btnPausaBgm.innerHTML = htmlBgm;
+    [btnToggleBgm, btnPausaBgm].forEach(btn => {
+        if (!btn) return;
+        btn.innerHTML = htmlBgm;
+        btn.title = audioManager.musicaAtivada ? "Silenciar BGM" : "Ativar BGM";
+        btn.classList.toggle('mutado', !audioManager.musicaAtivada);
+    });
 }
 
 function alternarSfxGlobal() {
@@ -497,7 +503,10 @@ function atualizarPainelLateralVS(lado, guardiao, animar = false) {
     imgEl.classList.remove('hidden');
     nomeEl.innerText = guardiao.nome.toUpperCase();
     const bonusPvLat = window.obterBonusUpgradeGuardiao ? window.obterBonusUpgradeGuardiao(guardiao.id).pvExtra : 0;
-    classeEl.innerHTML = `${guardiao.classe} | <img src="assets/pv.png" class="icone-hud" alt="PV"> PV: ${guardiao.pv + bonusPvLat}`;
+    classeEl.innerHTML = `
+        <span class="vs-pill-classe">${guardiao.classe}</span>
+        <span class="vs-pill-pv"><img src="assets/pv.png" class="icone-hud" alt="PV"> ${guardiao.pv + bonusPvLat} PV</span>
+    `;
 
     if (animar) {
         const classeAnim = isP1 ? 'anim-selecao-p1' : 'anim-selecao-cpu';
@@ -555,20 +564,19 @@ function atualizarInterfaceCardsEMapas() {
     }
 
     if (instrucaoEl) {
-        if (!guardiaoSelecionadoP1) {
-            instrucaoEl.innerText = "1. ESCOLHA O SEU GUARDIÃO (AZUL)";
-            instrucaoEl.style.color = "#4da6ff";
-        } else if (!guardiaoSelecionadoCPU) {
-            instrucaoEl.innerText = "2. VEZ DO OPONENTE: ESCOLHA O INIMIGO (VERMELHO)";
-            instrucaoEl.style.color = "#ff6b6b";
-        } else if (!mapaSelecionadoLivre) {
-            instrucaoEl.innerText = "3. ESCOLHA UM DOS 5 MAPAS DA ARENA";
-            instrucaoEl.style.color = "#f1c40f";
-        } else {
-            const nomeArena = estagiosCampanha[mapaSelecionadoLivre]?.nomeCurto.toUpperCase() || "ARENA";
-            instrucaoEl.innerText = `PRONTO! (${guardiaoSelecionadoP1.nome.toUpperCase()} VS ${guardiaoSelecionadoCPU.nome.toUpperCase()} • ${nomeArena}) — CLIQUE EM COMEÇAR!`;
-            instrucaoEl.style.color = "#2ecc71";
-        }
+        const s1 = guardiaoSelecionadoP1 ? 'feito' : 'ativo';
+        const s2 = guardiaoSelecionadoCPU ? 'feito' : (guardiaoSelecionadoP1 ? 'ativo' : '');
+        const s3 = mapaSelecionadoLivre ? 'feito' : ((guardiaoSelecionadoP1 && guardiaoSelecionadoCPU) ? 'ativo' : '');
+
+        instrucaoEl.innerHTML = `
+            <div class="stepper-selecao">
+                <span class="step-item ${s1}"><i>1</i> ${guardiaoSelecionadoP1 ? guardiaoSelecionadoP1.nome.toUpperCase() : 'SEU GUARDIÃO'}</span>
+                <span class="step-sep"></span>
+                <span class="step-item ${s2}"><i>2</i> ${guardiaoSelecionadoCPU ? guardiaoSelecionadoCPU.nome.toUpperCase() : 'OPONENTE'}</span>
+                <span class="step-sep"></span>
+                <span class="step-item ${s3}"><i>3</i> ${mapaSelecionadoLivre ? estagiosCampanha[mapaSelecionadoLivre].nomeCurto.toUpperCase() : 'ARENA'}</span>
+            </div>
+        `;
     }
 
     const idBossCampanha = modoCampanhaAtivo ? ordemChefesCampanha[faseAtualCampanha - 1] : null;
@@ -634,27 +642,52 @@ function atualizarInterfaceCardsEMapas() {
     if (secaoMapas && listaMapas) {
         const tituloMapas = secaoMapas.querySelector('.titulo-secao-mapas');
         if (modoCampanhaAtivo) {
-            secaoMapas.classList.remove('aguardando-lutadores');
-            secaoMapas.classList.add('pronto-para-mapa');
-            if (tituloMapas) tituloMapas.innerText = `ARENA DA FASE 0${faseAtualCampanha}: ${estagiosCampanha[faseAtualCampanha].nomeCurto.toUpperCase()}`;
-        } else if (guardiaoSelecionadoP1 && guardiaoSelecionadoCPU) {
-            secaoMapas.classList.remove('aguardando-lutadores');
-            secaoMapas.classList.add('pronto-para-mapa');
-            if (tituloMapas) tituloMapas.innerText = "3. SELECIONE A ARENA DE BATALHA";
-        } else {
-            secaoMapas.classList.add('aguardando-lutadores');
-            secaoMapas.classList.remove('pronto-para-mapa');
-            if (tituloMapas) tituloMapas.innerText = "SELECIONE OS LUTADORES PRIMEIRO";
-        }
+    secaoMapas.classList.remove('aguardando-lutadores');
+    secaoMapas.classList.add('pronto-para-mapa');
+    if (tituloMapas) tituloMapas.innerText = `ARENA • ${estagiosCampanha[faseAtualCampanha].nomeCurto.toUpperCase()}`;
+} else if (guardiaoSelecionadoP1 && guardiaoSelecionadoCPU) {
+    secaoMapas.classList.remove('aguardando-lutadores');
+    secaoMapas.classList.add('pronto-para-mapa');
+    if (tituloMapas) tituloMapas.innerText = "ESCOLHA A ARENA";
+} else {
+    secaoMapas.classList.add('aguardando-lutadores');
+    secaoMapas.classList.remove('pronto-para-mapa');
+    if (tituloMapas) tituloMapas.innerText = "ARENAS";
+}
 
         listaMapas.innerHTML = '';
         for (let m = 1; m <= 5; m++) {
+            let barraInfoMapa = document.getElementById('info-mapa-selecao-ativa');
+        if (!barraInfoMapa) {
+            barraInfoMapa = document.createElement('div');
+            barraInfoMapa.id = 'info-mapa-selecao-ativa';
+            barraInfoMapa.className = 'info-mapa-selecao-ativa';
+            secaoMapas.appendChild(barraInfoMapa);
+        }
+        const mapaAtivoNum = modoCampanhaAtivo ? faseAtualCampanha : mapaSelecionadoLivre;
+        const dadosAtivo = mapaAtivoNum ? estagiosCampanha[mapaAtivoNum] : null;
+        if (dadosAtivo) {
+            const simbAtivo = dadosAtivo.sentido === 'entrando' ? '⊗ Entrando' : '⊙ Saindo';
+            barraInfoMapa.style.borderColor = dadosAtivo.corTema;
+            barraInfoMapa.innerHTML = `
+                <strong style="color:${dadosAtivo.corTema};">${dadosAtivo.efeitoTitulo} • B = ${dadosAtivo.campoB} T (${simbAtivo})</strong>
+                <span>${dadosAtivo.efeitoResumo}</span>
+            `;
+        } else {
+            barraInfoMapa.style.borderColor = '#22384f';
+            barraInfoMapa.innerHTML = `
+                <strong style="color:#95a5a6;">CONDIÇÃO DA ARENA</strong>
+                <span>Selecione uma arena para visualizar os detalhes técnicos.</span>
+            `;
+        }
             const dadosMapa = estagiosCampanha[m];
             const cardMapa = document.createElement('div');
             const isMapaAtivo = modoCampanhaAtivo ? (m === faseAtualCampanha) : (mapaSelecionadoLivre === m);
             const bloqueadoNoArcade = modoCampanhaAtivo && (m !== faseAtualCampanha);
 
             cardMapa.className = `card-mapa-selecao ${isMapaAtivo ? 'mapa-selecionado' : ''} ${bloqueadoNoArcade ? 'mapa-bloqueado-arcade' : ''}`;
+            const simboloMapa = dadosMapa.sentido === 'entrando' ? '⊗' : '⊙';
+            cardMapa.style.setProperty('--cor-mapa', dadosMapa.corTema);
             cardMapa.innerHTML = `
                 <div class="thumb-mapa-wrapper">
                     <img src="${dadosMapa.bg}" alt="${dadosMapa.nomeCurto}" class="img-thumb-mapa">
@@ -693,28 +726,24 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
 
     if (telaSelecao) telaSelecao.classList.add('hidden');
 
-    document.getElementById('cutscene-img-boss').src = boss.retrato;
-    document.getElementById('cutscene-nome-boss').innerText = boss.nome.toUpperCase();
-    document.getElementById('cutscene-speaker-boss').innerText = `${boss.nome.toUpperCase()} (OPONENTE):`;
-
-    document.getElementById('cutscene-img-jogador').src = jogador.retrato;
-    document.getElementById('cutscene-nome-jogador').innerText = jogador.nome.toUpperCase();
-    document.getElementById('cutscene-speaker-player').innerText = `${jogador.nome.toUpperCase()} (VOCÊ):`;
-
     const biomaCutscene = estagiosCampanha[numeroFase] || estagiosCampanha[1];
-    document.getElementById('cutscene-estagio-tag').innerText = `${biomaCutscene.setor} (${biomaCutscene.subtitulo.toUpperCase()})`;
+    const bgEl = document.getElementById('cutscene-bg-arena');
+    if (bgEl) bgEl.style.backgroundImage = `url('${biomaCutscene.bg}')`;
 
-    const linhaBoss = document.getElementById('cutscene-linha-boss');
-    const linhaPlayer = document.getElementById('cutscene-linha-player');
-    const textoBoss = document.getElementById('cutscene-texto-boss');
-    const textoPlayer = document.getElementById('cutscene-texto-player');
+    document.getElementById('cutscene-estagio-tag').innerText = `${biomaCutscene.setor} • ${biomaCutscene.subtitulo.toUpperCase()}`;
+
+    const imgJogador = document.getElementById('cutscene-img-jogador');
+    const imgBoss = document.getElementById('cutscene-img-boss');
+    if (imgJogador) imgJogador.src = `assets/${jogador.id}_body.png`;
+    if (imgBoss) imgBoss.src = `assets/${boss.id}_body.png`;
+
+    const ladoPlayer = document.getElementById('cutscene-lado-player');
+    const ladoBoss = document.getElementById('cutscene-lado-boss');
+    const caixaDialogo = document.getElementById('cutscene-caixa-dialogo');
+    const tagFalante = document.getElementById('cutscene-speaker-ativo');
+    const txtProgresso = document.getElementById('cutscene-progresso-fala');
+    const textoAtivo = document.getElementById('cutscene-texto-ativo');
     const btnAvancar = document.getElementById('btn-avancar-dialogo');
-
-    textoBoss.textContent = "";
-    textoPlayer.textContent = "...";
-    if (linhaBoss) linhaBoss.classList.remove('aguardando');
-    if (linhaPlayer) linhaPlayer.classList.add('aguardando');
-    if (btnAvancar) btnAvancar.innerHTML = `AVANÇAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`;
 
     let indiceFala = 0;
 
@@ -723,20 +752,39 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
         if (audioManager.pararDublagem) audioManager.pararDublagem();
 
         const falaAtual = dialogos[indiceFala];
-        const elementoAlvo = (falaAtual.quem === 'boss') ? textoBoss : textoPlayer;
+        const isBoss = falaAtual.quem === 'boss';
+        const ultimaFala = indiceFala === dialogos.length - 1;
 
-        if (falaAtual.quem === 'player') {
-            if (linhaPlayer) linhaPlayer.classList.remove('aguardando');
-            if (btnAvancar) btnAvancar.innerHTML = `LUTAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`;
-        } else {
-            if (linhaBoss) linhaBoss.classList.remove('aguardando');
+        if (ladoBoss) ladoBoss.classList.toggle('falando', isBoss);
+        if (ladoPlayer) ladoPlayer.classList.toggle('falando', !isBoss);
+
+        if (caixaDialogo) {
+            caixaDialogo.classList.toggle('falando-boss', isBoss);
+            caixaDialogo.classList.toggle('falando-player', !isBoss);
+        }
+
+        if (tagFalante) {
+            tagFalante.innerText = isBoss
+                ? `${boss.nome.toUpperCase()} • OPONENTE`
+                : `${jogador.nome.toUpperCase()} • VOCÊ`;
+        }
+
+        if (txtProgresso) txtProgresso.innerText = `${indiceFala + 1} / ${dialogos.length}`;
+
+        if (btnAvancar) {
+            btnAvancar.innerHTML = ultimaFala
+                ? `LUTAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`
+                : `AVANÇAR <img src="assets/icone_seta.png" class="icone-seta-ui" alt=">">`;
+        }
+
+        if (isBoss) {
             const idsComVozInicio = ['ampere', 'wilhelm', 'ohm', 'lorentz'];
             if (idsComVozInicio.includes(boss.id) && audioManager.tocarDublagem) {
                 audioManager.tocarDublagem(`${boss.id}_iniciofase`);
             }
         }
 
-        elementoAlvo.textContent = "";
+        textoAtivo.textContent = "";
         let charIndex = 0;
         let textoAcumulado = "";
         digitandoCutsceneAtivo = true;
@@ -745,7 +793,7 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
             if (charIndex < falaAtual.fala.length) {
                 const letra = falaAtual.fala.charAt(charIndex);
                 textoAcumulado += letra;
-                elementoAlvo.textContent = textoAcumulado;
+                textoAtivo.textContent = textoAcumulado;
                 if (charIndex % 2 === 0 && letra !== ' ' && audioManager.tocarBlipTexto) {
                     audioManager.tocarBlipTexto(falaAtual.quem);
                 }
@@ -755,7 +803,7 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
                 timerTypewriterCutscene = null;
                 digitandoCutsceneAtivo = false;
             }
-        }, 25);
+        }, 24);
     };
 
     renderizarFalaComTypewriter();
@@ -764,12 +812,11 @@ function iniciarCutsceneCampanha(numeroFase, jogador, boss, callbackFim) {
     btnAvancar.onclick = () => {
         audioManager.tocarClique();
         const falaAtual = dialogos[indiceFala];
-        const elementoAlvo = (falaAtual.quem === 'boss') ? textoBoss : textoPlayer;
 
         if (digitandoCutsceneAtivo) {
             if (timerTypewriterCutscene) clearInterval(timerTypewriterCutscene);
             timerTypewriterCutscene = null;
-            elementoAlvo.textContent = falaAtual.fala;
+            textoAtivo.textContent = falaAtual.fala;
             digitandoCutsceneAtivo = false;
             return;
         }
@@ -874,6 +921,42 @@ function adicionarLog(mensagem, tipo = 'neutro') {
     logContainer.scrollTop = logContainer.scrollHeight;
 }
 
+function atualizarCardArenaBatalha(bioma) {
+    if (!telaJogo || !bioma) return;
+    let card = document.getElementById('painel-info-arena-batalha');
+    if (!card) {
+        card = document.createElement('div');
+        card.id = 'painel-info-arena-batalha';
+        card.className = 'painel-arena-batalha-fixo';
+        telaJogo.appendChild(card);
+    }
+
+    const partes = (bioma.efeitoResumo || "").split('|');
+    const txtBonus = (partes[0] || "").replace(/Bônus:\s*/i, '').trim();
+    const txtNerf = (partes[1] || "").replace(/Penalidade:\s*/i, '').trim();
+    const simb = bioma.sentido === 'entrando' ? '⊗ Entrando' : '⊙ Saindo';
+
+    card.style.borderColor = bioma.corTema;
+    card.innerHTML = `
+        <div class="arena-card-topo">
+            <span class="arena-card-tag" style="color:${bioma.corTema}; border-color:${bioma.corTema};">ARENA ATIVA</span>
+            <span class="arena-card-nome">${bioma.nomeCurto.toUpperCase()}</span>
+        </div>
+        <div class="arena-card-campo">
+            <span>Campo Magnético</span>
+            <strong style="color:${bioma.corTema};">B = ${bioma.campoB} T (${simb})</strong>
+        </div>
+        <div class="arena-card-efeito bonus">
+            <i>BÔNUS</i>
+            <span>${txtBonus}</span>
+        </div>
+        <div class="arena-card-efeito nerf">
+            <i>PENALIDADE</i>
+            <span>${txtNerf}</span>
+        </div>
+    `;
+}
+
 function iniciarBatalha(guardiaoEscolhido) {
     limparTimersBatalha();
     definirEstadoPausa(false);
@@ -911,6 +994,7 @@ function iniciarBatalha(guardiaoEscolhido) {
     arenaAtual.campoB = bioma.campoB;
     arenaAtual.sentido = bioma.sentido;
     inicializarClimaBioma();
+    atualizarCardArenaBatalha(bioma);
 
     const setElementText = (id, text) => {
         const el = document.getElementById(id);
@@ -1546,16 +1630,16 @@ function escolherAcaoFaraday(tipo) {
         containerParams.innerHTML = `
             <div class="parametro-fisica" style="padding: 8px;">
                 <p style="font-size: 1.15rem; color: #2ecc71;">Barreira de Lenz Máxima</p>
-                <p style="font-size: 1.05rem; color: #aaa;">Bloqueia 65% do dano inimigo e induz +1 de Foco (ULT).</p>
+                <p style="font-size: 1.05rem; color: #aaa;">Bloqueia 55% do dano inimigo e induz +1 de Foco (ULT).</p>
             </div>
         `;
-        validarEN(2);
+        validarEN(3);
         atualizarSimuladorTelemetria(
             85,
             "BARREIRA",
             "#2ecc71",
             "Lei de Lenz: Corrente Oposta Máxima",
-            "Mitigação: 65% + Ganha +1 Carga de ULT"
+            "Mitigação: 55% + Ganha +1 Carga de ULT"
         );
     }
 }
@@ -2396,8 +2480,8 @@ if (btnConfirmar) {
             }
 
             const enAtual = parseInt(document.getElementById('en-jogador').innerText, 10);
-            document.getElementById('en-jogador').innerText = Math.max(0, enAtual - 2);
-            protecaoJogador = 0.65;
+            document.getElementById('en-jogador').innerText = Math.max(0, enAtual - 3);
+            protecaoJogador = 0.55;
 
             const focoAtual = parseInt(document.getElementById('foco-jogador').innerText, 10) || 0;
             if (focoAtual < 3) document.getElementById('foco-jogador').innerText = focoAtual + 1;
@@ -2501,7 +2585,7 @@ function calcularEletroima(n, i, nucleo) {
 }
 
 function calcularBussolaWilhelm(agu) {
-    const custo = agu * 2 + 1;
+    const custo = agu === 3 ? 6 : (agu * 2 + 1);
     const bonusCrit = agu === 3 ? 3 : 0;
     const dano = Math.min(25, Math.round(9 + (agu * 4) + (arenaAtual.campoB * 0.5) + bonusCrit));
     return { dano, custo };
@@ -2665,27 +2749,36 @@ function verificarFimDeJogo() {
                         : "Meu circuito entrou em colapso diante da sobrecarga... Preciso recalibrar meus parâmetros e tentar novamente!";
 
                     if (mensagemFim) {
+                        const biomaDerrota = estagiosCampanha[faseAtualCampanha] || estagiosCampanha[1];
+                        const spriteDestaque = FalanteFim ? `assets/${FalanteFim.id}_body.png` : "";
                         mensagemFim.innerHTML = `
-                            <div class="resumo-vitoria-campanha">
-                                <div class="palco-cutscene palco-cutscene-fim">
-                                    <div class="cutscene-speaker ${isFaseAmpere ? 'direita' : 'esquerda'}">
-                                        <img src="${retratoExibido}" alt="${nomeExibido}" class="avatar-derrotado-cutscene">
-                                        <span>${nomeExibido}</span>
+                            <div class="card-fim-campanha derrota" style="--cor-setor-fim: #e74c3c;">
+                                <div class="box-sprite-fim-campanha">
+                                    <img src="${spriteDestaque}" alt="${nomeExibido}">
+                                    <span>${nomeExibido}</span>
+                                </div>
+                                <div class="corpo-fim-campanha">
+                                    <div class="topo-fim-campanha">
+                                        <span class="tag-setor-fim">SETOR 0${faseAtualCampanha} • ${biomaDerrota.nomeCurto.toUpperCase()}</span>
+                                        <span class="pill-status-derrota">CIRCUITO EM SOBRECARGA</span>
                                     </div>
-                                    <div class="caixa-texto-dialogo balao-boss">
-                                        <h4>${tituloBalao}</h4>
-                                        <p id="texto-fim-typewriter"></p>
+                                    <div class="dialogo-fim-campanha">
+                                        <img src="${retratoExibido}" alt="${nomeExibido}" class="avatar-dialogo-fim">
+                                        <div class="texto-dialogo-fim">
+                                            <h4>${tituloBalao}</h4>
+                                            <p id="texto-fim-typewriter"></p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         `;
                         if (audioManager.tocarDublagem && inimigoAtual) {
-                                if (inimigoAtual.id === 'ampere') {
-                                    audioManager.tocarDublagem('ampere_vitoriafase');
-                                } else if (['lorentz', 'wilhelm'].includes(inimigoAtual.id)) {
-                                    audioManager.tocarDublagem(`${inimigoAtual.id}_vitoriafase`);
-                                }
+                            if (inimigoAtual.id === 'ampere') {
+                                audioManager.tocarDublagem('ampere_vitoriafase');
+                            } else if (['lorentz', 'wilhelm'].includes(inimigoAtual.id)) {
+                                audioManager.tocarDublagem(`${inimigoAtual.id}_vitoriafase`);
                             }
+                        }
                         iniciarTypewriterFim(falaQueda);
                     }
                 } else if (mensagemFim) {
@@ -2759,13 +2852,6 @@ function verificarFimDeJogo() {
                                             <img src="${spriteHeroi}" alt="${nomeHeroi}">
                                             <span>${nomeHeroi}</span>
                                         </div>
-                                        <div class="banner-desbloqueio-fernandes">
-                                        <img src="assets/fernandes.png" alt="Fernandes">
-                                        <div>
-                                            <h5>NOVO GUARDIÃO DESBLOQUEADO: FERNANDES!</h5>
-                                            <p>O Mestre do Campo Elétrico (120 PV) agora está disponível na Sala de Combate e no Manual de Campo!</p>
-                                        </div>
-                                    </div>
                                         <div class="texto-narrativa-epilogo">
                                             <div>
                                                 <h4>EPÍLOGO: O PULSO ESTABILIZADO</h4>
@@ -2776,6 +2862,13 @@ function verificarFimDeJogo() {
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="banner-desbloqueio-fernandes">
+                                        <img src="assets/fernandes.png" alt="Fernandes">
+                                        <div>
+                                            <h5>NOVO GUARDIÃO DESBLOQUEADO: FERNANDES!</h5>
+                                            <p>O Estrategista agora está disponível na Sala de Combate e no Manual de Campo!</p>
+                                        </div>
+                                    </div>
                                 </div>
                             `;
                             if (audioManager.tocarDublagem) {
@@ -2784,24 +2877,31 @@ function verificarFimDeJogo() {
                             iniciarTypewriterFim(textoEpilogo);
                         }
                     } else {
-                        const estrelasHTML = `
-                            <div class="status-estrelas-fase estrelas-fim-cutscene">
-                                ${gerarEstrelasImgHTML(estrelas, 'estrela-png-fim')}
-                            </div>
-                        `;
+                        const nomeHeroi = jogadorAtual ? jogadorAtual.nome.toUpperCase() : "GUARDIÃO";
+                        const spriteHeroi = jogadorAtual ? `assets/${jogadorAtual.id}_body_atk.png` : "";
+                        const corSetor = (dadosBioma && dadosBioma.corTema) || "#2ecc71";
+                        const nomeSetor = (dadosBioma && dadosBioma.nomeCurto) ? dadosBioma.nomeCurto.toUpperCase() : `FASE 0${faseAtualCampanha}`;
 
                         if (mensagemFim) {
                             mensagemFim.innerHTML = `
-                                <div class="resumo-vitoria-campanha">
-                                    ${estrelasHTML}
-                                    <div class="palco-cutscene palco-cutscene-fim">
-                                        <div class="cutscene-speaker direita">
-                                            <img src="${retratoBoss}" alt="${nomeBoss}" class="avatar-derrotado-cutscene">
-                                            <span>${nomeBoss}</span>
+                                <div class="card-fim-campanha vitoria" style="--cor-setor-fim: ${corSetor};">
+                                    <div class="box-sprite-fim-campanha">
+                                        <img src="${spriteHeroi}" alt="${nomeHeroi}">
+                                        <span>${nomeHeroi}</span>
+                                    </div>
+                                    <div class="corpo-fim-campanha">
+                                        <div class="topo-fim-campanha">
+                                            <span class="tag-setor-fim">SETOR 0${faseAtualCampanha} CONCLUÍDO • ${nomeSetor}</span>
+                                            <div class="pill-estrelas-fim">
+                                                ${gerarEstrelasImgHTML(estrelas, 'estrela-png-fim')}
+                                            </div>
                                         </div>
-                                        <div class="caixa-texto-dialogo balao-player">
-                                            <h4>${nomeBoss} (DERROTADO):</h4>
-                                            <p id="texto-fim-typewriter"></p>
+                                        <div class="dialogo-fim-campanha">
+                                            <img src="${retratoBoss}" alt="${nomeBoss}" class="avatar-dialogo-fim">
+                                            <div class="texto-dialogo-fim">
+                                                <h4>${nomeBoss} • CHEFE DO SETOR</h4>
+                                                <p id="texto-fim-typewriter"></p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -3047,6 +3147,12 @@ function executarAtaque(previsaoJogador) {
         }
 
         if (acertouPrevisao) {
+            if (jogadorAtual.id === 'ohm' && parseFloat(document.getElementById('input-r')?.value) === 1.5) {
+                const pvJ = parseInt(document.getElementById('pv-jogador').innerText, 10) || 1;
+                document.getElementById('pv-jogador').innerText = Math.max(1, pvJ - 3);
+                criarTextoFlutuante("-3 FUSÍVEL", true, "dano");
+                adicionarLog("Sobrecarga de 8 A no resistor de 1.5 Ω aqueceu o circuito de Ohm (-3 PV)!", 'inimigo');
+            }
             danoFinal = pDin.dano;
             txtCausa.innerText = pDin.msgAcerto;
 
@@ -3807,7 +3913,6 @@ function desenharArena() {
     }
 
     desenharAtmosferaBioma(ctx);
-    desenharCampoMagneticoArena(ctx);
 }
 
 function loopAnimacao() {
@@ -4555,6 +4660,7 @@ if (btnConfirmaSairNao) {
         if (tituloModalPausa) tituloModalPausa.innerText = "JOGO PAUSADO";
         if (confirmacaoSair) confirmacaoSair.classList.add('hidden');
         if (menuPausaOpcoes) menuPausaOpcoes.classList.remove('hidden');
+        if (pausaConfigOpcoes) pausaConfigOpcoes.classList.remove('hidden');
     });
 }
 
@@ -4726,7 +4832,7 @@ function renderizarMapaCampanhaArcade() {
 
 function atualizarPreviewFaseCampanha() {
     const idBoss = ordemChefesCampanha[faseSelecionadaNoMapa - 1];
-    const dadosBoss = guardioesData.find(g => g.id === idBoss) || { nome: idBoss };
+    const dadosBoss = guardioesData.find(g => g.id === idBoss) || { nome: idBoss, retrato: `assets/${idBoss}.png` };
     const bioma = estagiosCampanha[faseSelecionadaNoMapa] || estagiosCampanha[1];
 
     const painelPreview = document.getElementById('painel-preview-fase');
@@ -4737,7 +4843,6 @@ function atualizarPreviewFaseCampanha() {
         painelPreview.style.setProperty('--cor-setor-preview', bioma.corTema);
     }
 
-    // Separa automaticamente o texto de Bônus e Penalidade para exibir na mesma caixa unificada
     const partesResumo = (bioma.efeitoResumo || "").split('|');
     const txtBonusLimpo = (partesResumo[0] || "").replace(/Bônus:\s*/i, '').trim();
     const txtNerfLimpo = (partesResumo[1] || "").replace(/Penalidade:\s*/i, '').trim();
@@ -4746,29 +4851,33 @@ function atualizarPreviewFaseCampanha() {
     if (txtNome) {
         txtNome.innerHTML = `
             <div class="cabecalho-dossie-setor">
-                <span style="color:${bioma.corTema};">SETOR 0${faseSelecionadaNoMapa}: ${bioma.nomeCurto.toUpperCase()} — CHEFE: ${dadosBoss.nome.toUpperCase()}</span>
-                <span class="badge-condicao-setor" style="color:${bioma.corTema};"> ${bioma.efeitoTitulo || 'ANOMALIA ATIVA'}</span>
+                <div class="dossie-setor-identidade">
+                    <img src="${dadosBoss.retrato}" alt="${dadosBoss.nome}" class="mini-avatar-dossie-setor">
+                    <span style="color:${bioma.corTema};">SETOR 0${faseSelecionadaNoMapa}: ${bioma.nomeCurto.toUpperCase()}</span>
+                    <span class="sep-dossie-chefe">•</span>
+                    <span class="nome-chefe-dossie">CHEFE: ${dadosBoss.nome.toUpperCase()}</span>
+                </div>
+                <span class="badge-condicao-setor" style="color:${bioma.corTema};">${bioma.efeitoTitulo || 'ANOMALIA ATIVA'}</span>
             </div>
         `;
-        txtNome.style.marginBottom = "0";
     }
 
     if (txtDesc) {
         txtDesc.innerHTML = `
-            <div class="preview-fase-simplificado" style="gap: 6px;">
+            <div class="preview-fase-simplificado">
                 <p class="lore-bioma-mapa">${bioma.lore}</p>
                 <div class="barra-telemetria-unificada-mapa">
-                    <div class="celula-telemetria-mapa">
+                    <div class="celula-telemetria-mapa chip-campo">
                         <span class="tag-label-telemetria campo">CAMPO</span>
-                        <span style="color:#00e5ff;">B = ${bioma.campoB} T (${simboloSentido})</span>
+                        <span>B = ${bioma.campoB} T (${simboloSentido})</span>
                     </div>
-                    <div class="celula-telemetria-mapa">
+                    <div class="celula-telemetria-mapa chip-bonus">
                         <span class="tag-label-telemetria bonus">BÔNUS</span>
-                        <span style="color:#2ecc71;">${txtBonusLimpo}</span>
+                        <span>${txtBonusLimpo}</span>
                     </div>
-                    <div class="celula-telemetria-mapa">
+                    <div class="celula-telemetria-mapa chip-nerf">
                         <span class="tag-label-telemetria nerf">PENALIDADE</span>
-                        <span style="color:#ff8a80;">${txtNerfLimpo}</span>
+                        <span>${txtNerfLimpo}</span>
                     </div>
                 </div>
             </div>
@@ -5011,7 +5120,7 @@ const codexDados = {
     },
     fernandes: {
         titulo: "FERNANDES",
-        sub: "Mestre do Campo Elétrico (Estrategista)",
+        sub: "Estrategista (Defesa)",
         isLore: true,
         spriteIcone: "assets/fernandes.png",
         spriteBody: "assets/fernandes_body.png",
@@ -5032,12 +5141,12 @@ const codexDados = {
 };
 
 const metaFichasCodex = {
-    lorentz: { pv: "100 PV", setor: "1. Ciclotron" },
+    lorentz: { pv: "90 PV", setor: "1. Ciclotron" },
     faraday: { pv: "110 PV", setor: "2. Usina de Indução" },
     ampere:  { pv: "100 PV", setor: "3. Forja Ferro-Magnética" },
-    wilhelm: { pv: "85 PV",  setor: "4. Observatório Boreal" },
+    wilhelm: { pv: "95 PV",  setor: "4. Observatório Boreal" },
     ohm:     { pv: "95 PV",  setor: "5. Núcleo de Alta Tensão" },
-    fernandes: { pv: "120 PV", setor: "Recompensa da Campanha" }
+    fernandes: { pv: "110 PV", setor: "6. Terra da Luz" }
 };
 
 function abrirCodex() {
@@ -5048,30 +5157,32 @@ function abrirCodex() {
     mudarAbaCodex('regras');
 }
 
-const navCodex = document.querySelector('.codex-navegacao');
-    if (navCodex) {
-        let btnF = document.getElementById('btn-aba-codex-fernandes');
-        if (fernandesEstaDesbloqueado()) {
-            if (!btnF) {
-                btnF = document.createElement('button');
-                btnF.id = 'btn-aba-codex-fernandes';
-                btnF.type = 'button';
-                btnF.className = 'btn-aba-codex aba-personagem';
-                btnF.setAttribute('data-aba', 'fernandes');
-                btnF.innerText = 'FERNANDES';
-                btnF.onclick = () => window.mudarAbaCodex('fernandes');
-                navCodex.appendChild(btnF);
-            }
-        } else if (btnF) {
-            btnF.remove();
-        }
-    }
+    const statsVisuaisCodex = {
+    lorentz:   { vida: 75, poder: 90, controle: 65, cor: '#00e5ff' },
+    faraday:   { vida: 95, poder: 65, controle: 95, cor: '#2ecc71' },
+    ampere:    { vida: 80, poder: 80, controle: 85, cor: '#ff5252' },
+    wilhelm:   { vida: 70, poder: 78, controle: 90, cor: '#f1c40f' },
+    ohm:       { vida: 75, poder: 98, controle: 60, cor: '#e040fb' },
+    fernandes: { vida: 95, poder: 85, controle: 85, cor: '#eb712b' }
+};
+
+window.alternarPoseCodex = function(idGuardiao, modo) {
+    const img = document.getElementById('codex-sprite-principal');
+    const btnNorm = document.getElementById('btn-pose-normal');
+    const btnAtk = document.getElementById('btn-pose-ataque');
+    if (!img) return;
+    audioManager.tocarClique();
+    img.src = modo === 'atk' ? `assets/${idGuardiao}_body_atk.png` : `assets/${idGuardiao}_body.png`;
+    img.classList.toggle('modo-ataque', modo === 'atk');
+    if (btnNorm) btnNorm.classList.toggle('ativa', modo === 'normal');
+    if (btnAtk) btnAtk.classList.toggle('ativa', modo === 'atk');
+};
 
 function mudarAbaCodex(chaveAba) {
     if (chaveAba === 'bobina') chaveAba = 'ampere';
     if (chaveAba === 'polaris') chaveAba = 'wilhelm';
     audioManager.tocarClique();
-
+    
     const abas = document.querySelectorAll('.btn-aba-codex');
     abas.forEach(aba => aba.classList.remove('ativa'));
     
@@ -5088,27 +5199,51 @@ function mudarAbaCodex(chaveAba) {
     if (container && dados) {
         if (dados.isLore) {
             const meta = metaFichasCodex[chaveAba] || { pv: "100 PV", setor: "Arena de Campo" };
+            const st = statsVisuaisCodex[chaveAba] || { vida: 80, poder: 80, controle: 80, cor: '#4da6ff' };
             container.innerHTML = `
-                <div class="codex-personagem-card">
-                    <div class="codex-galeria-sprites">
-                        <div class="codex-sprite-box">
-                            <img src="${dados.spriteIcone}" class="codex-img-icone" alt="${dados.titulo} Ícone">
+            <div class="codex-personagem-card" style="--cor-heroi: ${st.cor};">
+                    <div class="codex-palco-heroi">
+                        <div class="codex-palco-topo">
+                            <img src="${dados.spriteIcone}" class="codex-avatar-mini" alt="${dados.titulo}">
+                            <div>
+                                <h3 class="codex-titulo-guarda" style="margin:0; font-size:0.72rem;">${dados.titulo}</h3>
+                                <span style="font-family:'VT323',monospace; font-size:1.15rem; color:#4da6ff;">${dados.sub}</span>
+                            </div>
                         </div>
-                        <div class="codex-sprite-box">
-                            <img src="${dados.spriteBody}" alt="${dados.titulo} Original">
+
+                        <div class="codex-palco-sprite-area">
+                            <img id="codex-sprite-principal" src="${dados.spriteBody}" class="codex-sprite-dinamico" alt="${dados.titulo}">
                         </div>
-                        <div class="codex-sprite-box">
-                            <img src="${dados.spriteAtk}" alt="${dados.titulo} Ataque">
+
+                        <div class="codex-controles-pose">
+                            <button type="button" id="btn-pose-normal" class="btn-pose-codex ativa" onclick="alternarPoseCodex('${chaveAba}', 'normal')">NORMAL</button>
+                            <button type="button" id="btn-pose-ataque" class="btn-pose-codex" onclick="alternarPoseCodex('${chaveAba}', 'atk')">ATAQUE</button>
+                        </div>
+
+                        <div class="codex-stats-visuais">
+                            <div class="codex-stat-linha">
+                                <span>VIDA</span>
+                                <div class="codex-stat-barra"><div class="codex-stat-fill" style="width:${st.vida}%; background:#2ecc71;"></div></div>
+                            </div>
+                            <div class="codex-stat-linha">
+                                <span>PODER</span>
+                                <div class="codex-stat-barra"><div class="codex-stat-fill" style="width:${st.poder}%; background:#f1c40f;"></div></div>
+                            </div>
+                            <div class="codex-stat-linha">
+                                <span>TÁTICA</span>
+                                <div class="codex-stat-barra"><div class="codex-stat-fill" style="width:${st.controle}%; background:#4da6ff;"></div></div>
+                            </div>
                         </div>
                     </div>
+
                     <div class="codex-detalhes">
-                        <h3 class="codex-titulo-guarda">${dados.titulo}</h3>
                         <div class="codex-ficha-badges">
-                            <span class="badge-ficha-codex"><img src="assets/icon_classe.png" class="icone-hud" alt="Classe"> ${dados.sub}</span>
                             <span class="badge-ficha-codex pv"><img src="assets/pv.png" class="icone-hud" alt="PV"> ${meta.pv}</span>
                             <span class="badge-ficha-codex setor"><img src="assets/icon_local.png" class="icone-hud" alt="Local"> ${meta.setor}</span>
                         </div>
-                        ${dados.conteudo}
+                        <div class="codex-secoes-grid">
+                            ${dados.conteudo}
+                        </div>
                     </div>
                 </div>
             `;
@@ -5139,7 +5274,7 @@ if (btnVoltarCodex) {
 const listaConquistas = [
     { id: 'lorentz_master', titulo: 'Aprendiz de Lorentz', desc: 'Acertou 5 previsões seguidas com Lorentz!', boss: 'lorentz' },
     { id: 'faraday_shield', titulo: 'Dominador da Indução', desc: 'Concluiu a Arena de Faraday!', boss: 'faraday' },
-    { id: 'ampere_master', titulo: 'Magnetista Convito', desc: 'Concluiu a Arena de Ampère!', boss: 'ampere' },
+    { id: 'ampere_master', titulo: 'Magnetista Convicto', desc: 'Concluiu a Arena de Ampère!', boss: 'ampere' },
     { id: 'wilhelm_master', titulo: 'Dominador dos Polos', desc: 'Concluiu a Arena de Wilhelm!', boss: 'wilhelm' },
     { id: 'ohm_flawless', titulo: 'Curto-Circuito Perfeito', desc: 'Venceu o Ohm sem sofrer dano da Ult!', boss: 'ohm' },
     { id: 'mestre_fluxo', titulo: 'Mestre Supremo do Fluxo', desc: 'Zerou a Campanha e estabilizou o Pulso de Œrsted!', boss: 'ohm' }
@@ -5362,20 +5497,6 @@ document.addEventListener('keydown', (e) => {
 (function conectarSlidersDeVolumeUI() {
     if (typeof audioManager === 'undefined') return;
 
-    function criarBlocoSliderHTML(tipo, idInput, idTextoPct) {
-        const valorInicial = Math.round((tipo === 'sfx' ? audioManager.volumeSfx : audioManager.volumeBgm) * 100);
-        const wrapper = document.createElement('div');
-        wrapper.className = 'box-slider-volume';
-        wrapper.innerHTML = `
-            <div class="topo-slider-volume">
-                <span>Volume ${tipo.toUpperCase()}:</span>
-                <span id="${idTextoPct}" class="valor-pct-volume">${valorInicial}%</span>
-            </div>
-            <input type="range" id="${idInput}" class="input-slider-volume" min="0" max="100" step="5" value="${valorInicial}">
-        `;
-        return wrapper;
-    }
-
     function sincronizarSlidersUI() {
         const pctSfx = Math.round((audioManager.somAtivado ? audioManager.volumeSfx : 0) * 100);
         const pctBgm = Math.round((audioManager.musicaAtivada ? audioManager.volumeBgm : 0) * 100);
@@ -5412,10 +5533,30 @@ document.addEventListener('keydown', (e) => {
         const btn = document.getElementById(btnId);
         if (!btn || !btn.parentElement || document.getElementById(sliderId)) return;
 
-        const sliderBox = criarBlocoSliderHTML(tipo, sliderId, txtId);
-        btn.parentElement.appendChild(sliderBox);
+        const valorInicial = Math.round((tipo === 'sfx' ? audioManager.volumeSfx : audioManager.volumeBgm) * 100);
+        const linha = document.createElement('div');
+        linha.className = 'linha-audio-compacta';
 
-        const inputEl = document.getElementById(sliderId);
+        btn.parentElement.insertBefore(linha, btn);
+        btn.classList.add('btn-audio-quadrado');
+        linha.appendChild(btn);
+
+        const inputEl = document.createElement('input');
+        inputEl.type = 'range';
+        inputEl.id = sliderId;
+        inputEl.className = 'input-slider-volume slider-audio-compacto';
+        inputEl.min = '0';
+        inputEl.max = '100';
+        inputEl.step = '5';
+        inputEl.value = String(valorInicial);
+        linha.appendChild(inputEl);
+
+        const pctEl = document.createElement('span');
+        pctEl.id = txtId;
+        pctEl.className = 'valor-pct-volume pct-audio-compacto';
+        pctEl.innerText = `${valorInicial}%`;
+        linha.appendChild(pctEl);
+
         inputEl.addEventListener('input', (e) => {
             const novoPct = parseInt(e.target.value, 10) || 0;
             if (tipo === 'sfx') {
@@ -5836,19 +5977,30 @@ document.addEventListener('keydown', (e) => {
     // ---------------------------------------------------------
     if (typeof codexDados !== 'undefined') {
         codexDados.regras.conteudo = `
-            <div class="codex-secao">
-                <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> 1. MODOS DE JOGO & CONFIRMAÇÃO DE COMBATE</h4>
-                <p><strong>Jogo Livre (Duelo):</strong> Escolha seu Guardião (Azul), o Oponente (Vermelho) e uma das <strong>5 Arenas</strong>. Quando estiver pronto, clique em <strong>COMEÇAR COMBATE</strong>.</p>
-                <p><strong>Modo Campanha (Jornada do Fluxo):</strong> Enfrente os 5 Guardiões em seus setores com diálogos de história, conquistas na gaveta lateral, até 3 estrelas (★) por fase e <strong>PV persistente</strong> (+20 PV recuperados ao avançar de estágio).</p>
+            <div class="codex-grid-guia">
+                <div class="codex-card-guia">
+                    <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> MODOS DE JOGO</h4>
+                    <p><strong>Duelo Livre:</strong> Escolha seu Guardião, o rival e qualquer uma das 5 Arenas.</p>
+                    <p><strong>Campanha:</strong> 5 fases com história, estrelas (★), conquistas e PV persistente (+20 PV ao avançar).</p>
+                </div>
+
+                <div class="codex-card-guia amarelo">
+                    <h4><img src="assets/pv.png" class="icone-hud" alt="Recursos"> RECURSOS DO TURNO</h4>
+                    <p><img src="assets/pv.png" class="icone-hud" alt="PV"> <strong>PV:</strong> Zere a vida do rival para vencer.</p>
+                    <p><img src="assets/en.png" class="icone-hud" alt="EN"> <strong>EN:</strong> Começa em 10 e recupera +4 por turno.</p>
+                    <p><img src="assets/ult.png" class="icone-hud" alt="ULT"> <strong>ULT:</strong> 3 previsões certas liberam o golpe especial.</p>
+                </div>
+
+                <div class="codex-card-guia verde">
+                    <h4><img src="assets/icon_dominio.png" class="icone-hud" alt="RPG"> DOMÍNIO & RPG</h4>
+                    <p>Acerte previsões físicas para subir seu <strong>Domínio</strong> com cada Guardião.</p>
+                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos (PC)</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial.</p>
+                </div>
             </div>
-            <div class="codex-secao">
-                <h4><img src="assets/ult.png" class="icone-hud" alt="RPG"> 2. DOMÍNIO TEÓRICO & MÓDULOS DE APRIMORAMENTO (RPG)</h4>
-                <p>Cada previsão física correta durante as lutas aumenta o seu <strong>Domínio Teórico Acumulado</strong> com aquele Guardião. Ao atingir <strong>30% (3 acertos)</strong>, <strong>60% (6 acertos)</strong> e <strong>100% (10 acertos)</strong>, você ganha <strong>+1 Ponto de Calibração (PC)</strong> na aba do personagem aqui no Manual para instalar melhorias reais de PV, Dano ou Carga Inicial de ULT!</p>
-            </div>
-            <div class="codex-secao">
-                <h4><img src="assets/en.png" class="icone-hud" alt="Teclas"> 3. ATALHOS DE TECLADO & TELEMETRIA</h4>
-                <p><strong>Atalhos Rápidos:</strong> Use as teclas <strong>[1]</strong>, <strong>[2]</strong> e <strong>[3]</strong> para escolher comandos ou responder às previsões físicas; <strong>[ENTER]</strong> para confirmar parâmetros ou avançar diálogos; <strong>[BACKSPACE / Q]</strong> para voltar e <strong>[ESC]</strong> para pausar.</p>
-                <p><strong>Relatório Pós-Luta:</strong> Ao final de cada duelo, confira sua Precisão Científica (%) e sua classificação de laboratório (Rank S, A, B ou C).</p>
+
+            <div class="codex-secao" style="margin-top: 12px; margin-bottom: 0;">
+                <h4><img src="assets/icon_pontos.png" class="icone-hud" alt="Fluxo"> FLUXO DO COMBATE & ATALHOS</h4>
+                <p><strong>1. Escolha a Ação</strong> (<span class="kbd-atalho">1</span> Básica, <span class="kbd-atalho">2</span> ULT ou <span class="kbd-atalho">3</span> Descansar) → <strong>2. Calibre os Parâmetros</strong> observando a Telemetria (<span class="kbd-atalho">ENTER</span> confirma) → <strong>3. Acerte a Previsão Física</strong> (<span class="kbd-atalho">1</span> ou <span class="kbd-atalho">2</span>) para causar impacto máximo! Use <span class="kbd-atalho">ESC</span> para pausar.</p>
             </div>
         `;
 
@@ -5909,7 +6061,7 @@ document.addEventListener('keydown', (e) => {
                         <div class="codex-info-cenario">
                             <div>
                                 <h5 style="color: #18ffff;">4. OBSERVATÓRIO BOREAL (WILHELM)</h5>
-                                <span class="codex-sub-cenario">Condição: FRIO SUPERCONDUTOR (0 Ω)</span>
+                                <span class="codex-sub-cenario">Condição: FRIO SUPERCONDUTOR</span>
                                 <p>O frio criogênico zera a resistência das bobinas, mas congela circuitos instáveis. <strong>Bônus:</strong> Todas as ações custam -1 EN (mín. 1). <strong>Penalidade:</strong> -1 EN regenerado por turno e -4 PV ao errar previsão.</p>
                             </div>
                             <span class="codex-tag-fisica-cenario" style="border-color: #18ffff; color: #18ffff;">Campo: B = 3 T (⊙ Saindo) • -1 EN Custo | -1 EN/turno e -4 PV erro</span>
@@ -5988,7 +6140,7 @@ document.addEventListener('keydown', (e) => {
         }
 
         let nivelTitulo = "INICIANTE (0/10)";
-        if (pctDominio >= 100) nivelTitulo = "★ MESTRE DO FLUXO ★";
+        if (pctDominio >= 100) nivelTitulo = "MESTRE DO FLUXO";
         else if (pctDominio >= 60) nivelTitulo = "PESQUISADOR AVANÇADO";
         else if (pctDominio >= 30) nivelTitulo = "TÉCNICO CALIBRADOR";
 
@@ -6160,4 +6312,221 @@ document.addEventListener('keydown', (e) => {
 
     substituirSetasPorIcone();
     window.addEventListener('DOMContentLoaded', substituirSetasPorIcone);
+})();
+// =========================================================
+// MODAL DE CRÉDITOS (CONFIGURAÇÕES)
+// =========================================================
+(function conectarModalCreditos() {
+    const btnAbrir = document.getElementById('btn-abrir-creditos');
+    const btnFechar = document.getElementById('btn-fechar-creditos');
+    const modal = document.getElementById('modal-creditos');
+    if (!btnAbrir || !modal) return;
+
+    btnAbrir.addEventListener('click', () => {
+        audioManager.tocarClique();
+        modal.classList.remove('hidden');
+    });
+
+    if (btnFechar) {
+        btnFechar.addEventListener('click', () => {
+            audioManager.tocarClique();
+            modal.classList.add('hidden');
+        });
+    }
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            audioManager.tocarClique();
+            modal.classList.add('hidden');
+        }
+    });
+})();
+
+// =========================================================
+// TEXTOS CURTOS NA CAIXA DE ACERTO / FALHA (#feedback-causa)
+// =========================================================
+(function encurtarFeedbackCombate() {
+    const elCausa = document.getElementById('feedback-causa');
+    if (!elCausa) return;
+
+    function resumirTexto(txt) {
+        if (!txt) return txt;
+        let t = txt
+            .replace(/^\[SOBRECARGA \+4 DANO\]\s*/i, 'Crítico (+4)! ')
+            .replace(/^(Acertou|Errou|Cálculo exato)!\s*/i, '')
+            .replace(/\s*\(Escudo inimigo mitigou parte do dano!\)/i, ' (Escudo reduziu)')
+            .replace(/\s*\(Seu escudo mitigou o impacto!\)/i, ' (Escudo reduziu)')
+            .replace(/Você focou em recuperar suas forças e estabilizar o circuito!/i, 'Circuito estabilizado: PV e EN recuperados.')
+            .replace(/Previsão incorreta! O Ultimato perdeu estabilidade e causou (\d+) de dano reduzido\./i, 'Previsão incorreta: Ultimato instável ($1 de dano).')
+            .trim();
+
+        // Se ainda passar de 95 caracteres, corta na primeira frase ou resume com reticências
+        if (t.length > 95) {
+            const primeiraFrase = t.split(/[.!]/)[0];
+            if (primeiraFrase.length >= 25 && primeiraFrase.length <= 95) {
+                t = primeiraFrase + '.';
+            } else {
+                t = t.slice(0, 92).trim() + '...';
+            }
+        }
+        return t;
+    }
+
+    const observer = new MutationObserver(() => {
+        const atual = elCausa.textContent;
+        const curto = resumirTexto(atual);
+        if (curto !== atual) {
+            elCausa.textContent = curto;
+        }
+    });
+
+    observer.observe(elCausa, { childList: true, characterData: true, subtree: true });
+})();
+
+// =========================================================
+// SELETOR INTERATIVO DA ABA ANOMALIA (ZERO SCROLL)
+// =========================================================
+(function ativarSeletorAnomaliaCodex() {
+    window.selecionarSetorAnomalia = function(num) {
+        const bioma = estagiosCampanha[num] || estagiosCampanha[1];
+        const idBoss = ordemChefesCampanha[num - 1] || 'lorentz';
+        const boss = guardioesData.find(g => g.id === idBoss) || { nome: idBoss, retrato: `assets/${idBoss}.png` };
+
+        document.querySelectorAll('.anomalia-thumb-btn').forEach(btn => {
+            btn.classList.toggle('ativa', parseInt(btn.dataset.setor, 10) === num);
+        });
+
+        const painel = document.getElementById('anomalia-detalhe-ativo');
+        if (!painel) return;
+
+        const partes = (bioma.efeitoResumo || "").split('|');
+        const txtBonus = (partes[0] || "").replace(/Bônus:\s*/i, '').trim();
+        const txtNerf = (partes[1] || "").replace(/Penalidade:\s*/i, '').trim();
+        const simb = bioma.sentido === 'entrando' ? '⊗ Entrando' : '⊙ Saindo';
+
+        painel.style.setProperty('--cor-anomalia', bioma.corTema);
+        painel.innerHTML = `
+            <div class="anomalia-img-destaque">
+                <img src="${bioma.bg}" alt="${bioma.nomeCurto}">
+                <span class="anomalia-badge-efeito" style="color:${bioma.corTema}; border-color:${bioma.corTema};">${bioma.efeitoTitulo}</span>
+            </div>
+
+            <div class="anomalia-info-destaque">
+                <div class="anomalia-topo-destaque">
+                    <div>
+                        <h4 style="color:${bioma.corTema};">0${num}. ${bioma.setor.replace(/^\d+\.\s*/, '')}</h4>
+                        <span class="anomalia-sub-destaque">${bioma.subtitulo}</span>
+                    </div>
+                    <div class="anomalia-boss-pill">
+                        <img src="${boss.retrato}" alt="${boss.nome}">
+                        <span>${boss.nome.toUpperCase()}</span>
+                    </div>
+                </div>
+
+                <p class="anomalia-lore-txt">${bioma.lore}</p>
+
+                <div class="anomalia-chips-grid">
+                    <div class="anomalia-chip campo">
+                        <i>CAMPO</i>
+                        <span>B = ${bioma.campoB} T (${simb})</span>
+                    </div>
+                    <div class="anomalia-chip bonus">
+                        <i>BÔNUS</i>
+                        <span>${txtBonus}</span>
+                    </div>
+                    <div class="anomalia-chip nerf">
+                        <i>PENALIDADE</i>
+                        <span>${txtNerf}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    };
+
+    const mudarOriginal = window.mudarAbaCodex;
+    window.mudarAbaCodex = function(chaveAba) {
+        mudarOriginal(chaveAba);
+        if (chaveAba !== 'lore') return;
+
+        const container = document.getElementById('codex-conteudo');
+        if (!container) return;
+
+        let thumbsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+            const b = estagiosCampanha[i];
+            thumbsHtml += `
+                <button type="button" class="anomalia-thumb-btn ${i === 1 ? 'ativa' : ''}" data-setor="${i}" style="--cor-setor:${b.corTema};" onclick="audioManager.tocarClique(); selecionarSetorAnomalia(${i})">
+                    <img src="${b.bg}" alt="${b.nomeCurto}">
+                    <span>0${i}. ${b.nomeCurto.toUpperCase()}</span>
+                </button>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="anomalia-wrapper-interativo">
+                <div class="anomalia-intro-compacta">
+                    <span class="anomalia-tag-pulso">PULSO DE ŒRSTED</span>
+                    <p>A anomalia eletromagnética alterou 5 setores da cidade. Selecione uma arena para ver seu campo e modificadores:</p>
+                </div>
+                <div class="anomalia-grid-thumbs">${thumbsHtml}</div>
+                <div id="anomalia-detalhe-ativo" class="anomalia-detalhe-card"></div>
+            </div>
+        `;
+        window.selecionarSetorAnomalia(1);
+    };
+})();
+
+// =========================================================
+// POLIMENTO: CONTEXTO NA PAUSA & CARD DE FIM (DUELO LIVRE)
+// =========================================================
+(function polirPausaEFimDueloLivre() {
+    // 1. Atualiza o subtítulo da Pausa com os combatentes e o turno atual
+    if (typeof abrirModalPausaPadrao === 'function') {
+        const abrirPausaOrig = abrirModalPausaPadrao;
+        abrirModalPausaPadrao = function() {
+            abrirPausaOrig();
+            if (pausaConfigOpcoes) pausaConfigOpcoes.classList.remove('hidden');
+            const ctxEl = document.getElementById('pausa-contexto-duelo');
+            if (ctxEl && jogadorAtual && inimigoAtual) {
+                const bioma = estagiosCampanha[estagioCenarioAtual];
+                const arenaTxt = bioma ? bioma.nomeCurto.toUpperCase() : 'ARENA';
+                ctxEl.innerText = `${jogadorAtual.nome.toUpperCase()} VS ${inimigoAtual.nome.toUpperCase()} • ${arenaTxt} • TURNO 0${numeroTurno}`;
+            }
+        };
+    }
+
+    // 2. Transforma a mensagem simples do Duelo Livre em Card Visual com Sprite
+    const msgFimEl = document.getElementById('mensagem-fim');
+    if (msgFimEl) {
+        const obsFim = new MutationObserver(() => {
+            if (modoCampanhaAtivo || msgFimEl.querySelector('.card-fim-duelo-livre')) return;
+            const txt = (msgFimEl.textContent || '').trim();
+            const isDerrota = txt.includes('sobrecarga e foi derrotado');
+            const isVitoria = txt.includes('Guardião adversário foi derrotado');
+            if (!isDerrota && !isVitoria) return;
+
+            const bioma = estagiosCampanha[estagioCenarioAtual] || estagiosCampanha[1];
+            const destaque = isVitoria ? jogadorAtual : inimigoAtual;
+            const nomeDest = destaque ? destaque.nome.toUpperCase() : 'GUARDIÃO';
+            const spriteDest = destaque
+                ? `assets/${destaque.id}_body${isVitoria ? '_atk' : ''}.png`
+                : '';
+
+            msgFimEl.innerHTML = `
+                <div class="card-fim-duelo-livre ${isVitoria ? 'vitoria' : 'derrota'}">
+                    <div class="box-sprite-fim-livre">
+                        <img src="${spriteDest}" alt="${nomeDest}">
+                    </div>
+                    <div class="info-fim-duelo-livre">
+                        <span class="tag-fim-livre">${isVitoria ? 'VENCEDOR DO DUELO' : 'DERROTA NA ARENA'} • ${bioma.nomeCurto.toUpperCase()}</span>
+                        <h4>${isVitoria ? `${nomeDest} DOMINOU O FLUXO!` : `${nomeDest} SUPEROU SEU CIRCUITO`}</h4>
+                        <p>${isVitoria
+                            ? 'Seus cálculos eletromagnéticos mantiveram o controle total da arena.'
+                            : 'Recalibre seus parâmetros físicos ou teste uma nova estratégia na revanche!'}</p>
+                    </div>
+                </div>
+            `;
+        });
+        obsFim.observe(msgFimEl, { childList: true, characterData: true });
+    }
 })();
