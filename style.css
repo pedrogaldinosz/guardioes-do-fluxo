@@ -6994,3 +6994,76 @@ input[type="range"], select, option { width: 100%; accent-color: #f1c40f; backgr
     flex: 0 1 calc(33.333% - 8px);
     min-width: 220px;
 }
+
+.menu-botoes-fim-container #btn-proxima-fase:hover:not(:disabled),
+#btn-proxima-fase:hover:not(:disabled) {
+    background: linear-gradient(180deg, #18472d 0%, #0d291a 100%) !important;
+    border-color: #2ecc71 !important;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0px #000 !important;
+}
+
+.menu-botoes-fim-container #btn-proxima-fase:hover:not(:disabled) .icone-seta-ui,
+#btn-proxima-fase:hover:not(:disabled) .icone-seta-ui {
+    filter: brightness(0) invert(1) drop-shadow(1px 1px 0px #000) !important;
+}
+
+/* ========================================================= */
+/* 44. CODEX: BADGES NO PALCO DO HERÓI & SPRITE MAIOR        */
+/* ========================================================= */
+
+.codex-personagem-card {
+    grid-template-columns: 340px 1fr;
+    height: 100%;
+}
+
+.codex-palco-heroi {
+    padding: 10px 12px;
+    gap: 8px;
+}
+
+/* Aumenta a área e o sprite do personagem na caixa */
+.codex-palco-sprite-area {
+    flex: 1;
+    height: auto;
+    min-height: 270px;
+}
+
+.codex-sprite-dinamico {
+    max-width: 285px;
+    max-height: 285px;
+}
+
+/* Badges de PV e Localização encaixados entre a pose e os stats */
+.codex-palco-heroi .codex-ficha-badges {
+    width: 100%;
+    margin: 0;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.codex-palco-heroi .badge-ficha-codex {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.39rem;
+    padding: 5px 7px;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.codex-palco-heroi .badge-ficha-codex .icone-hud {
+    width: 13px;
+    height: 13px;
+}
+
+/* Mantém a coluna direita alinhada à mesma altura do palco */
+.codex-detalhes {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.codex-detalhes .codex-secoes-grid {
+    flex: 1;
+}

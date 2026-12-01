@@ -281,7 +281,7 @@ const dialogosCampanha = {
         { quem: 'player', fala: "O campo aqui é denso, Ampère, mas sei exatamente como a corrente e as espiras multiplicam essa força!" }
     ],
     4: [
-        { quem: 'boss', fala: "Poucos chegam ao Observatório Boreal. Sob esta aurora magnética, fios ocultos desviam qualquer agulha. Você consegue ler o fluxo em Webers?" },
+        { quem: 'boss', fala: "Poucos chegam ao Observatório Boreal. Sob esta aurora magnética, fios ocultos desviam qualquer agulha." },
         { quem: 'player', fala: "Quanto maior a distância do condutor, menor o campo B. Nenhuma tempestade magnética vai esconder sua posição, Wilhelm!" }
     ],
     5: [
@@ -3869,7 +3869,12 @@ function desenharArena() {
     desenharAtmosferaBioma(ctx);
 }
 
-function loopAnimacao() {   
+let ultimoFrameLoop = performance.now();
+
+function loopAnimacao(agora = performance.now()) {
+    const dtMs = Math.min(50, Math.max(4, agora - ultimoFrameLoop));
+    ultimoFrameLoop = agora;
+
     desenharArena();
     if (typeof atualizarPreviaFisicaHD === 'function') atualizarPreviaFisicaHD();
     if (ctx) desenharEscudos(ctx);
@@ -3877,7 +3882,7 @@ function loopAnimacao() {
     if (efeitoCanvas) {
         desenharEfeitosVisuais(ctx, efeitoCanvas);
         if (!jogoPausado) {
-            efeitoCanvas.tempo += 1;
+            efeitoCanvas.tempo += dtMs / 16.6667;
             if (efeitoCanvas.tempo > 130) efeitoCanvas = null;
         }
     }
@@ -4986,7 +4991,7 @@ const codexDados = {
             </div>
             <div class="codex-secao">
                 <h4>HABILIDADES</h4>
-                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Estratégia de Faraday (Básica):</strong> Ataca modulando Área A e Ângulo θ (gerando dano e até 35% de escudo induzido) ou ergue a Barreira de Lenz (55% de mitigação e +1 ULT).</p>
+                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Estratégia de Faraday (Básica):</strong> Ataca modulando Área A e Ângulo θ (dano + escudo) ou ergue a Barreira de Lenz (55% de mitigação).</p>
                 <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Gerador Manual (ULT):</strong> Gira a espira com velocidade ω e área A para disparar uma descarga massiva e erguer 30% de escudo.</p>
             </div>
         `
@@ -5020,7 +5025,7 @@ const codexDados = {
         spriteAtk: "assets/wilhelm_body_atk.png",
         conteudo: `
             <div class="codex-secao">
-                <h4>MAGNETOMETRIA DE WEBER & LEI DE BIOT-SAVART</h4>
+                <h4>PODER DE WEBER & LEI DE BIOT-SAVART</h4>
                 <p>Correntes elétricas em fios criam campos magnéticos circulares ao redor do condutor (B ∝ 1/r). Bússolas alinham-se tangencialmente às linhas desse campo.</p>
                 <div class="equacao-box">B = μ₀ · i / (2π · r)  |  Força Dipolar: F ∝ 1 / d²</div>
             </div>
@@ -5046,8 +5051,8 @@ const codexDados = {
             </div>
             <div class="codex-secao">
                 <h4>HABILIDADES</h4>
-                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Montar Circuito (Básica):</strong> Escolhe resistores de 1.5 Ω a 6 Ω para dosar entre sobrecarga ofensiva (i > 6 A) ou estabilidade com +25% de escudo.</p>
-                <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Curto Controlado (ULT):</strong> Reduz a resistência até 1 Ω para liberar descarga máxima (38 de dano) ou modula R para obter escudo/cura.</p>
+                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Montar Circuito (Básica):</strong> Escolhe resistores de 1.5 Ω a 6 Ω para atacar entre sobrecarga ofensiva ou estabilidade com +25% de escudo.</p>
+                <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Curto Controlado (ULT):</strong> Reduz a resistência até 1 Ω para liberar descarga máxima ou modula R para obter escudo.</p>
             </div>
         `
     },
@@ -5061,12 +5066,12 @@ const codexDados = {
         conteudo: `
             <div class="codex-secao">
                 <h4>CAMPO ELÉTRICO UNIFORME & CAPACITORES</h4>
-                <p>Enquanto os outros cinco Guardiões dominam o magnetismo e circuitos, <strong>Fernandes</strong> controla o campo elétrico uniforme entre placas paralelas (<i>E = V/d</i>) e a energia eletrostática armazenada em capacitores (<i>U = ½·C·V²</i>).</p>
+                <p>Controla o campo elétrico uniforme entre placas paralelas (<i>E = V/d</i>) e a energia eletrostática armazenada em capacitores (<i>U = ½·C·V²</i>).</p>
                 <div class="equacao-box">E = V / d  |  F = q · E  |  C = κ · A / d  |  U = ½ · C · V²</div>
             </div>
             <div class="codex-secao">
                 <h4>HABILIDADES</h4>
-                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Placas Aceleradoras (Básica):</strong> Ajusta polaridade, carga <i>q</i> e tensão <i>V</i> para acertar a altura do alvo em trajetória parabólica (Δy = 0,5·V).</p>
+                <p><strong><img src="assets/atk.png" class="icone-hud" alt="Atk"> Placas Aceleradoras (Básica):</strong> Ajusta polaridade, carga <i>q</i> e tensão <i>V</i> para acertar o alvo em trajetória parabólica.</p>
                 <p><strong><img src="assets/ult.png" class="icone-hud" alt="Ult"> Descarga de Capacitor (ULT):</strong> Calibra Área <i>A</i>, distância <i>d</i>, tensão <i>V</i> e dielétrico para liberar toda a energia armazenada (U = ½·C·V²) em um surto devastador.</p>
             </div>
         `
@@ -5153,6 +5158,11 @@ function mudarAbaCodex(chaveAba) {
                             <button type="button" id="btn-pose-ataque" class="btn-pose-codex" onclick="alternarPoseCodex('${chaveAba}', 'atk')">ATAQUE</button>
                         </div>
 
+                        <div class="codex-ficha-badges">
+                            <span class="badge-ficha-codex pv"><img src="assets/pv.png" class="icone-hud" alt="PV"> ${meta.pv}</span>
+                            <span class="badge-ficha-codex setor"><img src="assets/icon_local.png" class="icone-hud" alt="Local"> ${meta.setor}</span>
+                        </div>
+
                         <div class="codex-stats-visuais">
                             <div class="codex-stat-linha">
                                 <span>VIDA</span>
@@ -5170,10 +5180,6 @@ function mudarAbaCodex(chaveAba) {
                     </div>
 
                     <div class="codex-detalhes">
-                        <div class="codex-ficha-badges">
-                            <span class="badge-ficha-codex pv"><img src="assets/pv.png" class="icone-hud" alt="PV"> ${meta.pv}</span>
-                            <span class="badge-ficha-codex setor"><img src="assets/icon_local.png" class="icone-hud" alt="Local"> ${meta.setor}</span>
-                        </div>
                         <div class="codex-secoes-grid">
                             ${dados.conteudo}
                         </div>
@@ -5531,19 +5537,19 @@ document.addEventListener('keydown', (e) => {
         {
             id: 'capacitor_pv',
             nome: '1. CAPACITOR DE SAFIRA',
-            desc: 'Aumenta a integridade do circuito em +15 PV Máximo.',
+            desc: 'Aumenta a vida do personagem em +15 PV Máximo.',
             custo: 1
         },
         {
             id: 'bobina_dano',
             nome: '2. BOBINA SUPERCONDUTORA',
-            desc: 'Adiciona +3 de Dano Eletromagnético em todos os ataques acertados.',
+            desc: 'Adiciona +3 de Dano em todos os ataques acertados.',
             custo: 1
         },
         {
             id: 'reator_oersted',
             nome: '3. REATOR DE ŒRSTED',
-            desc: 'Inicia a batalha com +1 Carga de ULT pronta e +10% em Escudos.',
+            desc: 'Inicia a batalha com +1 Carga de ULT e 10% de Escudos.',
             custo: 1
         }
     ];
@@ -5803,7 +5809,7 @@ document.addEventListener('keydown', (e) => {
                 <div class="codex-card-guia">
                     <h4><img src="assets/atk.png" class="icone-hud" alt="Modos"> MODOS DE JOGO</h4>
                     <p><strong>Duelo Livre:</strong> Escolha o Guardião, o rival e qualquer uma das 5 Arenas.</p>
-                    <p><strong>Campanha:</strong> 5 fases com história, estrelas (★), conquistas e PV persistente (+20 PV ao avançar).</p>
+                    <p><strong>Campanha:</strong> 5 fases com história, conquistas e PV persistente (+20 PV ao avançar).</p>
                 </div>
 
                 <div class="codex-card-guia amarelo">
@@ -5816,7 +5822,7 @@ document.addEventListener('keydown', (e) => {
                 <div class="codex-card-guia verde">
                     <h4><img src="assets/icon_dominio.png" class="icone-hud" alt="RPG"> DOMÍNIO & RPG</h4>
                     <p>Acerte previsões físicas para subir seu <strong>Domínio</strong> com cada Guardião.</p>
-                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos (PC)</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial.</p>
+                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial.</p>
                 </div>
             </div>
 
@@ -5955,7 +5961,7 @@ document.addEventListener('keydown', (e) => {
 
         // Atualiza o badge de PV da ficha no Codex caso o Capacitor (+15 PV) esteja instalado
         const bonusAtual = window.obterBonusUpgradeGuardiao(idLimpo);
-        const badgePvEl = containerDetalhes.querySelector('.badge-ficha-codex.pv');
+        const badgePvEl = document.querySelector('#codex-conteudo .badge-ficha-codex.pv');
         if (badgePvEl && metaFichasCodex[idLimpo]) {
             const pvBaseNum = parseInt(metaFichasCodex[idLimpo].pv, 10) || 100;
             badgePvEl.innerHTML = `<img src="assets/pv.png" class="icone-hud" alt="PV"> ${pvBaseNum + bonusAtual.pvExtra} PV${bonusAtual.pvExtra > 0 ? ' (+15)' : ''}`;
@@ -5977,7 +5983,7 @@ document.addEventListener('keydown', (e) => {
                 <div class="barra-dominio-fill" style="width: ${pctDominio}%;"></div>
             </div>
             <span class="sub-dominio-codex">
-                Previsões corretas com ${dados.titulo}: ${reg.acertos} acerto(s) em ${reg.tentativas} tentativa(s) (Precisão: ${precisaoHistorica}%) • Desbloqueia 1 PC aos 3, 6 e 10 acertos!
+                Previsões corretas com ${dados.titulo}: ${reg.acertos} acerto(s) em ${reg.tentativas} tentativa(s) (Precisão: ${precisaoHistorica}%) • Desbloqueia 1 ponto aos 3, 6 e 10 acertos!
             </span>
         `;
 
@@ -6007,7 +6013,7 @@ document.addEventListener('keydown', (e) => {
             <div class="topo-upgrades-rpg">
                 <span class="titulo-upgrades-rpg">MÓDULOS DE APRIMORAMENTO</span>
                 <div class="painel-pc-rpg">
-                    <span class="badge-pc-disponivel"><img src="assets/icon_pontos.png" class="icone-hud" alt="Pontos"> PONTOS (PC): ${pcRestantes} / ${pcTotal}</span>
+                    <span class="badge-pc-disponivel"><img src="assets/icon_pontos.png" class="icone-hud" alt="Pontos"> PONTOS: ${pcRestantes} / ${pcTotal}</span>
                     ${instalados.length > 0 ? `<button type="button" class="btn-reset-upgrades-guardiao" onclick="resetarModulosRpgCodex('${idLimpo}')">RESETAR</button>` : ''}
                 </div>
             </div>
@@ -6016,10 +6022,10 @@ document.addEventListener('keydown', (e) => {
             </div>
         `;
 
-        const badgesEl = containerDetalhes.querySelector('.codex-ficha-badges');
-        if (badgesEl && badgesEl.nextSibling) {
-            containerDetalhes.insertBefore(boxUpgrades, badgesEl.nextSibling);
-            containerDetalhes.insertBefore(boxDominio, boxUpgrades);
+        const secoesEl = containerDetalhes.querySelector('.codex-secoes-grid');
+        if (secoesEl) {
+            containerDetalhes.insertBefore(boxDominio, secoesEl);
+            containerDetalhes.insertBefore(boxUpgrades, secoesEl);
         } else {
             containerDetalhes.appendChild(boxDominio);
             containerDetalhes.appendChild(boxUpgrades);
@@ -6355,6 +6361,25 @@ document.addEventListener('keydown', (e) => {
 let canvasPreviaHD = null;
 let ctxPreviaHD = null;
 
+const ehDispositivoLeve =
+    window.matchMedia('(pointer: coarse)').matches ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
+function otimizarShadowBlurCanvas(contexto) {
+    if (!contexto || contexto.__shadowOtimizado) return;
+    contexto.__shadowOtimizado = true;
+    const desc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+    if (!desc || !desc.set) return;
+    Object.defineProperty(contexto, 'shadowBlur', {
+        get() { return 0; },
+        set() { desc.set.call(this, 0); }
+    });
+}
+
+if (ctx) otimizarShadowBlurCanvas(ctx);
+
+let previaTinhaDesenho = false;
+
 function obterContextoPreviaHD() {
     if (ctxPreviaHD) return ctxPreviaHD;
     const arenaEl = document.getElementById('arenaCanvas');
@@ -6363,9 +6388,8 @@ function obterContextoPreviaHD() {
 
     canvasPreviaHD = document.createElement('canvas');
     canvasPreviaHD.id = 'previaCanvasHD';
-    const dpr = Math.max(2, Math.min(window.devicePixelRatio || 2, 3));
-    canvasPreviaHD.width = 960 * dpr;
-    canvasPreviaHD.height = 525 * dpr;
+    canvasPreviaHD.width = 960;
+    canvasPreviaHD.height = 525;
     canvasPreviaHD.style.cssText = `
         position: absolute;
         inset: 0;
@@ -6378,18 +6402,24 @@ function obterContextoPreviaHD() {
     arenaEl.insertAdjacentElement('afterend', canvasPreviaHD);
 
     ctxPreviaHD = canvasPreviaHD.getContext('2d');
-    ctxPreviaHD.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctxPreviaHD.imageSmoothingEnabled = true;
-    ctxPreviaHD.imageSmoothingQuality = 'high';
+    otimizarShadowBlurCanvas(ctxPreviaHD);
     return ctxPreviaHD;
 }
 
 function atualizarPreviaFisicaHD() {
+    const precisaDesenhar = (faseAtual === 3 || faseAtual === 4) && !efeitoCanvas;
+    if (!precisaDesenhar && !previaTinhaDesenho) return;
+
     const c = obterContextoPreviaHD();
     if (!c) return;
     c.clearRect(0, 0, 960, 525);
-    if (typeof desenharPreviaFisicaCanvas === 'function') {
+
+    if (precisaDesenhar && typeof desenharPreviaFisicaCanvas === 'function') {
         desenharPreviaFisicaCanvas(c);
+        previaTinhaDesenho = true;
+    } else {
+        previaTinhaDesenho = false;
     }
 }
 
@@ -8539,7 +8569,7 @@ window.modoPvpAtivo = false;
                 <div class="codex-card-guia verde">
                     <h4><img src="assets/icon_dominio.png" class="icone-hud" alt="RPG"> DOMÍNIO & APRIMORAMENTO</h4>
                     <p>Acerte previsões físicas para evoluir seu <strong>Domínio</strong> com cada Guardião.</p>
-                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos (PC)</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial (ativos no Contra IA e Campanha).</p>
+                    <p>Aos <strong>3, 6 e 10 acertos</strong>, ganhe <strong>Pontos</strong> na aba do personagem para instalar +PV, +Dano ou +ULT inicial (ativos no Contra IA e Campanha).</p>
                 </div>
             </div>
 
@@ -9390,4 +9420,96 @@ window.modoValeTechAtivo = false;
     document.addEventListener('fullscreenchange', atualizarEstadoBotoesFS);
     document.addEventListener('webkitfullscreenchange', atualizarEstadoBotoesFS);
     atualizarEstadoBotoesFS();
+})();
+
+// =========================================================
+// CORREÇÃO DE VOLUME NO MOBILE (WEB AUDIO GAINNODE PARA iOS)
+// =========================================================
+(function corrigirVolumeSliderMobile() {
+    if (typeof audioManager === 'undefined') return;
+
+    // Garante resposta tanto ao arrastar (input) quanto ao tocar/soltar (change) no celular
+    ['slider-sfx-config', 'slider-sfx-pausa', 'slider-bgm-config', 'slider-bgm-pausa'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    // Só ativa o roteamento por GainNode no iOS e via HTTP/HTTPS (GitHub Pages)
+    if (!isIOS || window.location.protocol === 'file:') return;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    let ctxMobile = null;
+    const mapaGanhos = new WeakMap();
+
+    function obterCtxAudio() {
+        const existente = audioManager.ctx || audioManager.audioCtx;
+        if (existente) ctxMobile = existente;
+        if (!ctxMobile) ctxMobile = new AudioCtx();
+        if (ctxMobile.state === 'suspended') {
+            ctxMobile.resume().catch(() => {});
+        }
+        return ctxMobile;
+    }
+
+    function conectarNoGain(elAudio, tipo) {
+        if (!elAudio || !(elAudio instanceof HTMLAudioElement)) return null;
+        if (mapaGanhos.has(elAudio)) return mapaGanhos.get(elAudio);
+
+        try {
+            const c = obterCtxAudio();
+            const source = c.createMediaElementSource(elAudio);
+            const gainNode = c.createGain();
+            source.connect(gainNode);
+            gainNode.connect(c.destination);
+            const registro = { gainNode, tipo };
+            mapaGanhos.set(elAudio, registro);
+            return registro;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function sincronizarGanhosIOS() {
+        const volBgm = audioManager.musicaAtivada ? Math.max(0, Math.min(1, audioManager.volumeBgm)) : 0;
+        const volSfx = audioManager.somAtivado ? Math.max(0, Math.min(1, audioManager.volumeSfx)) : 0;
+
+        Object.entries(audioManager).forEach(([chave, valor]) => {
+            if (!(valor instanceof HTMLAudioElement)) return;
+            const ehBgm = /bgm|music|boss/i.test(chave);
+            const alvoVol = ehBgm ? volBgm : volSfx;
+            const reg = conectarNoGain(valor, ehBgm ? 'bgm' : 'sfx');
+
+            valor.muted = alvoVol <= 0.001;
+            if (reg && reg.gainNode) {
+                reg.gainNode.gain.value = alvoVol;
+            }
+        });
+    }
+
+    // Intercepta as funções do audioManager para manter o GainNode sempre sincronizado
+    ['iniciarBGM', 'atualizarVolumeBGM', 'definirVolumeBgm', 'definirVolumeSfx', 'tocarDublagem'].forEach(fn => {
+        if (typeof audioManager[fn] !== 'function') return;
+        const orig = audioManager[fn].bind(audioManager);
+        audioManager[fn] = function(...args) {
+            const res = orig(...args);
+            sincronizarGanhosIOS();
+            return res;
+        };
+    });
+
+    ['touchstart', 'click'].forEach(evt => {
+        document.addEventListener(evt, () => {
+            if (ctxMobile && ctxMobile.state === 'suspended') {
+                ctxMobile.resume().catch(() => {});
+            }
+        }, { passive: true });
+    });
 })();
